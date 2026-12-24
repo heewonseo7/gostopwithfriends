@@ -1,0 +1,28 @@
+{
+  "name": "gostop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @gostop/web --filter @gostop/server dev",
+    "dev:web": "pnpm --filter @gostop/web dev",
+    "dev:server": "pnpm --filter @gostop/server dev",
+    "build": "pnpm --filter @gostop/web build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm typecheck && pnpm test && pnpm format:check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0",
+    "prettier": "^3.6.0"
+  }
+}

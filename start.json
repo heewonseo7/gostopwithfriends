@@ -1,0 +1,26 @@
+{
+  "version": "gostop-hmac-sha256-v1",
+  "engineVersion": "gostop-engine-v1",
+  "matchId": "85d3f6a5-10fb-49fe-bfc9-90b6d709fe8e",
+  "options": {
+    "mode": "matgo",
+    "players": [
+      "A",
+      "B"
+    ],
+    "roundLimit": 3,
+    "bonusCards": true,
+    "exceptionPreset": "hangame_matgo"
+  },
+  "serverCommitment": "ae8108718d056041d3a1c402ebe0de6a5a374d5088e44a9907296a683b7b527d",
+  "contributions": [
+    {
+      "player": "A",
+      "nonce": "ab665f7e151b22cc648d26e393ec53773d77e302e57b974ae1e46ccf05e2f9d7"
+    },
+    {
+      "player": "B",
+      "nonce": "6fd2ac9b081993b7b0519e620fd6053b0940e41fe0a506b37d5e8fa4f9d9fc8d"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 An English-first platform for traditional Korean Hwatu games.
 
-This repository is a development scaffold. It does not yet implement game rules, multiplayer, authentication, artwork, or persistence.
+The engine foundation implements the standard deck, shuffling, dealing, and opening validation. Ordinary turn resolution and special-capture detection are implemented. The provisional scoring preset, reward settlement, and Go/Stop are implemented. Shake and bomb are implemented. Optional 50-card bonus play is implemented. Mode-specific exceptional termination and side awards are implemented. Multi-round points-only matches are implemented. Negotiated draws and three-player oe-myeon liability are deferred, as do multiplayer, authentication, artwork and persistence.
 
 ## Setup
 
@@ -60,3 +60,51 @@ supabase/       Future database migrations
 See [architecture](docs/architecture.md), [rules](docs/rules.md), and [cards](docs/cards.md).
 
 Colyseus and Supabase are planned integrations, not installed or configured yet. The server currently uses Node's HTTP module solely for a health endpoint.
+
+## Engine foundation
+
+```sh
+pnpm engine:deal --mode matgo --seed 42
+pnpm engine:deal --mode gostop
+pnpm engine:check-shuffle --games 10000
+```
+
+The terminal deal command prints private cards for development only. The diagnostic verifies shuffled opening states; full game simulation is not implemented yet.
+
+Run an unscored capture-phase simulation with `pnpm engine:simulate-turns --games 10000`.
+
+Run scored-round simulations with `pnpm engine:simulate-rounds --games 10000`. Add `--bonuses` to enable the 50-card variant or `--no-exceptions` to disable the exceptional rules.
+
+Run complete match simulations with `pnpm engine:simulate-matches --matches 1000 --rounds 10 --bonuses`.
+
+## Play in the terminal
+
+```sh
+pnpm engine:play
+pnpm engine:play --mode matgo --rounds 3 --bonuses
+pnpm engine:play --mode gostop --rounds 3 --bonuses --bot random
+pnpm engine:play --mode matgo --rounds 3 --seed 42 --auto
+```
+
+It is a points-only game against one or two local bots. Enter a numbered legal action, `a` to let the bot select one action for you, `?` for help, or `q` to quit. Press Enter at the end of each round to continue. The default is one round, standard 48-card Matgo and greedy bots. `--auto` plays all seats without prompting. `--seed` enables reproducible debug games; otherwise the deck uses Node's secure random source.
+
+The terminal shows your own hand, public matches, captured cards, scores and special events. Other hands and future stock cards remain hidden. No external service or database is needed.
+
+## Engine diagnostics
+
+```sh
+pnpm engine:check-shuffle --games 100000 --bonuses
+pnpm engine:benchmark --samples 20000 --rooms 32 --rounds 10 --bonuses
+pnpm check
+```
+
+See [validation and latency baseline](docs/security.md) for trust boundaries, measurements, and remaining multiplayer security requirements.
+
+## Match audit
+
+```sh
+pnpm engine:audit --demo --rounds 3 --bonuses --out proof.json --manifest start.json
+pnpm engine:audit --verify proof.json --manifest start.json
+```
+
+See [shuffle commitments and deterministic replay](docs/fairness.md). These are local audit primitives; the multiplayer commit/contribute/reveal exchange is not yet wired up.

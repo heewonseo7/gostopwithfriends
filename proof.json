@@ -1,0 +1,643 @@
+{
+  "start": {
+    "version": "gostop-hmac-sha256-v1",
+    "engineVersion": "gostop-engine-v1",
+    "matchId": "85d3f6a5-10fb-49fe-bfc9-90b6d709fe8e",
+    "options": {
+      "mode": "matgo",
+      "players": [
+        "A",
+        "B"
+      ],
+      "roundLimit": 3,
+      "bonusCards": true,
+      "exceptionPreset": "hangame_matgo"
+    },
+    "serverCommitment": "ae8108718d056041d3a1c402ebe0de6a5a374d5088e44a9907296a683b7b527d",
+    "contributions": [
+      {
+        "player": "A",
+        "nonce": "ab665f7e151b22cc648d26e393ec53773d77e302e57b974ae1e46ccf05e2f9d7"
+      },
+      {
+        "player": "B",
+        "nonce": "6fd2ac9b081993b7b0519e620fd6053b0940e41fe0a506b37d5e8fa4f9d9fc8d"
+      }
+    ]
+  },
+  "serverSeed": "785433dd9dadb0eba8eeae881267058fec512d716d96e588e81d1a306a930fee",
+  "replay": {
+    "version": "gostop-engine-v1",
+    "options": {
+      "mode": "matgo",
+      "players": [
+        "A",
+        "B"
+      ],
+      "roundLimit": 3,
+      "bonusCards": true,
+      "exceptionPreset": "hangame_matgo"
+    },
+    "events": [
+      {
+        "kind": "action",
+        "revision": 1,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-03-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 2,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 3,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-06-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 4,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-09-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 5,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-12-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 6,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 7,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 8,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 9,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 10,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-12-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 11,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 12,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-02-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 13,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-04-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 14,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-04-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 15,
+        "player": "B",
+        "action": {
+          "type": "claim_bonus",
+          "card": "bonus-pi-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 16,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-06-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 17,
+        "player": "B",
+        "action": {
+          "type": "stop"
+        }
+      },
+      {
+        "kind": "advance",
+        "revision": 18
+      },
+      {
+        "kind": "action",
+        "revision": 19,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 20,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 21,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-05-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 22,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-02-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 23,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 24,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 25,
+        "player": "A",
+        "action": {
+          "type": "choose_match",
+          "target": "hwatu-09-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 26,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-02-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 27,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 28,
+        "player": "B",
+        "action": {
+          "type": "claim_bonus",
+          "card": "bonus-pi-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 29,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 30,
+        "player": "B",
+        "action": {
+          "type": "choose_match",
+          "target": "hwatu-04-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 31,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-05-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 32,
+        "player": "A",
+        "action": {
+          "type": "choose_match",
+          "target": "hwatu-03-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 33,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-06-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 34,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 35,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 36,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 37,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-11-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 38,
+        "player": "B",
+        "action": {
+          "type": "go"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 39,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 40,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-11-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 41,
+        "player": "B",
+        "action": {
+          "type": "go"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 42,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-12-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 43,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 44,
+        "player": "B",
+        "action": {
+          "type": "go"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 45,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-04-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 46,
+        "player": "A",
+        "action": {
+          "type": "stop"
+        }
+      },
+      {
+        "kind": "advance",
+        "revision": 47
+      },
+      {
+        "kind": "action",
+        "revision": 48,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 49,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 50,
+        "player": "B",
+        "action": {
+          "type": "choose_match",
+          "target": "hwatu-12-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 51,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 52,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-05-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 53,
+        "player": "A",
+        "action": {
+          "type": "claim_bonus",
+          "card": "bonus-pi-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 54,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-10-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 55,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 56,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-11-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 57,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-03-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 58,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-02-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 59,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 60,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 61,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-12-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 62,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-06-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 63,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-08-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 64,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-03-1"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 65,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-01-4"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 66,
+        "player": "A",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-07-2"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 67,
+        "player": "B",
+        "action": {
+          "type": "play_card",
+          "card": "hwatu-02-3"
+        }
+      },
+      {
+        "kind": "action",
+        "revision": 68,
+        "player": "B",
+        "action": {
+          "type": "stop"
+        }
+      }
+    ],
+    "finalRevision": 69,
+    "finalPhase": "finished"
+  },
+  "finalStateHash": "cf67cc9399af502899207ec94eea7e54da5d4299c8d0c969263fa6bbf1ad24a4"
+}

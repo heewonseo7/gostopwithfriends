@@ -34,6 +34,7 @@ function session(room: RoomSnapshot | null, busy = false): GameSession {
   return {
     state: { ...initialClientState, connection: busy ? "recovering" : "connected", room },
     feedback: null,
+    dealId: null,
     busy,
     send: () => false,
     configurationError: "",

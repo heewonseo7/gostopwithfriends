@@ -294,3 +294,27 @@ describe("confirmed-turn feedback", () => {
     expect(html.match(/card-arrival-animate/g)).toHaveLength(1);
   });
 });
+
+describe("confirmed opening motion", () => {
+  it("deals only after observing the initial start acknowledgement transition", () => {
+    const waiting = state(0, {}, { phase: "awaiting_start_ack", view: null });
+    const playing = state(1);
+    const opening = observe(waiting, playing);
+    expect(opening.dealId).not.toBeNull();
+    expect(opening.feedback).toBeNull();
+    expect(updatePresentation(opening, playing).dealId).toBe(opening.dealId);
+    expect(updatePresentation(initialPresentation, playing).dealId).toBeNull();
+    expect(updatePresentation(opening, { ...playing, connection: "recovering" }).dealId).toBeNull();
+  });
+
+  it("deals on an adjacent ready-next transition, not skipped rounds", () => {
+    const before = state(5, {}, { phase: "round_over" });
+    const next = state(6);
+    const playing = {
+      ...next,
+      room: { ...next.room!, view: { ...next.room!.view!, roundNumber: 2 } },
+    };
+    expect(observe(before, playing).dealId).not.toBeNull();
+    expect(observe(state(3, {}, { phase: "round_over" }), playing).dealId).toBeNull();
+  });
+});

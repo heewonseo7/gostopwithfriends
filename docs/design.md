@@ -13,4 +13,8 @@ The web client uses a distinct, English-first billiard-blue tabletop with classi
 
 Reference for gameplay conventions: [Pagat Go Stop rules](https://www.pagat.com/fishing/gostop.html) and [Pmang Matgo help](https://helpdesk.pmang.com/faq/searchFaq.do?fsCategoryId=PF006001002&orderCol=ranking&orderType=ASC). Layout and design are our own; these are rules references rather than templates.
 
-Next: spatial deal, play, flip and capture animations; original card backs; scoring and round-result polish; tutorial.
+## Card motion
+
+Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions; stock draws have a back-to-front flip. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. Full confirmed-turn details remain available below the table.
+
+Next: original card backs; scoring and round-result polish; tutorial.

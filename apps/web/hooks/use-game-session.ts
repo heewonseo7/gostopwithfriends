@@ -8,7 +8,7 @@ import { initialPresentation, updatePresentation } from "../lib/turn-feedback.ts
 const serverUrl = process.env.NEXT_PUBLIC_GAME_SERVER_URL || "http://localhost:3001";
 
 export function useGameSession() {
-  const [{ client: state, feedback }, setPresentation] = useState(initialPresentation);
+  const [{ client: state, feedback, dealId }, setPresentation] = useState(initialPresentation);
   const [configurationError, setConfigurationError] = useState("");
   const client = useRef<ReturnType<typeof createGuestClient> | null>(null);
   useEffect(() => {
@@ -42,6 +42,7 @@ export function useGameSession() {
   return {
     state,
     feedback,
+    dealId,
     busy,
     send,
     configurationError,

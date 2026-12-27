@@ -8,6 +8,8 @@ import { RoundSettlement } from "../../components/round-settlement.tsx";
 import { playerName } from "../../lib/score-display.ts";
 import { PlayerSeat } from "./player-seat.tsx";
 import styles from "./game.module.css";
+import { specialLabels } from "../../lib/turn-feedback.ts";
+import { useTableMotion } from "./use-table-motion.ts";
 import { CardInteraction } from "../../components/card-interaction.tsx";
 
 export function GameScreen({
@@ -15,15 +17,30 @@ export function GameScreen({
   busy,
   send,
   feedback,
-}: Pick<GameSession, "busy" | "send" | "feedback"> & { room: RoomSnapshot }) {
+  dealId = null,
+}: Pick<GameSession, "busy" | "send" | "feedback"> & {
+  room: RoomSnapshot;
+  dealId?: string | null;
+}) {
+  const tableRef = useTableMotion(room, feedback, dealId);
   const view = room.view;
   if (!view) return null;
   const seats = view.config.players;
   const selfIndex = seats.indexOf(room.self);
   const opponents = seats.slice(selfIndex + 1).concat(seats.slice(0, selfIndex));
+  const notices = feedback
+    ? [
+        ...feedback.specials.map((special) => specialLabels[special.kind]),
+        ...(feedback.action === "go"
+          ? ["Go · 고"]
+          : feedback.action === "stop"
+            ? ["Stop · 스톱"]
+            : []),
+      ]
+    : [];
   return (
     <>
-      <section className={styles["game-table"]} aria-label="Game table">
+      <section className={styles["game-table"]} aria-label="Game table" ref={tableRef}>
         <div className={styles.opponents} data-testid="opponent-seats">
           {opponents.map((id) => (
             <PlayerSeat
@@ -60,6 +77,18 @@ export function GameScreen({
             />
           }
           tableArrivals={new Set(feedback?.tableArrivals ?? [])}
+          tableNotice={
+            notices.length > 0 && (
+              <span
+                key={feedback?.id}
+                className={styles["table-event"]}
+                data-testid="table-event"
+                aria-hidden="true"
+              >
+                {notices.join(" · ")}
+              </span>
+            )
+          }
           onAction={(action) =>
             send({
               type: "play_action",

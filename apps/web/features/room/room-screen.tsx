@@ -41,7 +41,7 @@ function downloadJson(name: string, body: unknown) {
 }
 
 export function RoomScreen({ room, session }: { room: RoomSnapshot; session: GameSession }) {
-  const { state, busy, send, feedback } = session;
+  const { state, busy, send, feedback, dealId } = session;
   const roomSize = room.settings.mode === "matgo" ? 2 : 3;
   const view = room.view;
   const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
@@ -148,7 +148,9 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
           <p>Waiting for an authoritative snapshot. Actions are paused.</p>
         )}
       </div>
-      {view && <GameScreen room={room} busy={busy} send={send} feedback={feedback} />}
+      {view && (
+        <GameScreen room={room} busy={busy} send={send} feedback={feedback} dealId={dealId} />
+      )}
       {room.phase === "finished" && (
         <section className="panel">
           <h2>Match proof</h2>

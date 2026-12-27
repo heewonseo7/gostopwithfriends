@@ -37,10 +37,12 @@ export interface TurnFeedback {
 export interface PresentationState {
   readonly client: ClientState;
   readonly feedback: TurnFeedback | null;
+  readonly dealId: string | null;
 }
 export const initialPresentation: PresentationState = {
   client: initialClientState,
   feedback: null,
+  dealId: null,
 };
 
 // A single adjacent authoritative update is the only eligible source of motion.
@@ -49,7 +51,7 @@ export function updatePresentation(
   previous: PresentationState,
   client: ClientState,
 ): PresentationState {
-  const empty = { client, feedback: null };
+  const empty = { client, feedback: null, dealId: null };
   const oldRoom = previous.client.room;
   const room = client.room;
   const before = oldRoom?.view;
@@ -59,16 +61,28 @@ export function updatePresentation(
     client.connection !== "connected" ||
     !oldRoom ||
     !room ||
-    !before ||
     !after ||
     oldRoom.roomId !== room.roomId ||
     oldRoom.self !== room.self ||
     oldRoom.disconnected.length ||
-    room.disconnected.length ||
-    before.roundNumber !== after.roundNumber
+    room.disconnected.length
   )
     return empty;
-  if (after.revision === before.revision) return { client, feedback: previous.feedback };
+  // Deal only after observing a real start or ready-next handoff. A first
+  // snapshot, resumed seat, or skipped round is not an opening animation.
+  if (
+    room.phase === "playing" &&
+    ((!before && oldRoom.phase === "awaiting_start_ack" && after.roundNumber === 1) ||
+      (before &&
+        oldRoom.phase === "round_over" &&
+        after.roundNumber === before.roundNumber + 1 &&
+        after.revision === before.revision + 1))
+  ) {
+    return { ...empty, dealId: JSON.stringify([room.roomId, after.roundNumber, after.revision]) };
+  }
+  if (!before || before.roundNumber !== after.roundNumber) return empty;
+  if (after.revision === before.revision)
+    return { client, feedback: previous.feedback, dealId: previous.dealId };
   if (after.revision !== before.revision + 1 || oldRoom.phase !== "playing") return empty;
 
   const oldRound = before.round;
@@ -110,6 +124,7 @@ export function updatePresentation(
   const tableArrivals = round.table.filter((id) => !oldRound.table.includes(id));
   return {
     client,
+    dealId: null,
     feedback: {
       id: JSON.stringify([room.roomId, after.roundNumber, after.revision]),
       actor,

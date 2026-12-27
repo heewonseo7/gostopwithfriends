@@ -1,0 +1,38 @@
+.game-table:global(.panel) {
+  gap: 20px;
+}
+.standings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.standings > div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  gap: 4px;
+  font-size: 14px;
+  flex: 1 1 130px;
+  min-width: 0;
+  border: 1px solid #ded2b8;
+  background: #f2e9d6;
+  border-radius: 10px;
+}
+.standings > div.active-seat {
+  outline: 2px solid var(--pine);
+  background: #e3ead8;
+}
+@media (max-width: 640px) {
+  .game-table:global(.panel) {
+    padding: 10px;
+    gap: 12px;
+  }
+  .standings {
+    gap: 6px;
+  }
+  .standings > div {
+    padding: 7px;
+    font-size: 12px;
+    flex-basis: 100px;
+  }
+}

@@ -1,0 +1,89 @@
+"use client";
+
+import type { ReactNode } from "react";
+import styles from "./app-shell.module.css";
+import type { GameSession } from "../../hooks/use-game-session.ts";
+
+export function AppShell({ session, children }: { session: GameSession; children: ReactNode }) {
+  const { state, configurationError, reconnect, newGuest } = session;
+  const room = state.room;
+  return (
+    <main className={room ? "game-shell" : "lobby-shell"} data-connection={state.connection}>
+      <header>
+        <div className={styles["site-brand"]}>
+          <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
+            화
+          </span>
+          <span>
+            Go-Stop
+            <span className={styles["brand-korean"]} lang="ko">
+              고스톱
+            </span>
+          </span>
+        </div>
+        {!room && (
+          <a
+            className={styles["account-link"]}
+            href="#account"
+            onClick={() => {
+              const drawer = document.getElementById("account");
+              if (drawer instanceof HTMLDetailsElement) drawer.open = true;
+            }}
+          >
+            Account
+          </a>
+        )}
+        <div className={styles["connection"]} role="status">
+          <span
+            className={
+              state.connection === "connected" ? [styles.dot, styles.online].join(" ") : styles.dot
+            }
+          />
+          {state.connection}
+          {state.pending ? ` · ${state.pending.replaceAll("_", " ")}` : ""}
+        </div>
+      </header>
+      {configurationError && (
+        <p role="alert" className="notice">
+          {configurationError}
+        </p>
+      )}
+      {state.notice && (
+        <p role="status" className="notice">
+          {state.notice}
+        </p>
+      )}
+      {state.handshakeError && (
+        <p role="alert" className="notice">
+          Shuffle verification: {state.handshakeError}
+        </p>
+      )}
+      {children}
+      <footer>
+        <button
+          className="secondary"
+          disabled={state.connection === "connected" || !!configurationError}
+          onClick={() => reconnect()}
+        >
+          Reconnect
+        </button>
+        <button
+          className="secondary"
+          disabled={!!configurationError}
+          onClick={() => {
+            if (
+              !room ||
+              window.confirm(
+                "Abandon this guest session? Your seat may remain reserved until timeout.",
+              )
+            )
+              newGuest();
+          }}
+        >
+          New guest
+        </button>
+        <span className="muted">Guest session · No account required</span>
+      </footer>
+    </main>
+  );
+}

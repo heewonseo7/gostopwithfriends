@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
+import type { GameSession } from "../../hooks/use-game-session.ts";
+import { playerName } from "../../lib/score-display.ts";
+import { GameScreen } from "../game/game-screen.tsx";
+
+const terminal = ["finished", "forfeited", "failed"];
+
+function RoomClock({ clock }: { clock: RoomSnapshot["clock"] }) {
+  const [remaining, setRemaining] = useState(clock?.remainingMs ?? 0);
+  useEffect(() => {
+    if (!clock) return;
+    const start = performance.now();
+    const update = () =>
+      setRemaining(
+        Math.max(0, clock.remainingMs - (clock.running ? performance.now() - start : 0)),
+      );
+    update();
+    if (!clock.running) return;
+    const interval = window.setInterval(update, 250);
+    return () => window.clearInterval(interval);
+  }, [clock]);
+  return clock ? (
+    <span className="clock" role="timer" aria-live="off" aria-label="Turn time remaining">
+      {Math.ceil(remaining / 1000)}s{clock.running ? "" : " (paused)"}
+    </span>
+  ) : null;
+}
+
+function downloadJson(name: string, body: unknown) {
+  const url = URL.createObjectURL(
+    new Blob([JSON.stringify(body, null, 2)], { type: "application/json" }),
+  );
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function RoomScreen({ room, session }: { room: RoomSnapshot; session: GameSession }) {
+  const { state, busy, send, feedback } = session;
+  const roomSize = room.settings.mode === "matgo" ? 2 : 3;
+  const view = room.view;
+  return (
+    <section className="room" data-phase={room.phase} data-revision={view?.revision}>
+      <div className="panel room-summary">
+        <div className="room-heading">
+          <h1>
+            {room.settings.mode === "matgo" ? "Matgo" : "Go-Stop"} ·{" "}
+            {room.phase.replaceAll("_", " ")}
+          </h1>
+          <RoomClock clock={room.clock} />
+        </div>
+        <details className="room-details" open={!view}>
+          <summary>Room details &amp; invite code</summary>
+          <div className="room-detail-body">
+            <label>
+              Invite code
+              <input
+                readOnly
+                data-testid="room-id"
+                value={room.roomId}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
+            <p>
+              {room.players.length}/{roomSize} players · {room.settings.roundLimit} round(s) · Bonus
+              cards {room.settings.bonusCards ? "on" : "off"}
+            </p>
+            <ul className="players">
+              {room.players.map((id) => (
+                <li key={id}>
+                  {playerName(room, id)}
+                  {id === room.host ? " · Host" : ""}
+                  {room.disconnected.includes(id) ? " · Disconnected" : " · Connected"}
+                  {room.phase === "contributing" && room.contributed.includes(id)
+                    ? " · Contributed"
+                    : ""}
+                  {room.phase === "awaiting_start_ack" && room.acknowledged.includes(id)
+                    ? " · Verified"
+                    : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+        {room.phase === "lobby" && room.host === room.self && (
+          <button
+            disabled={busy || room.players.length !== roomSize || !!room.disconnected.length}
+            onClick={() => send({ type: "start_match", roomId: room.roomId })}
+          >
+            Start match
+          </button>
+        )}
+        {["contributing", "awaiting_start_ack"].includes(room.phase) && (
+          <p role="status">Checking shuffle commitments automatically…</p>
+        )}
+        {state.retainedManifest && (
+          <p className="verified">Shuffle manifest verified and retained on this tab.</p>
+        )}
+        {room.phase === "failed" && <p role="alert">Match failed: {room.failureReason}</p>}
+        {room.forfeit && (
+          <p>
+            Forfeit: {room.forfeit.reason.replaceAll("_", " ")}. Winner(s):{" "}
+            {room.forfeit.winners.map((id) => playerName(room, id)).join(", ")}
+          </p>
+        )}
+        {["lobby", ...terminal].includes(room.phase) && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => send({ type: "leave_room", roomId: room.roomId })}
+          >
+            Leave room
+          </button>
+        )}
+        {room.disconnected.length > 0 && state.connection === "connected" && (
+          <p role="status">Player disconnected. Match actions are paused.</p>
+        )}
+        {state.connection !== "connected" && (
+          <p>Waiting for an authoritative snapshot. Actions are paused.</p>
+        )}
+      </div>
+      {view && <GameScreen room={room} busy={busy} send={send} feedback={feedback} />}
+      {room.phase === "finished" && (
+        <section className="panel">
+          <h2>Match proof</h2>
+          <p>
+            Proofs reveal historical hands and undealt cards after a match finishes. Use the
+            terminal audit command to replay and verify the proof.
+          </p>
+          <div className="actions">
+            <button
+              disabled={busy}
+              onClick={() => send({ type: "get_proof", roomId: room.roomId })}
+            >
+              Request proof
+            </button>
+            {state.proof && (
+              <button onClick={() => downloadJson(`${room.roomId}-proof.json`, state.proof)}>
+                Download proof
+              </button>
+            )}
+            {state.retainedManifest && (
+              <button
+                className="secondary"
+                onClick={() => downloadJson(`${room.roomId}-manifest.json`, state.retainedManifest)}
+              >
+                Download manifest
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+    </section>
+  );
+}

@@ -1,0 +1,61 @@
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 21px;
+  letter-spacing: -0.06em;
+}
+.brand-seal {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border: 2px solid var(--red);
+  border-radius: 5px;
+  background: var(--red);
+  color: #fff6e4;
+  font-size: 22px;
+}
+.brand-korean {
+  display: block;
+  color: #756b58;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.account-link {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  margin-left: auto;
+  text-underline-offset: 4px;
+}
+.account-link + .connection {
+  margin-left: 0;
+}
+.connection {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: capitalize;
+  background: #eee3cb;
+  border-radius: 99px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.dot {
+  width: 9px;
+  height: 9px;
+  background: #a16b27;
+  border-radius: 50%;
+}
+.dot.online {
+  background: #347c55;
+}
+@media (max-width: 640px) {
+  .connection {
+    font-size: 11px;
+    padding: 7px 9px;
+  }
+}

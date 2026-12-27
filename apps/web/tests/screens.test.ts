@@ -1,0 +1,97 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+import { AppShell } from "../components/layout/app-shell.tsx";
+import { LobbyScreen } from "../features/lobby/lobby-screen.tsx";
+import { RoomScreen } from "../features/room/room-screen.tsx";
+import type { GameSession } from "../hooks/use-game-session.ts";
+import { initialClientState } from "../lib/multiplayer.ts";
+
+const idleRoom: RoomSnapshot = {
+  roomId: "room-test",
+  roomRevision: 1,
+  settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
+  phase: "lobby",
+  failureReason: null,
+  clock: null,
+  forfeit: null,
+  host: "host",
+  players: ["host"],
+  disconnected: [],
+  self: "host",
+  contributed: [],
+  acknowledged: [],
+  readyNext: [],
+  commitment: null,
+  manifest: null,
+  manifestHash: null,
+  view: null,
+};
+
+function session(room: RoomSnapshot | null, busy = false): GameSession {
+  return {
+    state: { ...initialClientState, connection: busy ? "recovering" : "connected", room },
+    feedback: null,
+    busy,
+    send: () => false,
+    configurationError: "",
+    reconnect: () => {},
+    newGuest: () => {},
+  };
+}
+
+function lobby(busy: boolean) {
+  const s = session(null, busy);
+  return renderToStaticMarkup(
+    createElement(AppShell, {
+      session: s,
+      children: createElement(LobbyScreen, {
+        busy,
+        send: s.send,
+        form: {
+          mode: "gostop",
+          setMode: () => {},
+          rounds: 3,
+          setRounds: () => {},
+          bonuses: true,
+          setBonuses: () => {},
+          code: "invite",
+          setCode: () => {},
+        },
+      }),
+    }),
+  );
+}
+
+function roomMarkup(room: RoomSnapshot, busy = false) {
+  return renderToStaticMarkup(createElement(RoomScreen, { room, session: session(room, busy) }));
+}
+
+describe("frontend screens", () => {
+  it("renders guest room controls without requiring an account", () => {
+    const html = lobby(false);
+    expect(html).toContain("Guest session · No account required");
+    expect(html).toContain('id="account"');
+    expect(html).toMatch(/<button[^>]*>Create room/);
+    expect(html).toMatch(/<button[^>]*>Join room/);
+    expect(html).toMatch(/<input[^>]*name="mode"[^>]*checked[^>]*value="gostop"/);
+  });
+
+  it("disables both lobby actions while the connection is busy", () => {
+    const html = lobby(true);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Create room/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Join room/);
+  });
+
+  it("only allows a connected host with a full room to start", () => {
+    const fullRoom = { ...idleRoom, players: ["host", "guest"] };
+    expect(roomMarkup(idleRoom)).toMatch(/<button[^>]*disabled=""[^>]*>Start match/);
+    expect(roomMarkup(fullRoom)).toContain("<button>Start match</button>");
+    expect(roomMarkup(fullRoom, true)).toMatch(/<button[^>]*disabled=""[^>]*>Start match/);
+    expect(roomMarkup({ ...fullRoom, disconnected: ["guest"] })).toMatch(
+      /<button[^>]*disabled=""[^>]*>Start match/,
+    );
+    expect(roomMarkup({ ...fullRoom, self: "guest" })).not.toContain("Start match");
+  });
+});

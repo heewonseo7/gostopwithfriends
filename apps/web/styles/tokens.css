@@ -1,0 +1,14 @@
+/* Shared theme values. Feature styles consume these rather than owning the palette. */
+:root {
+  --paper: #f6eddb;
+  --ink: #29271f;
+  --pine: #245849;
+  --red: #a83429;
+  --line: #d9cfb9;
+  --surface: #fffaf0;
+  --card-face: #fffdf6;
+  --ochre: #e9c36d;
+  --sage: #c7d6c1;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, sans-serif;
+}

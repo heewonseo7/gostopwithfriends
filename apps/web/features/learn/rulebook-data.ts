@@ -39,3 +39,55 @@ export const illustratedScores = {
   cheongdan: calculateScore(scoringExamples.cheongdan).cheongdan,
   plainUnits: calculateScore(scoringExamples.plain).counts.pi,
 };
+
+// A normal turn with one March match and one August match. Other field cards are omitted.
+export const turnStages = [
+  {
+    title: "Start with your hand",
+    description:
+      "A March ribbon is in your hand. A March plain card and an August geese card are on the shared field. The next stock card is face down.",
+  },
+  {
+    title: "Play and match",
+    description:
+      "Play the March ribbon next to the March plain card. Both belong to the same month, so they form a captured pair.",
+  },
+  {
+    title: "Draw and match again",
+    description:
+      "The stock reveals an August moon. It matches the August geese, forming a second pair.",
+  },
+  {
+    title: "Collect the captured cards",
+    description:
+      "Both pairs move into your captures. These cards contribute to your scoring combinations. Not every capture scores points immediately.",
+  },
+] as const;
+
+export const turnExample = [
+  {
+    id: "hwatu-03-2",
+    role: "hand",
+    positions: ["hand", "field-top-left", "field-top-left", "capture-top-left"],
+  },
+  {
+    id: "hwatu-03-3",
+    role: "field",
+    positions: ["field-top-right", "field-top-right", "field-top-right", "capture-top-right"],
+  },
+  {
+    id: "hwatu-08-1",
+    role: "stock",
+    positions: ["stock", "stock", "field-bottom-left", "capture-bottom-left"],
+  },
+  {
+    id: "hwatu-08-2",
+    role: "field",
+    positions: [
+      "field-bottom-right",
+      "field-bottom-right",
+      "field-bottom-right",
+      "capture-bottom-right",
+    ],
+  },
+] as const;

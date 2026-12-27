@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
-import { CardArtwork, CardBack } from "../../components/artwork.tsx";
+import { CardArtwork } from "../../components/artwork.tsx";
 import { exampleScore, modes } from "./lesson.ts";
 import { illustratedScores, monthFamilies, scoringExamples } from "./rulebook-data.ts";
 import styles from "./learn.module.css";
+import { TurnExample } from "./turn-example.tsx";
 
 export function FlowerCard({ id, label }: { id: string; label?: string | undefined }) {
   const card = getCard(id);
@@ -32,26 +33,6 @@ function SectionHeading({ title, description }: { title: string; description?: s
       <h2>{title}</h2>
       {description && <p>{description}</p>}
     </div>
-  );
-}
-
-function TurnStep({
-  title,
-  children,
-  illustration,
-}: {
-  title: string;
-  children: ReactNode;
-  illustration: ReactNode;
-}) {
-  return (
-    <article className={styles.turnStep}>
-      <div className={styles.diagram}>{illustration}</div>
-      <div className={styles.stepCopy}>
-        <h3>{title}</h3>
-        <p>{children}</p>
-      </div>
-    </article>
   );
 }
 
@@ -181,47 +162,7 @@ export function TurnRules() {
         title="One turn, three moments"
         description="Everything starts with a single card from your hand."
       />
-      <div className={styles.turnGrid}>
-        <TurnStep
-          title="Play from your hand"
-          illustration={
-            <div className={styles.diagramFlow}>
-              <FlowerCard id="hwatu-03-2" label="Hand" />
-              <span aria-hidden="true">→</span>
-              <FlowerCard id="hwatu-03-3" label="Field" />
-            </div>
-          }
-        >
-          Pick a hand card. If the shared field contains that month, match it.
-        </TurnStep>
-        <TurnStep
-          title="Draw from the stock"
-          illustration={
-            <div className={styles.diagramFlow}>
-              <div className={styles.stock}>
-                <CardBack />
-                <span>Stock</span>
-              </div>
-              <span aria-hidden="true">→</span>
-              <FlowerCard id="hwatu-08-1" label="Drawn card" />
-            </div>
-          }
-        >
-          The next face-down card turns over automatically. Check for another month match.
-        </TurnStep>
-        <TurnStep
-          title="Collect your captures"
-          illustration={
-            <div className={styles.collectFlow}>
-              <CardRow ids={["hwatu-03-2", "hwatu-03-3"]} />
-              <span className={styles.captureLabel}>Your captures</span>
-            </div>
-          }
-        >
-          Captured cards go into your scoring piles. Then it is the next player's turn, unless you
-          can call Go or Stop.
-        </TurnStep>
-      </div>
+      <TurnExample />
       <div className={styles.matchCases}>
         <h3>What if more than one card matches?</h3>
         <div className={styles.caseGrid}>

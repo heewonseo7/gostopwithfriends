@@ -296,58 +296,6 @@
   text-align: center;
   font-size: 12px;
 }
-.turnGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px;
-}
-.turnStep {
-  display: grid;
-  align-content: start;
-  gap: 12px;
-}
-.diagram {
-  background: var(--table-bg);
-  background-image: var(--felt-weave);
-  border-radius: 11px;
-  color: white;
-  padding: 17px 5px;
-  min-height: 158px;
-  display: grid;
-  place-items: center;
-}
-.diagramFlow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-.diagramFlow > span:not(.card) {
-  font-size: 22px;
-}
-.stock {
-  width: clamp(43px, 12vw, 62px);
-  display: grid;
-  gap: 5px;
-  font-size: 11px;
-  text-align: center;
-}
-.stock :global(.stock-back) {
-  width: 100%;
-}
-.collectFlow {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-}
-.captureLabel {
-  font-size: 11px;
-}
-.stepCopy {
-  display: grid;
-  gap: 5px;
-}
-.stepCopy p,
 .scoreExample p,
 .specialGrid p {
   color: #4a5c6c;
@@ -581,22 +529,9 @@
     gap: 16px;
   }
   .basicsGrid,
-  .turnGrid,
   .scoreGrid,
   .decisionGrid {
     grid-template-columns: 1fr;
-  }
-  .turnStep {
-    grid-template-columns: minmax(125px, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 10px;
-  }
-  .diagram {
-    min-height: 132px;
-  }
-  .diagram .card,
-  .stock {
-    width: 43px;
   }
   .caseGrid,
   .specialGrid {
@@ -610,9 +545,6 @@
   }
 }
 @media (max-width: 350px) {
-  .turnStep {
-    grid-template-columns: 1fr;
-  }
   .heroActions {
     display: grid;
   }

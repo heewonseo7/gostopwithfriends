@@ -58,3 +58,9 @@ edge cases accessible without requiring beginners to read them before playing.
 Illustrated score examples are computed by the actual engine. The guide
 describes our implemented rules, including its variants, not every regional
 or house rule.
+
+The turn guide includes a four-stage, replayable demonstration using the existing
+card faces: hand match, stock draw, second match, and collection into the visible
+capture area. The animation is local to the guide, never changes a live game,
+starts only on request, supports both manual steps and pause, and respects
+reduced-motion preferences. The displayed cards are a teaching subset of the field.

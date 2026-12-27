@@ -1,4 +1,5 @@
 import { createGameServer } from "./server.ts";
+import { accountServicesFromEnv } from "./accounts.ts";
 
 const port = Number(process.env.PORT ?? 3001);
 const host = process.env.HOST ?? "127.0.0.1";
@@ -11,7 +12,9 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 const reconnectGraceMs = Number(process.env.RECONNECT_GRACE_MS ?? 120_000);
+const accounts = accountServicesFromEnv(process.env);
 const server = createGameServer({
+  ...(accounts ? { accounts } : {}),
   ...(allowedOrigins ? { allowedOrigins } : {}),
   reconnectGraceMs,
   turnMs: Number(process.env.TURN_MS ?? 30_000),
@@ -34,10 +37,13 @@ server.listen(port, host, () => {
 });
 
 function shutdown() {
-  void server.shutdown().catch((error: unknown) => {
-    console.error("Server shutdown failed", error);
-    process.exitCode = 1;
-  });
+  void server
+    .shutdown()
+    .then(() => accounts?.flush())
+    .catch((error: unknown) => {
+      console.error("Server shutdown failed", error);
+      process.exitCode = 1;
+    });
 }
 process.once("SIGINT", shutdown);
 process.once("SIGTERM", shutdown);

@@ -1,0 +1,69 @@
+.history {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.heading h3 {
+  margin: 0;
+}
+.heading button {
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.stats div {
+  background: var(--blue);
+  padding: 8px;
+  border-radius: var(--radius-sm);
+}
+.stats dt,
+.results span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.stats dd {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.results {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+.results li > div {
+  display: grid;
+  gap: 3px;
+}
+.results li > div:last-child {
+  text-align: right;
+}
+.results [data-outcome="win"] strong {
+  color: var(--pine);
+}
+.results [data-outcome="loss"] strong {
+  color: var(--red);
+}

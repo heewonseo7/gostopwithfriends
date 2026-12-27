@@ -80,16 +80,14 @@ export function AppShell({ session, children }: { session: GameSession; children
           onClick={() => {
             if (
               !room ||
-              window.confirm(
-                "Abandon this guest session? Your seat may remain reserved until timeout.",
-              )
+              window.confirm("Abandon this session? Your seat may remain reserved until timeout.")
             )
               newGuest();
           }}
         >
-          New guest
+          New session
         </Button>
-        <span className="muted">Guest session · No account required</span>
+        <span className="muted">No account required</span>
       </footer>
     </main>
   );

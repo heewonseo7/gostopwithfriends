@@ -14,12 +14,14 @@ import type {
 import { createFairMatch, fingerprintStartManifest } from "./fairness.ts";
 import { positiveLimit, TokenBucket } from "./limits.ts";
 import { allocateRoomCode } from "./room-codes.ts";
+import type { MatchResultRow } from "./accounts.ts";
 
 type FairMatch = ReturnType<typeof createFairMatch>;
 type Receipt = { fingerprint: string; response: Extract<ServerMessage, { type: "ack" | "error" }> };
 interface Session {
   readonly player: string;
   roomId: string | null;
+  accountId: string | null;
   connected: boolean;
   idleSince: number;
   readonly proofBudget: TokenBucket;
@@ -39,6 +41,7 @@ export interface RoomControllerOptions {
   readonly lobbyIdleMs?: number;
   readonly terminalRetentionMs?: number;
   readonly sessionIdleMs?: number;
+  readonly recordResults?: (rows: readonly MatchResultRow[]) => void;
 }
 interface Room {
   readonly id: string;
@@ -52,6 +55,7 @@ interface Room {
   failureReason: RoomSnapshot["failureReason"];
   clock: Clock | null;
   forfeit: ForfeitOutcome | null;
+  resultRecorded: boolean;
   fair: FairMatch | null;
   manifest: StartManifest | null;
   manifestHash: string | null;
@@ -137,6 +141,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     for (const id of room.members) {
       const session = sessions.get(id)!;
       session.roomId = null;
+      session.accountId = null;
       session.idleSince = now();
       if (session.connected)
         deliveries.push({
@@ -195,6 +200,45 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       running: clock.deadline !== null,
     };
   }
+  function recordTerminal(room: Room) {
+    if (
+      room.resultRecorded ||
+      !options.recordResults ||
+      (room.phase !== "finished" && room.phase !== "forfeited")
+    )
+      return;
+    room.resultRecorded = true;
+    const members = room.members.map((id) => sessions.get(id)!);
+    if (!members.some((s) => s.accountId)) return;
+    const view = room.fair!.view(members[0]!.player);
+    const winners = room.forfeit?.winners ?? view.winners;
+    const endedAt = new Date().toISOString();
+    const rows = members.flatMap((member): MatchResultRow[] =>
+      member.accountId
+        ? [
+            {
+              match_id: room.id,
+              player_id: member.accountId,
+              mode: room.settings.mode,
+              outcome: winners.includes(member.player)
+                ? winners.length > 1 && room.phase === "finished"
+                  ? "tie"
+                  : "win"
+                : "loss",
+              points: view.standings.find((s) => s.id === member.player)!.points,
+              rounds_completed: view.history.length,
+              termination: room.phase === "finished" ? "finished" : "forfeited",
+              ended_at: endedAt,
+            },
+          ]
+        : [],
+    );
+    try {
+      options.recordResults(rows);
+    } catch {
+      console.error("Match history persistence failed.");
+    }
+  }
   function endForfeit(room: Room, forfeited: string[], reason: ForfeitOutcome["reason"]) {
     const players = room.members.map(seat);
     const revision = room.fair!.status().revision;
@@ -205,6 +249,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       matchRevision: revision,
     };
     room.phase = "forfeited";
+    recordTerminal(room);
     room.clock = null;
     refreshRetention(room);
   }
@@ -280,6 +325,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function updatePhase(room: Room) {
     room.phase = room.fair!.status().phase;
+    recordTerminal(room);
   }
   function engineTransition(room: Room, run: () => void) {
     try {
@@ -293,7 +339,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       throw new RoomError("INTERNAL_ERROR");
     }
   }
-  function mutate(sessionId: string, message: ClientMessage): Delivery[] {
+  function mutate(sessionId: string, message: ClientMessage, accountId: string | null): Delivery[] {
     const session = sessions.get(sessionId)!;
     if (message.type === "create_room") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
@@ -312,6 +358,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         failureReason: null,
         clock: null,
         forfeit: null,
+        resultRecorded: false,
         fair: null,
         manifest: null,
         manifestHash: null,
@@ -322,6 +369,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       rooms.set(room.id, room);
       roomIdsByCode.set(room.code, room.id);
       session.roomId = room.id;
+      session.accountId = accountId;
       return broadcast(room);
     }
     if (message.type === "join_room") {
@@ -331,8 +379,11 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       const room = roomById(id);
       requirePhase(room, "lobby");
       if (room.members.length >= (room.settings.mode === "matgo" ? 2 : 3)) fail("ROOM_FULL");
+      if (accountId && room.members.some((id) => sessions.get(id)?.accountId === accountId))
+        fail("ACCOUNT_ALREADY_SEATED");
       room.members.push(sessionId);
       session.roomId = room.id;
+      session.accountId = accountId;
       refreshRetention(room);
       room.revision++;
       return broadcast(room);
@@ -351,6 +402,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (room.phase !== "lobby" && !terminal(room)) fail("WRONG_PHASE");
         room.members.splice(room.members.indexOf(sessionId), 1);
         session.roomId = null;
+        session.accountId = null;
         session.idleSince = now();
         if (!room.members.length) {
           removeRoom(room);
@@ -438,6 +490,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       sessions.set(id, {
         player: `p-${randomUUID()}`,
         roomId: null,
+        accountId: null,
         connected: true,
         idleSince: now(),
         proofBudget: new TokenBucket(1, 2, now),
@@ -553,9 +606,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       }
       return deliveries;
     },
-    dispatch(sessionId: string, text: string): Delivery[] {
+    dispatch(sessionId: string, text: string, accountId: string | null = null): Delivery[] {
       const timedOut = api.expireDeadlines();
-      const response = dispatchCommand(sessionId, text);
+      const response = dispatchCommand(sessionId, text, accountId);
       const delivered = new Set(
         response.filter((d) => d.message.type === "room_state").map((d) => d.sessionId),
       );
@@ -565,7 +618,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       ];
     },
   };
-  function dispatchCommand(sessionId: string, text: string): Delivery[] {
+  function dispatchCommand(sessionId: string, text: string, accountId: string | null): Delivery[] {
     const session = sessions.get(sessionId);
     if (!session?.connected) return [error(sessionId, null, "UNKNOWN_SESSION")];
     let message: ClientMessage;
@@ -574,6 +627,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     } catch {
       return [error(sessionId, null, "BAD_MESSAGE")];
     }
+    if ("accessToken" in message) return [error(sessionId, message.requestId, "ACCOUNT_INVALID")];
     if (message.type === "sync" || message.type === "get_proof") {
       try {
         const room = requireMember(sessionId, message.roomId);
@@ -600,7 +654,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         ];
       }
     }
-    const fingerprint = JSON.stringify(message);
+    const fingerprint = JSON.stringify([message, accountId]);
     const receipt = session.receipts.get(message.requestId);
     if (receipt) {
       if (receipt.fingerprint !== fingerprint)
@@ -613,7 +667,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     let response: Delivery;
     let updates: Delivery[];
     try {
-      updates = mutate(sessionId, message);
+      updates = mutate(sessionId, message, accountId);
       response = ack(sessionId, message.requestId);
     } catch (e) {
       response = error(

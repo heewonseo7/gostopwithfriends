@@ -510,3 +510,38 @@ describe("WebSocket limits and cleanup", () => {
     await stranger.command("resume_session", { resumeToken: peer.token }, "INVALID_RESUME_TOKEN");
   });
 });
+
+it("verifies entry tokens on the transport without exposing account identifiers", async () => {
+  const identity = "11111111-1111-4111-8111-111111111111";
+  let calls = 0;
+  await restart({
+    accounts: {
+      async verify(token) {
+        calls++;
+        return token === "valid.account.token" ? identity : null;
+      },
+      record() {},
+    },
+  });
+  const a = await connect();
+  const b = await connect();
+  const settings = { mode: "matgo", roundLimit: 1, bonusCards: false };
+  await a.command(
+    "create_room",
+    { settings, accessToken: "fake.account.token" },
+    "ACCOUNT_INVALID",
+  );
+  await a.command("create_room", { settings, accessToken: "valid.account.token" });
+  const first = await a.state();
+  expect(JSON.stringify(first)).not.toContain(identity);
+  await b.command(
+    "join_room",
+    { roomCode: first.roomCode, accessToken: "valid.account.token" },
+    "ACCOUNT_ALREADY_SEATED",
+  );
+  await b.command("join_room", { roomCode: first.roomCode });
+  const joined = await b.state();
+  expect(joined.players).toHaveLength(2);
+  expect(JSON.stringify(joined)).not.toContain(identity);
+  expect(calls).toBe(3);
+});

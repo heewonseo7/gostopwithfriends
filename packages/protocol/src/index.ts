@@ -21,8 +21,16 @@ export interface RoomSettings {
 type Envelope = { readonly v: typeof PROTOCOL_VERSION; readonly requestId: string };
 type RoomCommand = Envelope & { readonly roomId: string };
 export type ClientMessage =
-  | (Envelope & { readonly type: "create_room"; readonly settings: RoomSettings })
-  | (Envelope & { readonly type: "join_room"; readonly roomCode: string })
+  | (Envelope & {
+      readonly type: "create_room";
+      readonly settings: RoomSettings;
+      readonly accessToken?: string;
+    })
+  | (Envelope & {
+      readonly type: "join_room";
+      readonly roomCode: string;
+      readonly accessToken?: string;
+    })
   | (RoomCommand & {
       readonly type: "leave_room" | "start_match" | "sync" | "get_proof";
     })
@@ -88,6 +96,9 @@ export type ErrorCode =
   | "ROOM_NOT_FOUND"
   | "ROOM_FULL"
   | "ALREADY_IN_ROOM"
+  | "ACCOUNT_UNAVAILABLE"
+  | "ACCOUNT_INVALID"
+  | "ACCOUNT_ALREADY_SEATED"
   | "NOT_IN_ROOM"
   | "NOT_HOST"
   | "WRONG_PHASE"
@@ -183,6 +194,21 @@ function settings(raw: unknown): RoomSettings {
   return { mode: value.mode, roundLimit: value.roundLimit, bonusCards: value.bonusCards };
 }
 
+function entryToken(value: Record<string, unknown>, common: string[], field: string) {
+  if (!Object.hasOwn(value, "accessToken")) {
+    exact(value, [...common, field]);
+    return {};
+  }
+  exact(value, [...common, field, "accessToken"]);
+  if (
+    typeof value.accessToken !== "string" ||
+    value.accessToken.length > 3500 ||
+    !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value.accessToken)
+  )
+    return invalid();
+  return { accessToken: value.accessToken };
+}
+
 // Text-only JSON transport. No client-provided identity, seed, points or board.
 function decodeEnvelope(text: string): Record<string, unknown> {
   if (
@@ -222,14 +248,18 @@ export function decodeClientMessage(text: string): ClientMessage {
   const envelope = { v: PROTOCOL_VERSION, requestId } as const;
   const common = ["v", "requestId", "type"];
   if (value.type === "create_room") {
-    exact(value, [...common, "settings"]);
-    return { ...envelope, type: "create_room", settings: settings(value.settings) };
+    return {
+      ...envelope,
+      type: "create_room",
+      settings: settings(value.settings),
+      ...entryToken(value, common, "settings"),
+    };
   }
   if (value.type === "join_room") {
-    exact(value, [...common, "roomCode"]);
+    const token = entryToken(value, common, "roomCode");
     const roomCode = normalizeRoomCode(value.roomCode);
     if (!roomCode) return invalid();
-    return { ...envelope, type: "join_room", roomCode };
+    return { ...envelope, type: "join_room", roomCode, ...token };
   }
   const roomId = identifier(value.roomId);
   const room = { ...envelope, roomId };

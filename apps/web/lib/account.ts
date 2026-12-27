@@ -4,6 +4,22 @@ import type { Session } from "@supabase/supabase-js";
 export type AccountConfig = { url: string; publicKey: string };
 export type Profile = { id: string; username: string; created_at: string };
 export type VerifiedAccount = { id: string; profile: Profile | null };
+export type MatchResult = {
+  match_id: string;
+  mode: "matgo" | "gostop";
+  outcome: "win" | "loss" | "tie";
+  points: number;
+  rounds_completed: number;
+  termination: "finished" | "forfeited";
+  ended_at: string;
+};
+export type MatchStatistics = {
+  matches: number;
+  wins: number;
+  losses: number;
+  ties: number;
+  points: number;
+};
 
 export function normalizeUsername(value: string): string {
   return value.trim().toLowerCase();
@@ -111,7 +127,41 @@ export function createAccountClient(config: AccountConfig, fetcher?: typeof fetc
     return readProfile(result.data, session.user.id);
   }
 
-  return { auth: client.auth, load, claim };
+  async function history(session: SessionIdentity, offset = 0) {
+    if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid history offset.");
+    const result = await profileClient(session.access_token)
+      .from("match_results")
+      .select("match_id,mode,outcome,points,rounds_completed,termination,ended_at", {
+        count: "exact",
+      })
+      .eq("player_id", session.user.id)
+      .order("ended_at", { ascending: false })
+      .order("match_id", { ascending: false })
+      .range(offset, offset + 9);
+    if (result.error) throw result.error;
+    return { rows: result.data as MatchResult[], count: result.count ?? 0 };
+  }
+
+  async function statistics(session: SessionIdentity): Promise<MatchStatistics> {
+    const result = await profileClient(session.access_token).rpc("my_match_statistics").single();
+    if (result.error) throw result.error;
+    const data = result.data as MatchStatistics;
+    const stats = {
+      matches: Number(data.matches),
+      wins: Number(data.wins),
+      losses: Number(data.losses),
+      ties: Number(data.ties),
+      points: Number(data.points),
+    };
+    if (
+      !Object.values(stats).every(Number.isSafeInteger) ||
+      stats.matches !== stats.wins + stats.losses + stats.ties
+    )
+      throw new Error("Invalid statistics.");
+    return stats;
+  }
+
+  return { auth: client.auth, load, claim, history, statistics };
 }
 
 export type AccountClient = ReturnType<typeof createAccountClient>;

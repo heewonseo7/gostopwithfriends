@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { browserAccountClient } from "../lib/account.ts";
 import { createGuestClient } from "../lib/multiplayer.ts";
 import type { RoomCommand } from "../lib/multiplayer.ts";
 import { initialPresentation, updatePresentation } from "../lib/turn-feedback.ts";
@@ -19,6 +20,18 @@ export function useGameSession() {
     try {
       const connection = createGuestClient({
         url: serverUrl,
+        getAccessToken: async () => {
+          let account;
+          try {
+            account = browserAccountClient();
+          } catch {
+            return null;
+          }
+          if (!account) return null;
+          const { data, error } = await account.auth.getSession();
+          if (error) throw error;
+          return data.session?.access_token ?? null;
+        },
         storage: {
           getItem: (key) => window.sessionStorage.getItem(key),
           setItem: (key, value) => window.sessionStorage.setItem(key, value),

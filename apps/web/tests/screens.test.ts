@@ -73,7 +73,7 @@ function roomMarkup(room: RoomSnapshot, busy = false) {
 describe("frontend screens", () => {
   it("renders guest room controls without requiring an account", () => {
     const html = lobby(false);
-    expect(html).toContain("Guest session · No account required");
+    expect(html).toContain("No account required");
     expect(html).toContain('id="account"');
     expect(html).toMatch(/<button[^>]*>Create room/);
     expect(html).toMatch(/<button[^>]*>Join room/);

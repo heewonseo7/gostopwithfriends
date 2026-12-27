@@ -132,3 +132,29 @@ describe("verified profile access through the Supabase SDK", () => {
     );
   });
 });
+
+it("loads only the initiating account's paginated history and full statistics", async () => {
+  const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+    const url = new URL(String(input));
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer account-token-a");
+    if (url.pathname.endsWith("/my_match_statistics")) {
+      return json({ matches: 12, wins: 4, losses: 7, ties: 1, points: -20 });
+    }
+    expect(url.pathname).toBe("/rest/v1/match_results");
+    expect(url.searchParams.get("player_id")).toBe("eq." + user.id);
+    expect(url.searchParams.get("offset")).toBe("10");
+    expect(url.searchParams.get("limit")).toBe("10");
+    return new Response(JSON.stringify([]), {
+      headers: { "Content-Type": "application/json", "Content-Range": "10-11/12" },
+    });
+  });
+  const account = createAccountClient(config, fetcher);
+  await expect(account.history(session, 10)).resolves.toEqual({ rows: [], count: 12 });
+  await expect(account.statistics(session)).resolves.toEqual({
+    matches: 12,
+    wins: 4,
+    losses: 7,
+    ties: 1,
+    points: -20,
+  });
+});

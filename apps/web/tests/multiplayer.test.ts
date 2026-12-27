@@ -40,13 +40,14 @@ async function until(check: () => unknown) {
   expect(check()).toBeTruthy();
 }
 
-function guest(storage = memoryStorage()) {
+function guest(storage = memoryStorage(), getAccessToken?: () => Promise<string | null>) {
   let state = initialClientState;
   let presentation = initialPresentation;
   const client = createGuestClient({
     url,
     storage,
     retryMs: 10,
+    ...(getAccessToken ? { getAccessToken } : {}),
     onChange: (next) => {
       state = next;
       presentation = updatePresentation(presentation, next);
@@ -224,3 +225,49 @@ it("joins, verifies the shuffle, resumes a seat, plays two rounds, and audits th
   await a.send({ type: "leave_room", roomId });
   expect(a.state().room).toBeNull();
 }, 15000);
+
+it("attaches a signed-in account only on room entry and never saves the access token in guest recovery storage", async () => {
+  await server.shutdown();
+  const verified: string[] = [];
+  const recorded: import("../../server/src/accounts.ts").MatchResultRow[] = [];
+  const token = "signed.in.account";
+  const account = "11111111-1111-4111-8111-111111111111";
+  server = createGameServer({
+    accounts: {
+      async verify(accessToken) {
+        verified.push(accessToken);
+        return accessToken === token ? account : null;
+      },
+      record(rows) {
+        recorded.push(...rows);
+      },
+    },
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const a = guest(memoryStorage(), async () => token);
+  const b = guest();
+  await until(() => a.state().connection === "connected" && b.state().connection === "connected");
+  await a.send({
+    type: "create_room",
+    settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
+  });
+  const { roomId, roomCode } = a.state().room!;
+  await b.send({ type: "join_room", roomCode });
+  await until(() => a.state().room?.players.length === 2);
+  expect(verified).toEqual([token]);
+  expect(a.storage.getItem(`gostop.guest.v1:${socketUrl(url)}`)).not.toContain(token);
+  expect(JSON.stringify(a.state())).not.toContain(account);
+  expect(a.client.command({ type: "start_match", roomId })).toBe(true);
+  await until(() => [a, b].every((g) => !!g.state().room?.view && g.state().pending === null));
+  if (a.state().room!.phase === "playing") {
+    await a.send({ type: "forfeit_match", roomId, revision: a.state().room!.view!.revision });
+    await until(() => b.state().room?.phase === "forfeited");
+  }
+  expect(verified).toEqual([token]);
+  expect(recorded).toHaveLength(1);
+  expect(recorded[0]).toMatchObject({ match_id: roomId, player_id: account });
+  await a.send({ type: "leave_room", roomId });
+  expect(recorded).toHaveLength(1);
+});

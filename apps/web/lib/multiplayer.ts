@@ -32,6 +32,7 @@ interface Options {
   onChange(state: ClientState): void;
   socket?: (url: string) => WebSocket;
   retryMs?: number;
+  getAccessToken?: () => Promise<string | null>;
 }
 export const initialClientState: ClientState = {
   connection: "connecting",
@@ -275,14 +276,38 @@ export function createGuestClient(options: Options) {
     const id = crypto.randomUUID();
     pending = { id, command: value, ack: false };
     emit({ pending: value.type, notice: null });
-    try {
-      transmit({ v: 1, requestId: id, ...value });
-      armTimeout();
-      return true;
-    } catch {
-      lose("Command delivery uncertain. Resynchronizing…");
-      return false;
+    const currentSocket = socket;
+    function send(accessToken?: string | null) {
+      if (pending?.id !== id || socket !== currentSocket || stopped) return;
+      if (accessToken) {
+        const endpoint = new URL(url);
+        if (
+          endpoint.protocol !== "wss:" &&
+          !["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname)
+        ) {
+          clearPending();
+          emit({ notice: "Accounts require a secure game-server connection." });
+          return;
+        }
+      }
+      try {
+        transmit({ v: 1, requestId: id, ...value, ...(accessToken ? { accessToken } : {}) });
+        armTimeout();
+      } catch {
+        lose("Command delivery uncertain. Resynchronizing…");
+      }
     }
+    if ((value.type === "create_room" || value.type === "join_room") && options.getAccessToken) {
+      armTimeout();
+      void options.getAccessToken().then(send, () => {
+        if (pending?.id !== id || socket !== currentSocket) return;
+        clearPending();
+        emit({
+          notice: "Could not read your account session. Retry or sign out to play as a guest.",
+        });
+      });
+    } else send();
+    return true;
   }
   async function advanceHandshake() {
     const room = state.room;
@@ -437,12 +462,16 @@ export function createGuestClient(options: Options) {
         const roomError = {
           ROOM_NOT_FOUND: "Room not found. Check the six-letter invite code.",
           ROOM_FULL: "This room is full.",
+          ACCOUNT_INVALID:
+            "Could not verify your account. Sign in again or sign out to play as a guest.",
+          ACCOUNT_UNAVAILABLE:
+            "Game-server accounts are unavailable. Try again or sign out to play as a guest.",
+          ACCOUNT_ALREADY_SEATED: "This account already has a seat in the room.",
         } as const;
         emit({
-          notice:
-            message.code === "ROOM_NOT_FOUND" || message.code === "ROOM_FULL"
-              ? roomError[message.code]
-              : `Server: ${message.code}`,
+          notice: Object.hasOwn(roomError, message.code)
+            ? roomError[message.code as keyof typeof roomError]
+            : `Server: ${message.code}`,
         });
         break;
       case "room_closed":

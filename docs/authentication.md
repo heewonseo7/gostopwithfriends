@@ -32,10 +32,7 @@ owner, and only the username can be supplied or updated. Email and credentials
 remain in the private Auth schema. No service-role key is required for profile
 onboarding, reads or updates.
 
-Authentication of the game socket is a separate milestone: the server must
-verify an access token, never trust a client-supplied UUID or username, and
-bind a session to the verified identity. Existing guest flows remain unchanged
-until that work is complete. Do not store access tokens, secrets or passwords
+Game-socket account verification is implemented in F9 below. The server verifies an access token and never trusts a client-supplied UUID or username. Guest flows remain available. Do not store access tokens, secrets or passwords
 in logs or game records.
 
 ## Local database workflow
@@ -127,7 +124,57 @@ the authorization boundary, not the browser UI. No privileged key is used.
 - Check failed sign-in and temporary Auth outage. The UI should report
   failure, not present an unverified profile as a signed-in account.
 
-The account UI is visible in the lobby. Signing in does **not** yet attach
-the account to a game-server seat, award match history, or change guest
-room behavior. Do not use this transitional state as a production identity
-system. Next: authenticated WebSocket connections and server-side verification.
+The account UI is visible in the lobby. F9 below describes the game-server identity binding and saved match history.
+
+## F9: account-owned game results
+
+Accounts are optional, with the same guest transport and shuffle proof for all
+players. A signed-in browser attaches its current access token only to a room
+entry command (`create_room` or `join_room`), over WSS or local development WS.
+The server verifies it against Supabase Auth's user endpoint. No UUID, username,
+points, or winner submitted by a browser are accepted as authoritative.
+
+The verified UUID is kept privately for that room seat, not sent to opponents,
+included in the fairness manifest, or retained with the browser's resume token.
+A resume token restores the same seat until the grace period elapses. Signing in
+or out does not transfer ownership of a match already in progress. The same
+account cannot occupy two seats in one room. To play anonymously, sign out
+before entering a new room. A failed account verification leaves the room
+unchanged; sign out to use the anonymous flow if the provider is unavailable.
+
+When the game finishes or is forfeited, the server emits one immutable result
+per registered participant, derived only from the engine standings and terminal
+outcome. Forfeits record the points of completed rounds only; shared highest
+scores in a completed match count as ties. Failed shuffle/engine/disconnect
+sessions are not match results. Guest participants are never inserted. History
+is private; only the owner has SELECT privileges under RLS. No authenticated
+browser can insert, update, or delete results. Statistics aggregate all of the
+owner's rows on the database, not just the currently visible history page.
+
+### Server configuration (local)
+
+Keep `apps/web/.env.local` as described above. Fill `apps/server/.env` with
+all three values from your own local Supabase stack:
+
+```dotenv
+SUPABASE_URL=http://127.0.0.1:54321
+SUPABASE_PUBLISHABLE_KEY=YOUR_LOCAL_PUBLISHABLE_OR_ANON_KEY
+SUPABASE_SERVICE_KEY=YOUR_LOCAL_SECRET_OR_LEGACY_SERVICE_ROLE_KEY
+```
+
+Never put the service key in the browser config, logs, or Git. If no variables
+are set, the server supports guests only. A partial server configuration fails
+at startup. Review the new migration and use `supabase migration up --local`
+and `supabase test db --local`; do not apply migrations remotely until reviewed.
+Run two independent browser profiles, sign in to one, finish a match, return
+to the lobby and open Account to inspect the stored result. Refresh the history
+if the asynchronous write is still pending. Sign out and verify guest play,
+then try entering both seats with the same account and confirm rejection.
+
+Persistence is intentionally off the gameplay hot path. An in-process bounded
+queue retries transient network failures with the same unique match/player key,
+and the database ignores duplicate inserts. A process crash or prolonged
+database outage can still lose queued writes; error reporting and a durable
+outbox/recovery mechanism should be part of a production deployment. Do not
+interpret a completed game as a confirmed database write. No wagers or money
+are recorded.

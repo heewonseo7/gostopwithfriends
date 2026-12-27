@@ -3,6 +3,7 @@ import type { Server } from "node:http";
 import { WebSocket, WebSocketServer } from "ws";
 import {
   decodeSessionCommand,
+  decodeClientMessage,
   MAX_CLIENT_MESSAGE_BYTES,
   PROTOCOL_VERSION,
 } from "../../../packages/protocol/src/index.ts";
@@ -14,6 +15,7 @@ import type {
 import { createRoomController } from "./rooms.ts";
 import type { Delivery, RoomControllerOptions } from "./rooms.ts";
 import { positiveLimit, TokenBucket } from "./limits.ts";
+import type { AccountServices } from "./accounts.ts";
 
 const DEFAULT_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"];
 const MAX_BUFFERED_BYTES = 1024 * 1024;
@@ -36,6 +38,7 @@ export interface TransportOptions extends Omit<RoomControllerOptions, "now"> {
   readonly ipUpgradeBurst?: number;
   readonly maxConnectionsPerIp?: number;
   readonly cleanupIntervalMs?: number;
+  readonly accounts?: Pick<AccountServices, "verify" | "record">;
 }
 interface Lease {
   readonly id: string;
@@ -81,7 +84,11 @@ export function attachTransport(server: Server, options: TransportOptions = {}) 
     60_000,
     100,
   );
-  const controller = createRoomController(options);
+  const controller = createRoomController({
+    ...options,
+    ...(options.accounts ? { recordResults: options.accounts.record } : {}),
+  });
+  let accountChecks = 0;
   const peers = new Map<string, Peer>();
   const sockets = new Map<string, WebSocket>();
   const leases = new Map<string, Lease>();
@@ -192,6 +199,7 @@ export function attachTransport(server: Server, options: TransportOptions = {}) 
       let overflows = 0;
       client.on("error", () => client.terminate());
       let bound: { key: string; lease: Lease } | null = null;
+      let verifyingAccount = false;
       const handshake = setTimeout(() => client.close(1008, "Session required"), 10_000);
       handshake.unref();
       client.on("pong", () => pendingPong.delete(client));
@@ -256,6 +264,42 @@ export function attachTransport(server: Server, options: TransportOptions = {}) 
         if (resumed) route(controller.resumeSession(lease.id));
       }
 
+      async function checkAccount(text: string, lease: Lease): Promise<void> {
+        let command;
+        try {
+          command = decodeClientMessage(text);
+        } catch {
+          route(controller.dispatch(lease.id, text));
+          return;
+        }
+        if (!("accessToken" in command) || command.accessToken === undefined) {
+          route(controller.dispatch(lease.id, text));
+          return;
+        }
+        if (!options.accounts) {
+          reject(client, command.requestId, "ACCOUNT_UNAVAILABLE");
+          return;
+        }
+        if (accountChecks >= 64) {
+          reject(client, command.requestId, "RATE_LIMITED");
+          return;
+        }
+        verifyingAccount = true;
+        accountChecks++;
+        try {
+          const { accessToken, ...entry } = command;
+          const accountId = await options.accounts.verify(accessToken);
+          if (lease.socket !== client || client.readyState !== WebSocket.OPEN || closing) return;
+          if (!accountId) reject(client, command.requestId, "ACCOUNT_INVALID");
+          else route(controller.dispatch(lease.id, JSON.stringify(entry), accountId));
+        } catch {
+          if (lease.socket === client) reject(client, command.requestId, "ACCOUNT_UNAVAILABLE");
+        } finally {
+          accountChecks--;
+          verifyingAccount = false;
+        }
+      }
+
       client.on("message", (data, binary) => {
         if (client.readyState !== WebSocket.OPEN) return;
         const peerAllowed = admittedPeer.messages.take();
@@ -277,7 +321,16 @@ export function attachTransport(server: Server, options: TransportOptions = {}) 
             ? data.toString("utf8")
             : Buffer.from(data).toString("utf8");
         if (bound) {
-          if (bound.lease.socket === client) route(controller.dispatch(bound.lease.id, text));
+          if (bound.lease.socket !== client) return;
+          if (verifyingAccount) {
+            reject(client, null, "RATE_LIMITED");
+            return;
+          }
+          // Normal gameplay remains synchronous; only entry commands carrying a token use Auth.
+          // Only entry commands can carry an account token. The controller still
+          // rejects unverified tokens, including malformed/escaped field names.
+          if (text.includes("accessToken")) void checkAccount(text, bound.lease);
+          else route(controller.dispatch(bound.lease.id, text));
           return;
         }
         let command: SessionCommand;

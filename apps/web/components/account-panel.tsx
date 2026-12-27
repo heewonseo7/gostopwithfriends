@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "./ui/button.tsx";
+import { MatchHistory } from "./match-history.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -252,9 +253,12 @@ export function AccountPanel() {
           ) : !account ? (
             <p role="status">Verifying account…</p>
           ) : account.profile ? (
-            <p role="status">
-              Signed in as <strong>{account.profile.username}</strong>.
-            </p>
+            <>
+              <p role="status">
+                Signed in as <strong>{account.profile.username}</strong>.
+              </p>
+              <MatchHistory key={account.id} client={client} session={session} />
+            </>
           ) : (
             <form className="account-form" onSubmit={claim}>
               <h3>Choose a username</h3>
@@ -292,7 +296,8 @@ export function AccountPanel() {
         </p>
       )}
       <p className="muted">
-        Matches still use guest sessions until game-server authentication is connected.
+        Sign in before creating or joining a room to save future match results. Guest matches are
+        not added retroactively.
       </p>
     </section>
   );

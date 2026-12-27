@@ -2,8 +2,17 @@ import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import { HwatuArtwork } from "../../components/artwork.tsx";
 import { playerName, signedPoints } from "../../lib/score-display.ts";
 import styles from "./game.module.css";
+import { SeatCaptures } from "./seat-captures.tsx";
 
-export function PlayerSeat({ room, id }: { room: RoomSnapshot; id: string }) {
+export function PlayerSeat({
+  room,
+  id,
+  arrivals,
+}: {
+  room: RoomSnapshot;
+  id: string;
+  arrivals?: ReadonlySet<string>;
+}) {
   const view = room.view;
   const player = view?.round.players.find((entry) => entry.id === id);
   const score = view?.round.scores.find((entry) => entry.id === id);
@@ -42,21 +51,6 @@ export function PlayerSeat({ room, id }: { room: RoomSnapshot; id: string }) {
         </span>
         {score.declaration.goCount > 0 && <span>Go ×{score.declaration.goCount}</span>}
       </div>
-      <dl className={styles["capture-counts"]}>
-        {(
-          [
-            ["Bright", score.score.counts.gwang],
-            ["Animal", score.score.counts.yeol],
-            ["Ribbon", score.score.counts.tti],
-            ["Pi", score.score.counts.pi],
-          ] as const
-        ).map(([label, count]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{count}</dd>
-          </div>
-        ))}
-      </dl>
       {!self && (
         <div
           className={styles["opponent-hand"]}
@@ -70,6 +64,7 @@ export function PlayerSeat({ room, id }: { room: RoomSnapshot; id: string }) {
           ))}
         </div>
       )}
+      <SeatCaptures room={room} id={id} {...(arrivals ? { arrivals } : {})} />
     </article>
   );
 }

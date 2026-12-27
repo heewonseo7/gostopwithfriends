@@ -1,7 +1,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { createMatch, getMatchView } from "../../../packages/engine/src/match.ts";
+import {
+  applyMatchAction,
+  createMatch,
+  getMatchActions,
+  getMatchView,
+} from "../../../packages/engine/src/match.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import { GameScreen } from "../features/game/game-screen.tsx";
 import { PlayerSeat } from "../features/game/player-seat.tsx";
@@ -76,5 +81,49 @@ it.each(["matgo", "gostop"] as const)(
     }
     const own = renderToStaticMarkup(createElement(PlayerSeat, { room, id: room.self }));
     expect(own).not.toContain('data-side="back"');
+  },
+);
+
+it.each(["matgo", "gostop"] as const)(
+  "shows every public captured card in its owner's %s seat while preserving private hands",
+  (mode) => {
+    const { room, match } = fixture(mode);
+    let state = match;
+    // Play a sequence of legal turns using the real engine so every displayed capture
+    // comes from an authoritative snapshot, never a synthetic hand or guessed score.
+    for (let step = 0; step < 14 && state.phase === "playing"; step++) {
+      const actor = state.round.board.currentPlayer;
+      const actions = getMatchActions(state, actor);
+      const action = actions.find((option) => option.type === "play_card") ?? actions[0]!;
+      state = applyMatchAction(state, actor, state.revision, action);
+    }
+    const updated: RoomSnapshot = {
+      ...room,
+      phase: state.phase,
+      view: getMatchView(state, room.self),
+    };
+    const round = updated.view!.round;
+    expect(round.players.some((player) => player.captured.length > 0)).toBe(true);
+    for (const player of round.players) {
+      const html = renderToStaticMarkup(
+        createElement(PlayerSeat, {
+          room: updated,
+          id: player.id,
+          arrivals: new Set(player.captured.slice(0, 1)),
+        }),
+      );
+      const cards = [
+        ...html.matchAll(/data-testid="seat-capture-card" data-card-id="([^"]+)"/g),
+      ].map((match) => match[1]);
+      expect(cards.slice().sort()).toEqual([...player.captured].sort());
+      expect(html.match(/data-category="/g)).toHaveLength(4);
+      if (player.captured.length) expect(html).toContain("card-arrival-animate");
+      if (player.id !== room.self) {
+        expect(html.match(/data-side="back"/g)?.length ?? 0).toBe(player.handCount);
+        for (const privateCard of getMatchView(state, player.id).round.hand) {
+          expect(html).not.toContain(privateCard);
+        }
+      }
+    }
   },
 );

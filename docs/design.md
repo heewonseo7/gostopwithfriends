@@ -1,5 +1,16 @@
 # Design
 
-Status: not started.
+The web client uses a distinct, English-first billiard-blue tabletop with classic Hwatu artwork and Korean scoring terms.
 
-English-first interface, retaining Korean gameplay terminology. Create original Hwatu cards and a distinct visual identity. Define card readability, responsive table layout, accessibility, animation, and tutorials before implementing the final interface.
+## Table layout
+
+- A shared face-up field and face-down stock remain centrally located. Matgo starts with 10 cards per hand and 8 field cards; three-player Go-Stop starts with 7 per hand and 6 field cards.
+- The local hand stays below its public captured-card tray. Opponents occupy seats above the field, rotated relative to the local seat.
+- Every seat shows all public captures, grouped into gwang (광), yeol (열끗), tti (띠) and pi (피). Counts come from the server, including the cup allocation and weighted pi. Opponent hands remain concealed.
+- On narrow screens, condensed two-column opponent capture trays keep every card visible without horizontal scrolling.
+- Capture arrivals use cosmetic, reduced-motion-aware transitions derived only from adjacent confirmed server revisions. Controls and scores never wait for animation.
+- The expandable scoring panel retains full-size cards, scoring combinations and explanations.
+
+Reference for gameplay conventions: [Pagat Go Stop rules](https://www.pagat.com/fishing/gostop.html) and [Pmang Matgo help](https://helpdesk.pmang.com/faq/searchFaq.do?fsCategoryId=PF006001002&orderCol=ranking&orderType=ASC). Layout and design are our own; these are rules references rather than templates.
+
+Next: spatial deal, play, flip and capture animations; original card backs; scoring and round-result polish; tutorial.

@@ -173,7 +173,7 @@ function BoardControls({
       </p>
       <section className="play-surface" aria-label="Table cards" aria-describedby={promptId}>
         <div className="room-heading table-stock">
-          <h4>Table</h4>
+          <h4>Shared field</h4>
           <span className="stock-display">
             {view.round.deckCount > 0 && <CardBack />}
             <span className="stock-count">{view.round.deckCount} in deck</span>

@@ -12,7 +12,7 @@
 }
 .seat {
   min-width: 0;
-  flex: 0 1 248px;
+  flex: 0 1 420px;
   background: var(--dark-field);
   color: var(--on-dark);
   border: 1px solid var(--dark-line);
@@ -64,28 +64,62 @@
   justify-content: space-between;
   gap: 4px;
 }
-.capture-counts {
+.capture-tray {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: 0;
-  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: 5px;
   border-top: 1px solid var(--dark-line);
   padding-top: 7px;
 }
-.capture-counts div {
-  display: grid;
-  text-align: center;
-  gap: 2px;
+.capture-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 5px;
+  border-radius: 6px;
+  background: #123b6050;
 }
-.capture-counts dt {
+.pile-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.pile-english {
   font-size: 10px;
   color: var(--on-dark-muted);
+  overflow-wrap: anywhere;
 }
-.capture-counts dd {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+.pile-cards {
+  display: flex;
+  align-content: flex-start;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 3px;
+  min-height: 40px;
+  flex: 1;
+}
+.captured-card {
+  display: block;
+  width: 24px;
+  flex: 0 0 24px;
+  min-width: 0;
+}
+.captured-card :global(.artwork-frame) {
+  border-radius: 2px;
+}
+.captured-card :global(.artwork-placeholder) {
+  font-size: 6px;
+  padding: 0;
+}
+.own-seat .captured-card {
+  width: 31px;
+  flex-basis: 31px;
+}
+.own-seat .pile-cards {
+  min-height: 51px;
 }
 .opponent-hand {
   display: flex;
@@ -112,7 +146,7 @@
   outline: none;
 }
 .own-seat {
-  width: min(100%, 340px);
+  width: min(100%, 720px);
   justify-self: center;
   flex: none;
 }
@@ -260,11 +294,37 @@
     font-size: 10px;
     flex-wrap: wrap;
   }
-  .capture-counts {
-    gap: 1px;
+  .capture-tray {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
   }
-  .capture-counts dt {
+  .capture-pile {
+    padding: 4px;
+    gap: 2px;
+  }
+  .pile-label {
+    font-size: 11px;
+  }
+  .pile-english {
     font-size: 9px;
+  }
+  .pile-cards {
+    min-height: 25px;
+    gap: 2px;
+  }
+  .captured-card {
+    width: 15px;
+    flex-basis: 15px;
+  }
+  .own-seat .capture-tray {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  }
+  .own-seat .captured-card {
+    width: 23px;
+    flex-basis: 23px;
+  }
+  .own-seat .pile-cards {
+    min-height: 39px;
   }
   .opponent-card {
     width: 17px;

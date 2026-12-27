@@ -26,7 +26,14 @@ export function GameScreen({
       <section className={styles["game-table"]} aria-label="Game table">
         <div className={styles.opponents} data-testid="opponent-seats">
           {opponents.map((id) => (
-            <PlayerSeat key={id} room={room} id={id} />
+            <PlayerSeat
+              key={id}
+              room={room}
+              id={id}
+              arrivals={
+                new Set(feedback?.captures.find((capture) => capture.player === id)?.cards ?? [])
+              }
+            />
           ))}
         </div>
         {room.phase !== "playing" && (
@@ -41,7 +48,17 @@ export function GameScreen({
         <CardInteraction
           room={room}
           busy={busy}
-          handHeader={<PlayerSeat room={room} id={room.self} />}
+          handHeader={
+            <PlayerSeat
+              room={room}
+              id={room.self}
+              arrivals={
+                new Set(
+                  feedback?.captures.find((capture) => capture.player === room.self)?.cards ?? [],
+                )
+              }
+            />
+          }
           tableArrivals={new Set(feedback?.tableArrivals ?? [])}
           onAction={(action) =>
             send({

@@ -1,0 +1,57 @@
+import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
+import { CardArtwork } from "../../components/artwork.tsx";
+import { cardName } from "../../components/cards.tsx";
+import { captureDisplay } from "../../lib/score-display.ts";
+import styles from "./game.module.css";
+
+export function SeatCaptures({
+  room,
+  id,
+  arrivals,
+}: {
+  room: RoomSnapshot;
+  id: string;
+  arrivals?: ReadonlySet<string>;
+}) {
+  const player = room.view?.round.players.find((entry) => entry.id === id);
+  const score = room.view?.round.scores.find((entry) => entry.id === id)?.score;
+  if (!player || !score) return null;
+
+  return (
+    <div
+      className={styles["capture-tray"]}
+      aria-label="Public captured cards"
+      data-testid="seat-captures"
+    >
+      {captureDisplay(player.captured, score).categories.map((category) => (
+        <section
+          key={category.key}
+          className={styles["capture-pile"]}
+          aria-label={category.label}
+          data-category={category.key}
+        >
+          <div className={styles["pile-label"]}>
+            <span>{category.label.split(" · ")[1]}</span>
+            <span>{category.count}</span>
+          </div>
+          <div className={styles["pile-cards"]}>
+            {category.cards.map((card) => (
+              <span
+                key={card}
+                title={cardName(card)}
+                className={[styles["captured-card"], arrivals?.has(card) && "card-arrival-animate"]
+                  .filter(Boolean)
+                  .join(" ")}
+                data-testid="seat-capture-card"
+                data-card-id={card}
+              >
+                <CardArtwork id={card} label={cardName(card)} />
+              </span>
+            ))}
+          </div>
+          <span className={styles["pile-english"]}>{category.description}</span>
+        </section>
+      ))}
+    </div>
+  );
+}

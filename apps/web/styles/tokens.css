@@ -1,14 +1,29 @@
-/* Shared theme values. Feature styles consume these rather than owning the palette. */
+/* Obangsaek-inspired accents, ink, and warm paper. */
 :root {
-  --paper: #f6eddb;
-  --ink: #29271f;
-  --pine: #245849;
-  --red: #a83429;
-  --line: #d9cfb9;
-  --surface: #fffaf0;
-  --card-face: #fffdf6;
-  --ochre: #e9c36d;
-  --sage: #c7d6c1;
-  --font-display: Georgia, "Times New Roman", serif;
-  --font-ui: system-ui, sans-serif;
+  --paper: #faf8f3;
+  --ink: #252922;
+  --muted: #62655e;
+  --pine: #285a46;
+  --red: #b43e30;
+  --red-hover: #983326;
+  --line: #deddd3;
+  --surface: #fffefa;
+  --card-face: #fffdfa;
+  --ochre: #f5d78d;
+  --sage: #d8e7d5;
+  --blue: #d9e5ec;
+  --focus: #255b88;
+  --font-display: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --shadow-card: 0 2px 0 #25292214, 0 12px 24px #2529220a;
+  --motion-fast: 150ms;
 }

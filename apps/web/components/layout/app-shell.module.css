@@ -2,8 +2,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 800;
-  font-size: 21px;
+  font-weight: 850;
+  font-size: 22px;
   letter-spacing: -0.06em;
 }
 .brand-seal {
@@ -12,14 +12,14 @@
   width: 36px;
   height: 40px;
   border: 2px solid var(--red);
-  border-radius: 5px;
+  border-radius: 7px;
   background: var(--red);
   color: #fff6e4;
   font-size: 22px;
 }
 .brand-korean {
   display: block;
-  color: #756b58;
+  color: var(--muted);
   font-size: 11px;
   letter-spacing: 0.1em;
 }
@@ -39,7 +39,7 @@
   align-items: center;
   gap: 8px;
   text-transform: capitalize;
-  background: #eee3cb;
+  background: #eeeee8;
   border-radius: 99px;
   padding: 8px 12px;
   font-size: 12px;

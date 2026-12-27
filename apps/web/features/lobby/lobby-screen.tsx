@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { RoomSettings } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { AccountPanel } from "../../components/account-panel.tsx";
+import { Button } from "../../components/ui/button.tsx";
 import { CardArtwork } from "../../components/artwork.tsx";
 import styles from "./lobby.module.css";
 
@@ -26,15 +27,11 @@ export function LobbyScreen({
       <section className={styles["lobby-hero"]} aria-labelledby="game-title">
         <div className={styles["hero-copy"]}>
           <h1 id="game-title">
-            Go<span>!</span>
-            <br />
-            or Stop<span>?</span>
+            Go or <span>stop?</span>
           </h1>
-          <p>
-            A Korean flower card game. Match the seasons, collect your cards, and know when to stop.
-          </p>
+          <p>The Korean flower-card game, made for playing with friends.</p>
           <a className={styles["hero-action"]} href="#play">
-            Play with friends <span aria-hidden="true">→</span>
+            Play now <span aria-hidden="true">↓</span>
           </a>
         </div>
         <div className={styles["hero-art"]} aria-hidden="true">
@@ -48,13 +45,10 @@ export function LobbyScreen({
           <div className={[styles["hero-card"], styles["hero-card-center"]].join(" ")}>
             <CardArtwork id="hwatu-08-1" label="Grass and moon" />
           </div>
-          <span className={styles["hero-stamp"]} lang="ko">
-            花札
-          </span>
         </div>
       </section>
       <section className={styles["play-section"]} id="play" aria-labelledby="play-heading">
-        <h2 id="play-heading">Play a game</h2>
+        <h2 id="play-heading">Play with friends</h2>
         <div className={styles["lobby-grid"]}>
           <form
             className="panel"
@@ -66,7 +60,7 @@ export function LobbyScreen({
               });
             }}
           >
-            <h3>Host a private room</h3>
+            <h3>Host a game</h3>
             <fieldset className={styles["mode-picker"]}>
               <legend>Choose a game</legend>
               <label className={[styles["mode-tile"], styles["matgo-tile"]].join(" ")}>
@@ -105,28 +99,30 @@ export function LobbyScreen({
                 <span className={styles["mode-count"]}>3 players</span>
               </label>
             </fieldset>
-            <label>
-              Rounds
-              <input
-                type="number"
-                min={1}
-                max={100}
-                required
-                value={rounds}
-                onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
-              />
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={bonuses}
-                onChange={(e) => setBonuses(e.target.checked)}
-              />{" "}
-              Bonus cards
-            </label>
-            <button className={styles["primary-action"]} disabled={busy}>
+            <div className={styles["game-options"]}>
+              <label>
+                Rounds
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  required
+                  value={rounds}
+                  onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
+                />
+              </label>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={bonuses}
+                  onChange={(e) => setBonuses(e.target.checked)}
+                />{" "}
+                Bonus cards
+              </label>
+            </div>
+            <Button type="submit" fullWidth disabled={busy}>
               Create room <span aria-hidden="true">→</span>
-            </button>
+            </Button>
           </form>
           <form
             className={["panel", styles["join-panel"]].join(" ")}
@@ -148,12 +144,9 @@ export function LobbyScreen({
                 autoComplete="off"
               />
             </label>
-            <button
-              className={[styles["primary-action"], "secondary"].join(" ")}
-              disabled={busy || !code.trim()}
-            >
+            <Button type="submit" variant="secondary" fullWidth disabled={busy || !code.trim()}>
               Join room <span aria-hidden="true">→</span>
-            </button>
+            </Button>
           </form>
         </div>
       </section>

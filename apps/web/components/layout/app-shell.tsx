@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import styles from "./app-shell.module.css";
+import { Button } from "../ui/button.tsx";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 
 export function AppShell({ session, children }: { session: GameSession; children: ReactNode }) {
@@ -60,15 +61,15 @@ export function AppShell({ session, children }: { session: GameSession; children
       )}
       {children}
       <footer>
-        <button
-          className="secondary"
+        <Button
+          variant="quiet"
           disabled={state.connection === "connected" || !!configurationError}
           onClick={() => reconnect()}
         >
           Reconnect
-        </button>
-        <button
-          className="secondary"
+        </Button>
+        <Button
+          variant="quiet"
           disabled={!!configurationError}
           onClick={() => {
             if (
@@ -81,7 +82,7 @@ export function AppShell({ session, children }: { session: GameSession; children
           }}
         >
           New guest
-        </button>
+        </Button>
         <span className="muted">Guest session · No account required</span>
       </footer>
     </main>

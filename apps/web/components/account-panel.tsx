@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "./ui/button.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -215,12 +216,12 @@ export function AccountPanel() {
             />
           </label>
           <div className="actions">
-            <button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy}>
               {register ? "Create account" : "Sign in"}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="secondary"
+              variant="secondary"
               disabled={busy}
               onClick={() => {
                 setRegister(!register);
@@ -229,7 +230,7 @@ export function AccountPanel() {
               }}
             >
               {register ? "Already have an account?" : "Create an account"}
-            </button>
+            </Button>
           </div>
         </form>
       ) : (
@@ -237,16 +238,16 @@ export function AccountPanel() {
           {failed ? (
             <div className="actions">
               <p role="alert">Could not verify your account or load your profile.</p>
-              <button
+              <Button
                 type="button"
-                className="secondary"
+                variant="secondary"
                 onClick={() => {
                   setLoaded(null);
                   setRetry((n) => n + 1);
                 }}
               >
                 Retry
-              </button>
+              </Button>
             </div>
           ) : !account ? (
             <p role="status">Verifying account…</p>
@@ -274,19 +275,14 @@ export function AccountPanel() {
               <p className="muted" id="username-rules">
                 3–20 lowercase letters, digits or underscores; start with a letter.
               </p>
-              <button type="submit" disabled={busy || !validUsername(normalizeUsername(username))}>
+              <Button type="submit" disabled={busy || !validUsername(normalizeUsername(username))}>
                 Save username
-              </button>
+              </Button>
             </form>
           )}
-          <button
-            type="button"
-            className="secondary"
-            disabled={busy}
-            onClick={() => void signOut()}
-          >
+          <Button type="button" variant="secondary" disabled={busy} onClick={() => void signOut()}>
             Sign out
-          </button>
+          </Button>
         </>
       )}
       {message && <p role="status">{message}</p>}

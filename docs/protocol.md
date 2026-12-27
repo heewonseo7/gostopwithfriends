@@ -16,12 +16,14 @@ Lobby members can leave; if the host leaves, the next member becomes host. Empty
 
 ## Client messages
 
-All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation and joining (which uses `roomCode`). A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
+All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation, joining (which uses `roomCode`), and queue commands. A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
 
 | Type             | Extra fields                                                        |
 | ---------------- | ------------------------------------------------------------------- |
 | create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards; no roomId |
 | join_room        | roomCode: six ASCII letters (no roomId)                             |
+| join_queue       | mode (matgo or gostop); no roomId                                   |
+| leave_queue      | none; no roomId                                                     |
 | leave_room       | none                                                                |
 | start_match      | none                                                                |
 | contribute_nonce | nonce: 64 lowercase hexadecimal characters                          |
@@ -49,6 +51,7 @@ Example:
 - `ack`: accepted request ID.
 - `error`: request ID (null for unparseable messages), stable error code. No stack traces or internal state.
 - `room_state`: full personalized snapshot, including self, room UUID, invite code, room revision, phase, public commitment/manifest and the engine's player-specific match view (null before the match starts).
+- `queue_state`: mode (matgo, gostop, or null) and reason (waiting, cancelled, timeout). A successful match assignment instead sends a personalized `room_state` with `matchmade: true` and starts the normal fairness handshake.
 - `match_proof`: completed proof, sent only to the requesting member.
 
 The room revision orders lobby, handshake, readiness and game updates. The match revision is the engine concurrency token for plays and readiness. Mutating request IDs are tracked per session for the last 256 requests; an identical retry returns the original acknowledgement/error and the current snapshot without applying again. Reusing an ID with a different mutating command is rejected. Read-only sync and proof requests do not use this receipt cache.
@@ -57,7 +60,7 @@ The room revision orders lobby, handshake, readiness and game updates. The match
 
 Rooms process commands synchronously and entirely in memory. No database query or continuous tick is needed for a play. Full player-specific snapshots simplify recovery and privacy testing; measure their size and end-to-end latency before introducing deltas. A failed engine transition puts the room into a failed state rather than continuing.
 
-The WebSocket transport is reachable at `/ws`. Concurrent network stress testing is documented in [network benchmark](network-benchmark.md). The next milestones connect the client and authenticated account identity. Internal session handles are not transmitted; resume tokens are bearer credentials for guest sessions only. In-memory caps (1,000 rooms, 10,000 sessions) are defensive development limits, not a production capacity estimate. Invite codes are shareable room locators, not authentication or a strong secret; existing transport rate limits apply to join attempts. Deploy the client and server together for the updated join envelope. The current protocol does not prevent collusion, deliberate disconnects, or selective abandonment.
+The WebSocket transport is reachable at `/ws`. Concurrent network stress testing is documented in [network benchmark](network-benchmark.md). Optional account identity is verified at entry, outside the gameplay hot path. See [public matchmaking](matchmaking.md). Internal session handles are not transmitted; resume tokens are bearer credentials for guest sessions only. In-memory caps (1,000 rooms, 10,000 sessions) are defensive development limits, not a production capacity estimate. Invite codes are shareable room locators, not authentication or a strong secret; existing transport rate limits apply to join attempts. Deploy the client and server together for updated entry and queue envelopes. The current protocol does not prevent collusion, deliberate disconnects, or selective abandonment.
 
 ## WebSocket transport
 

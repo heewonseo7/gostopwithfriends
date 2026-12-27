@@ -3,6 +3,7 @@ import type {
   ClientMessage,
   MatchProof,
   RoomSnapshot,
+  RoomSettings,
   ServerMessage,
   StartManifest,
 } from "../../../packages/protocol/src/index.ts";
@@ -16,6 +17,7 @@ export type ConnectionStatus = "connecting" | "recovering" | "connected" | "offl
 export interface ClientState {
   readonly connection: ConnectionStatus;
   readonly room: RoomSnapshot | null;
+  readonly queue: RoomSettings["mode"] | null;
   readonly pending: string | null;
   readonly notice: string | null;
   readonly handshakeError: string | null;
@@ -37,6 +39,7 @@ interface Options {
 export const initialClientState: ClientState = {
   connection: "connecting",
   room: null,
+  queue: null,
   pending: null,
   notice: null,
   handshakeError: null,
@@ -97,6 +100,10 @@ function decode(text: unknown): ServerMessage {
       if ((m.requestId === null || typeof m.requestId === "string") && typeof m.code === "string")
         return m;
       break;
+    case "queue_state":
+      if ((m.mode === "matgo" || m.mode === "gostop") && m.reason === "waiting") return m;
+      if (m.mode === null && ["cancelled", "timeout"].includes(m.reason)) return m;
+      break;
     case "room_closed":
       if (typeof m.roomId === "string" && ["lobby_idle", "terminal_retention"].includes(m.reason))
         return m;
@@ -109,6 +116,7 @@ function decode(text: unknown): ServerMessage {
         typeof r.roomCode === "string" &&
         normalizeRoomCode(r.roomCode) === r.roomCode &&
         Number.isSafeInteger(r.roomRevision) &&
+        (r.matchmade === undefined || typeof r.matchmade === "boolean") &&
         typeof r.self === "string" &&
         typeof r.host === "string" &&
         Array.isArray(r.players) &&
@@ -250,7 +258,7 @@ export function createGuestClient(options: Options) {
       return;
     }
     const delay = Math.min(4000, (options.retryMs ?? 250) * 2 ** Math.min(attempts++, 4));
-    emit({ connection: "recovering", pending: null });
+    emit({ connection: "recovering", pending: null, queue: null });
     retry = setTimeout(() => {
       retry = null;
       connect();
@@ -259,7 +267,7 @@ export function createGuestClient(options: Options) {
   function lose(message?: string) {
     closeSocket();
     clearPending();
-    emit({ connection: "recovering", ...(message ? { notice: message } : {}) });
+    emit({ connection: "recovering", queue: null, ...(message ? { notice: message } : {}) });
     schedule();
   }
   function armTimeout() {
@@ -297,7 +305,10 @@ export function createGuestClient(options: Options) {
         lose("Command delivery uncertain. Resynchronizing…");
       }
     }
-    if ((value.type === "create_room" || value.type === "join_room") && options.getAccessToken) {
+    if (
+      (value.type === "create_room" || value.type === "join_room" || value.type === "join_queue") &&
+      options.getAccessToken
+    ) {
       armTimeout();
       void options.getAccessToken().then(send, () => {
         if (pending?.id !== id || socket !== currentSocket) return;
@@ -377,7 +388,7 @@ export function createGuestClient(options: Options) {
         } else
           lose(
             message.code === "SESSION_ACTIVE"
-              ? "Guest session is active in another tab. Waiting, or choose New guest."
+              ? "Guest session is active in another tab. Waiting, or choose New session."
               : `Session error: ${message.code}`,
           );
         return;
@@ -401,6 +412,7 @@ export function createGuestClient(options: Options) {
       emit({
         connection: expectedRoom ? "recovering" : "connected",
         room: null,
+        queue: null,
         proof: null,
         retainedManifest: saved.fairness?.manifest ?? null,
         handshakeError: null,
@@ -410,13 +422,28 @@ export function createGuestClient(options: Options) {
       return;
     }
     switch (message.type) {
+      case "queue_state": {
+        if (expectedRoom || state.room) break;
+        const queueCommand =
+          pending?.command.type === "join_queue" || pending?.command.type === "leave_queue";
+        if (pending?.ack && queueCommand) clearPending();
+        emit({
+          queue: message.mode,
+          ...(message.reason === "timeout"
+            ? { notice: "No opponent found. Try quick play again." }
+            : {}),
+        });
+        break;
+      }
       case "room_state": {
         const room = message.room;
         if (expectedRoom && room.roomId !== expectedRoom) return;
         if (
           !expectedRoom &&
           pending?.command.type !== "create_room" &&
-          pending?.command.type !== "join_room"
+          pending?.command.type !== "join_room" &&
+          pending?.command.type !== "join_queue" &&
+          !state.queue
         )
           return;
         if (
@@ -432,11 +459,14 @@ export function createGuestClient(options: Options) {
         }
         if (
           (pending?.ack && pending.command.type !== "get_proof") ||
-          state.connection === "recovering"
+          state.connection === "recovering" ||
+          (changedRoom &&
+            (pending?.command.type === "join_queue" || pending?.command.type === "leave_queue"))
         )
           clearPending();
         emit({
           room,
+          queue: null,
           connection: "connected",
           ...(changedRoom ? { retainedManifest: null, proof: null, handshakeError: null } : {}),
         });
@@ -467,6 +497,9 @@ export function createGuestClient(options: Options) {
           ACCOUNT_UNAVAILABLE:
             "Game-server accounts are unavailable. Try again or sign out to play as a guest.",
           ACCOUNT_ALREADY_SEATED: "This account already has a seat in the room.",
+          ACCOUNT_ALREADY_QUEUED:
+            "This account is already searching for a match in another session.",
+          ALREADY_QUEUED: "Cancel your search before joining or creating another room.",
         } as const;
         emit({
           notice: Object.hasOwn(roomError, message.code)
@@ -484,6 +517,7 @@ export function createGuestClient(options: Options) {
         clearPending();
         emit({
           room: null,
+          queue: null,
           connection: "connected",
           proof: null,
           retainedManifest: null,
@@ -566,7 +600,7 @@ export function createGuestClient(options: Options) {
       stop();
       stopped = false;
       attempts = 0;
-      emit({ pending: null, connection: "connecting" });
+      emit({ pending: null, connection: "connecting", queue: null });
       connect();
     },
     newGuest() {

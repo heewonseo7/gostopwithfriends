@@ -23,6 +23,7 @@ const server = createGameServer({
   lobbyIdleMs: Number(process.env.LOBBY_IDLE_MS ?? 900_000),
   terminalRetentionMs: Number(process.env.TERMINAL_RETENTION_MS ?? 300_000),
   sessionIdleMs: Number(process.env.SESSION_IDLE_MS ?? 900_000),
+  queueWaitMs: Number(process.env.QUEUE_WAIT_MS ?? 300_000),
   messageRate: Number(process.env.MESSAGE_RATE ?? 30),
   messageBurst: Number(process.env.MESSAGE_BURST ?? 60),
   ipMessageRate: Number(process.env.IP_MESSAGE_RATE ?? 300),

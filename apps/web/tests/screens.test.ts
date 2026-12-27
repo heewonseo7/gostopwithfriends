@@ -43,13 +43,14 @@ function session(room: RoomSnapshot | null, busy = false): GameSession {
   };
 }
 
-function lobby(busy: boolean) {
+function lobby(busy: boolean, queue: RoomSnapshot["settings"]["mode"] | null = null) {
   const s = session(null, busy);
   return renderToStaticMarkup(
     createElement(AppShell, {
       session: s,
       children: createElement(LobbyScreen, {
         busy,
+        queue,
         send: s.send,
         form: {
           mode: "gostop",
@@ -75,6 +76,7 @@ describe("frontend screens", () => {
     const html = lobby(false);
     expect(html).toContain("No account required");
     expect(html).toContain('id="account"');
+    expect(html).toMatch(/<button[^>]*>Quick play/);
     expect(html).toMatch(/<button[^>]*>Create room/);
     expect(html).toMatch(/<button[^>]*>Join room/);
     expect(html).toMatch(/<input[^>]*name="mode"[^>]*checked[^>]*value="gostop"/);
@@ -95,6 +97,19 @@ describe("frontend screens", () => {
     const html = lobby(true);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Create room/);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Join room/);
+  });
+
+  it("offers cancellation while queued and hides private room actions", () => {
+    const html = lobby(false, "gostop");
+    expect(html).toContain("Finding Go-Stop players");
+    expect(html).toMatch(/<button[^>]*>Cancel search/);
+    expect(html).not.toMatch(/<button[^>]*>Create room/);
+    expect(html).not.toMatch(/<button[^>]*>Join room/);
+  });
+  it("does not display an invitation code for an already matched public room", () => {
+    const html = roomMarkup({ ...idleRoom, matchmade: true, phase: "contributing" });
+    expect(html).toContain("Public match details");
+    expect(html).not.toContain('value="INVITE"');
   });
 
   it("shows the invite code rather than the internal match ID", () => {

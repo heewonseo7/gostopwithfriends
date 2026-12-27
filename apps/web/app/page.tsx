@@ -14,7 +14,12 @@ export default function Home() {
       {session.state.room ? (
         <RoomScreen room={session.state.room} session={session} />
       ) : (
-        <LobbyScreen busy={session.busy} send={session.send} form={lobbyForm} />
+        <LobbyScreen
+          busy={session.busy}
+          send={session.send}
+          form={lobbyForm}
+          queue={session.state.queue}
+        />
       )}
     </AppShell>
   );

@@ -130,7 +130,7 @@ The account UI is visible in the lobby. F9 below describes the game-server ident
 
 Accounts are optional, with the same guest transport and shuffle proof for all
 players. A signed-in browser attaches its current access token only to a room
-entry command (`create_room` or `join_room`), over WSS or local development WS.
+entry command (`create_room`, `join_room`, or `join_queue`), over WSS or local development WS.
 The server verifies it against Supabase Auth's user endpoint. No UUID, username,
 points, or winner submitted by a browser are accepted as authoritative.
 
@@ -138,7 +138,7 @@ The verified UUID is kept privately for that room seat, not sent to opponents,
 included in the fairness manifest, or retained with the browser's resume token.
 A resume token restores the same seat until the grace period elapses. Signing in
 or out does not transfer ownership of a match already in progress. The same
-account cannot occupy two seats in one room. To play anonymously, sign out
+account cannot occupy two seats in one room or multiple public queue entries. To play anonymously, sign out
 before entering a new room. A failed account verification leaves the room
 unchanged; sign out to use the anonymous flow if the provider is unavailable.
 

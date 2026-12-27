@@ -21,7 +21,11 @@ export function LobbyScreen({
   busy,
   send,
   form,
-}: Pick<GameSession, "busy" | "send"> & { form: ReturnType<typeof useLobbyForm> }) {
+  queue,
+}: Pick<GameSession, "busy" | "send"> & {
+  form: ReturnType<typeof useLobbyForm>;
+  queue: RoomSettings["mode"] | null;
+}) {
   const { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode } = form;
   const inviteCode = normalizeRoomCode(code);
   return (
@@ -45,106 +49,135 @@ export function LobbyScreen({
         <h1 id="game-title">Go-Stop</h1>
         <p>The Korean flower-card game.</p>
       </section>
-      <section className={styles.play} aria-label="Play with friends">
-        <form
-          className={styles.host}
-          onSubmit={(event) => {
-            event.preventDefault();
-            send({
-              type: "create_room",
-              settings: { mode, roundLimit: rounds, bonusCards: bonuses },
-            });
-          }}
-        >
-          <fieldset className={styles["mode-picker"]}>
-            <legend>Game mode</legend>
-            <label className={styles["mode-tile"]}>
-              <input
-                type="radio"
-                name="mode"
-                value="matgo"
-                checked={mode === "matgo"}
-                onChange={() => setMode("matgo")}
-              />
-              <span>Matgo</span>
-              <small>2 players</small>
-            </label>
-            <label className={styles["mode-tile"]}>
-              <input
-                type="radio"
-                name="mode"
-                value="gostop"
-                checked={mode === "gostop"}
-                onChange={() => setMode("gostop")}
-              />
-              <span>Go-Stop</span>
-              <small>3 players</small>
-            </label>
-          </fieldset>
-          <Button type="submit" className={styles.create} fullWidth disabled={busy}>
-            Create room
+      {queue ? (
+        <section className={styles.search} aria-label="Matchmaking">
+          <span className={styles.searchDot} aria-hidden="true" />
+          <h2 role="status">
+            Finding {queue === "matgo" ? "a Matgo opponent" : "Go-Stop players"}…
+          </h2>
+          <p>The match will start when everyone is ready.</p>
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            disabled={busy}
+            onClick={() => send({ type: "leave_queue" })}
+          >
+            Cancel search
           </Button>
-          <details className={styles.settings}>
-            <summary>Game settings</summary>
-            <div className={styles["game-options"]}>
-              <label>
-                Rounds
+        </section>
+      ) : (
+        <section className={styles.play} aria-label="Play online">
+          <form
+            className={styles.host}
+            onSubmit={(event) => {
+              event.preventDefault();
+              send({
+                type: "create_room",
+                settings: { mode, roundLimit: rounds, bonusCards: bonuses },
+              });
+            }}
+          >
+            <fieldset className={styles["mode-picker"]} disabled={busy}>
+              <legend>Game mode</legend>
+              <label className={styles["mode-tile"]}>
                 <input
-                  type="number"
-                  min={1}
-                  max={100}
-                  required
-                  value={rounds}
-                  onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
-                  onInvalid={(e) => {
-                    const details = e.currentTarget.closest("details");
-                    if (details) details.open = true;
-                  }}
+                  type="radio"
+                  name="mode"
+                  value="matgo"
+                  checked={mode === "matgo"}
+                  onChange={() => setMode("matgo")}
                 />
+                <span>Matgo</span>
+                <small>2 players</small>
               </label>
-              <label className="check">
+              <label className={styles["mode-tile"]}>
                 <input
-                  type="checkbox"
-                  checked={bonuses}
-                  onChange={(e) => setBonuses(e.target.checked)}
+                  type="radio"
+                  name="mode"
+                  value="gostop"
+                  checked={mode === "gostop"}
+                  onChange={() => setMode("gostop")}
                 />
-                Bonus cards
+                <span>Go-Stop</span>
+                <small>3 players</small>
               </label>
-            </div>
-          </details>
-        </form>
-        <div className={styles.divider}>
-          <span>or</span>
-        </div>
-        <form
-          className={styles.join}
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (inviteCode) send({ type: "join_room", roomCode: inviteCode });
-          }}
-        >
-          <label>
-            Room code
-            <input
-              value={code}
-              onChange={(e) =>
-                setCode(e.target.value.replace(/[a-z]/g, (letter) => letter.toUpperCase()))
-              }
-              required
-              pattern={`[A-Za-z]{${ROOM_CODE_LENGTH}}`}
-              maxLength={ROOM_CODE_LENGTH}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              placeholder="ABCDEF"
-              className={styles.code}
-            />
-          </label>
-          <Button type="submit" className={styles["join-button"]} disabled={busy || !inviteCode}>
-            Join room
-          </Button>
-        </form>
-      </section>
+            </fieldset>
+            <Button
+              type="button"
+              className={styles.quick}
+              fullWidth
+              disabled={busy}
+              onClick={() => send({ type: "join_queue", mode })}
+            >
+              Quick play
+            </Button>
+            <p className={styles.quickHint}>One round · no bonus cards</p>
+            <Button type="submit" className={styles.create} fullWidth disabled={busy}>
+              Create room
+            </Button>
+            <details className={styles.settings}>
+              <summary>Game settings</summary>
+              <div className={styles["game-options"]}>
+                <label>
+                  Rounds
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    required
+                    value={rounds}
+                    onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
+                    onInvalid={(e) => {
+                      const details = e.currentTarget.closest("details");
+                      if (details) details.open = true;
+                    }}
+                  />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={bonuses}
+                    onChange={(e) => setBonuses(e.target.checked)}
+                  />
+                  Bonus cards
+                </label>
+              </div>
+            </details>
+          </form>
+          <div className={styles.divider}>
+            <span>or</span>
+          </div>
+          <form
+            className={styles.join}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (inviteCode) send({ type: "join_room", roomCode: inviteCode });
+            }}
+          >
+            <label>
+              Room code
+              <input
+                value={code}
+                onChange={(e) =>
+                  setCode(e.target.value.replace(/[a-z]/g, (letter) => letter.toUpperCase()))
+                }
+                required
+                pattern={`[A-Za-z]{${ROOM_CODE_LENGTH}}`}
+                maxLength={ROOM_CODE_LENGTH}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                placeholder="ABCDEF"
+                className={styles.code}
+              />
+            </label>
+            <Button type="submit" className={styles["join-button"]} disabled={busy || !inviteCode}>
+              Join room
+            </Button>
+          </form>
+        </section>
+      )}
       <details className={styles["account-drawer"]} id="account">
         <summary>Sign in / create account</summary>
         <AccountPanel />

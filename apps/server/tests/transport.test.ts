@@ -545,3 +545,28 @@ it("verifies entry tokens on the transport without exposing account identifiers"
   expect(JSON.stringify(joined)).not.toContain(identity);
   expect(calls).toBe(3);
 });
+
+it("automatically expires a queued search and disconnect cleanup does not reserve queue slots", async () => {
+  await restart({ heartbeatMs: 100, reconnectGraceMs: 1000, queueWaitMs: 200 });
+  const a = await connect();
+  await a.command("join_queue", { mode: "matgo" });
+  expect(await a.next()).toMatchObject({ type: "queue_state", mode: "matgo", reason: "waiting" });
+  expect(await a.next()).toMatchObject({ type: "queue_state", mode: null, reason: "timeout" });
+  expect(server.diagnostics().queuedSessions).toBe(0);
+  await a.command("join_queue", { mode: "gostop" });
+  await a.next();
+  a.socket.close();
+  await once(a.socket, "close");
+  const deadline = Date.now() + 1000;
+  while (server.diagnostics().queuedSessions && Date.now() < deadline) await pause(5);
+  expect(server.diagnostics().queuedSessions).toBe(0);
+  const resumed = await connect(undefined, a.token);
+  await resumed.command("join_queue", { mode: "matgo" });
+  expect(await resumed.next()).toMatchObject({ type: "queue_state", mode: "matgo" });
+  const b = await connect();
+  await b.command("join_queue", { mode: "matgo" });
+  const x = await resumed.state(),
+    y = await b.state();
+  expect(x.roomId).toBe(y.roomId);
+  expect(x.phase).toBe("contributing");
+});

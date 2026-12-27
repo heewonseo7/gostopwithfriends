@@ -86,3 +86,26 @@ describe("session handshake", () => {
     expect(() => decodeSessionCommand(JSON.stringify(message))).toThrow();
   });
 });
+
+describe("matchmaking protocol", () => {
+  it("accepts only the mode and optional verified-entry token, and a bare cancel", () => {
+    const join = { v: 1, requestId: "queue", type: "join_queue", mode: "matgo" };
+    const cancel = { v: 1, requestId: "cancel", type: "leave_queue" };
+    expect(decodeClientMessage(JSON.stringify(join))).toEqual(join);
+    expect(decodeClientMessage(JSON.stringify({ ...join, accessToken: "a.b.c" }))).toEqual({
+      ...join,
+      accessToken: "a.b.c",
+    });
+    expect(decodeClientMessage(JSON.stringify(cancel))).toEqual(cancel);
+    for (const invalid of [
+      { ...join, mode: "other" },
+      { ...join, roundLimit: 5 },
+      { ...join, accountId: "x" },
+      { ...join, accessToken: "invalid" },
+      { ...cancel, mode: "matgo" },
+      { ...cancel, accessToken: "a.b.c" },
+    ]) {
+      expect(() => decodeClientMessage(JSON.stringify(invalid))).toThrow();
+    }
+  });
+});

@@ -58,37 +58,43 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
           <RoomClock clock={room.clock} />
         </div>
         <details className="room-details" open={!view}>
-          <summary>Room details &amp; invite code</summary>
+          <summary>
+            {room.matchmade ? "Public match details" : "Room details & invite code"}
+          </summary>
           <div className="room-detail-body">
-            <div className="invite-code-row">
-              <label>
-                Invite code
-                <input
-                  readOnly
-                  data-testid="room-id"
-                  value={room.roomCode}
-                  onFocus={(e) => e.target.select()}
-                />
-              </label>
-              <button
-                type="button"
-                className="secondary"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(room.roomCode);
-                    setCopyResult({ code: room.roomCode, message: "Copied!" });
-                  } catch {
-                    setCopyResult({
-                      code: room.roomCode,
-                      message: "Select the code to copy it manually.",
-                    });
-                  }
-                }}
-              >
-                Copy code
-              </button>
-            </div>
-            {copyResult?.code === room.roomCode && <p role="status">{copyResult.message}</p>}
+            {!room.matchmade && (
+              <div className="invite-code-row">
+                <label>
+                  Invite code
+                  <input
+                    readOnly
+                    data-testid="room-id"
+                    value={room.roomCode}
+                    onFocus={(e) => e.target.select()}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(room.roomCode);
+                      setCopyResult({ code: room.roomCode, message: "Copied!" });
+                    } catch {
+                      setCopyResult({
+                        code: room.roomCode,
+                        message: "Select the code to copy it manually.",
+                      });
+                    }
+                  }}
+                >
+                  Copy code
+                </button>
+              </div>
+            )}
+            {!room.matchmade && copyResult?.code === room.roomCode && (
+              <p role="status">{copyResult.message}</p>
+            )}
             <p>
               {room.players.length}/{roomSize} players · {room.settings.roundLimit} round(s) · Bonus
               cards {room.settings.bonusCards ? "on" : "off"}
@@ -98,7 +104,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               {room.players.map((id) => (
                 <li key={id}>
                   {playerName(room, id)}
-                  {id === room.host ? " · Host" : ""}
+                  {!room.matchmade && id === room.host ? " · Host" : ""}
                   {room.disconnected.includes(id) ? " · Disconnected" : " · Connected"}
                   {room.phase === "contributing" && room.contributed.includes(id)
                     ? " · Contributed"

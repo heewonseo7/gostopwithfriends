@@ -27,6 +27,11 @@ interface Session {
   readonly proofBudget: TokenBucket;
   readonly receipts: Map<string, Receipt>;
 }
+interface QueueEntry {
+  readonly mode: RoomSettings["mode"];
+  readonly accountId: string | null;
+  readonly deadline: number;
+}
 interface Clock {
   readonly kind: DecisionClock["kind"];
   readonly key: string;
@@ -41,12 +46,14 @@ export interface RoomControllerOptions {
   readonly lobbyIdleMs?: number;
   readonly terminalRetentionMs?: number;
   readonly sessionIdleMs?: number;
+  readonly queueWaitMs?: number;
   readonly recordResults?: (rows: readonly MatchResultRow[]) => void;
 }
 interface Room {
   readonly id: string;
   readonly code: string;
   readonly settings: RoomSettings;
+  readonly matchmade: boolean;
   host: string;
   readonly members: string[];
   revision: number;
@@ -103,6 +110,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     86_400_000,
     100,
   );
+  const queueWaitMs = positiveLimit(options.queueWaitMs ?? 300_000, "queue wait", 600_000, 100);
   for (const duration of [turnMs, handshakeMs, readyMs]) {
     if (!Number.isSafeInteger(duration) || duration < 100 || duration > 600_000)
       throw new Error("Invalid game deadline duration");
@@ -110,6 +118,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   const sessions = new Map<string, Session>();
   const rooms = new Map<string, Room>();
   const roomIdsByCode = new Map<string, string>();
+  const queue = new Map<string, QueueEntry>();
   function removeRoom(room: Room) {
     rooms.delete(room.id);
     roomIdsByCode.delete(room.code);
@@ -277,6 +286,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       roomCode: room.code,
       roomRevision: room.revision,
       settings: { ...room.settings },
+      matchmade: room.matchmade,
       phase: room.phase,
       failureReason: room.failureReason,
       clock: clockView(room),
@@ -311,6 +321,90 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     const room = rooms.get(roomId);
     return room ? [stateDelivery(room, sessionId)] : [];
   }
+  function queueState(id: string, reason: "waiting" | "cancelled" | "timeout"): Delivery {
+    return {
+      sessionId: id,
+      message: { v, type: "queue_state", mode: queue.get(id)?.mode ?? null, reason },
+    };
+  }
+  function removeFromQueue(id: string) {
+    if (queue.delete(id)) {
+      const session = sessions.get(id);
+      if (session) session.idleSince = now();
+    }
+  }
+  function makeRoom(settings: RoomSettings, members: string[], matchmade: boolean): Room {
+    if (rooms.size >= 1000) fail("LIMIT_REACHED");
+    const code = allocateRoomCode((candidate) => roomIdsByCode.has(candidate));
+    if (!code) fail("LIMIT_REACHED");
+    return {
+      id: randomUUID(),
+      code,
+      settings,
+      matchmade,
+      host: members[0]!,
+      members,
+      revision: 1,
+      retentionDeadline: now() + lobbyIdleMs,
+      phase: "lobby",
+      failureReason: null,
+      clock: null,
+      forfeit: null,
+      resultRecorded: false,
+      fair: null,
+      manifest: null,
+      manifestHash: null,
+      contributed: new Set(),
+      acknowledged: new Set(),
+      readyNext: new Set(),
+    };
+  }
+  function beginMatch(room: Room) {
+    room.fair = createFairMatch(room.id, { ...room.settings, players: room.members.map(seat) });
+    room.phase = "contributing";
+    refreshClock(room);
+  }
+  function registerRoom(room: Room, accounts: (string | null)[]) {
+    rooms.set(room.id, room);
+    roomIdsByCode.set(room.code, room.id);
+    room.members.forEach((id, i) => {
+      removeFromQueue(id);
+      const session = sessions.get(id)!;
+      session.roomId = room.id;
+      session.accountId = accounts[i] ?? null;
+    });
+  }
+  function joinQueue(
+    sessionId: string,
+    mode: RoomSettings["mode"],
+    accountId: string | null,
+  ): Delivery[] {
+    const session = sessions.get(sessionId)!;
+    if (session.roomId) fail("ALREADY_IN_ROOM");
+    if (queue.has(sessionId)) fail("ALREADY_QUEUED");
+    if (accountId && [...queue.values()].some((entry) => entry.accountId === accountId))
+      fail("ACCOUNT_ALREADY_QUEUED");
+    if (rooms.size >= 1000) fail("LIMIT_REACHED");
+    const needed = mode === "matgo" ? 1 : 2;
+    const waiting = [...queue.entries()]
+      .filter(
+        ([id, entry]) =>
+          entry.mode === mode && sessions.get(id)?.connected && !sessions.get(id)?.roomId,
+      )
+      .slice(0, needed);
+    if (waiting.length < needed) {
+      queue.set(sessionId, { mode, accountId, deadline: now() + queueWaitMs });
+      session.idleSince = now();
+      return [queueState(sessionId, "waiting")];
+    }
+    const members = [...waiting.map(([id]) => id), sessionId];
+    const accounts = [...waiting.map(([, entry]) => entry.accountId), accountId];
+    const room = makeRoom({ mode, roundLimit: 1, bonusCards: false }, members, true);
+    // Initialize fairness before mutating any queue membership; a failure leaves existing entries intact.
+    beginMatch(room);
+    registerRoom(room, accounts);
+    return broadcast(room);
+  }
   function ack(sessionId: string, requestId: string): Delivery {
     return { sessionId, message: { v, type: "ack", requestId } };
   }
@@ -341,39 +435,22 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function mutate(sessionId: string, message: ClientMessage, accountId: string | null): Delivery[] {
     const session = sessions.get(sessionId)!;
+    if (message.type === "join_queue") return joinQueue(sessionId, message.mode, accountId);
+    if (message.type === "leave_queue") {
+      if (session.roomId) return currentState(sessionId); // Match assignment won the cancellation race.
+      removeFromQueue(sessionId);
+      return [queueState(sessionId, "cancelled")];
+    }
     if (message.type === "create_room") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
-      if (rooms.size >= 1000) fail("LIMIT_REACHED");
-      const code = allocateRoomCode((candidate) => roomIdsByCode.has(candidate));
-      if (!code) fail("LIMIT_REACHED");
-      const room: Room = {
-        id: randomUUID(),
-        code,
-        settings: message.settings,
-        host: sessionId,
-        members: [sessionId],
-        revision: 1,
-        retentionDeadline: now() + lobbyIdleMs,
-        phase: "lobby",
-        failureReason: null,
-        clock: null,
-        forfeit: null,
-        resultRecorded: false,
-        fair: null,
-        manifest: null,
-        manifestHash: null,
-        contributed: new Set(),
-        acknowledged: new Set(),
-        readyNext: new Set(),
-      };
-      rooms.set(room.id, room);
-      roomIdsByCode.set(room.code, room.id);
-      session.roomId = room.id;
-      session.accountId = accountId;
+      if (queue.has(sessionId)) fail("ALREADY_QUEUED");
+      const room = makeRoom(message.settings, [sessionId], false);
+      registerRoom(room, [accountId]);
       return broadcast(room);
     }
     if (message.type === "join_room") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
+      if (queue.has(sessionId)) fail("ALREADY_QUEUED");
       const id = roomIdsByCode.get(message.roomCode);
       if (!id) fail("ROOM_NOT_FOUND");
       const room = roomById(id);
@@ -415,8 +492,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         requireHost(room, sessionId);
         requirePhase(room, "lobby");
         if (room.members.length !== (room.settings.mode === "matgo" ? 2 : 3)) fail("WRONG_PHASE");
-        room.fair = createFairMatch(room.id, { ...room.settings, players: room.members.map(seat) });
-        room.phase = "contributing";
+        beginMatch(room);
         break;
       case "contribute_nonce":
         requirePhase(room, "contributing");
@@ -505,6 +581,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       const expired = room ? expireRoom(room) : [];
       if (room && rooms.has(room.id)) settleDeadline(room);
       session.connected = false;
+      removeFromQueue(sessionId);
       if (!room || !rooms.has(room.id)) return expired.filter((d) => d.sessionId !== sessionId);
       refreshClock(room);
       room.revision++;
@@ -525,6 +602,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     expireSession(sessionId: string): Delivery[] {
       const session = sessions.get(sessionId);
       if (!session || session.connected) return [];
+      removeFromQueue(sessionId);
       const room = session.roomId ? rooms.get(session.roomId) : undefined;
       const expired = room ? expireRoom(room) : [];
       if (room && !rooms.has(room.id)) {
@@ -561,6 +639,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     diagnostics() {
       return {
         rooms: rooms.size,
+        queuedSessions: queue.size,
         sessions: sessions.size,
         connectedSessions: [...sessions.values()].filter((s) => s.connected).length,
         activeRooms: [...rooms.values()].filter((r) => r.phase !== "lobby" && !terminal(r)).length,
@@ -576,6 +655,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (
           session.connected &&
           session.roomId === null &&
+          !queue.has(id) &&
           now() - session.idleSince >= sessionIdleMs
         ) {
           sessions.delete(id);
@@ -586,6 +666,8 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     },
     nextDeadline(): number | null {
       let earliest: number | null = null;
+      for (const entry of queue.values())
+        if (earliest === null || entry.deadline < earliest) earliest = entry.deadline;
       for (const room of rooms.values()) {
         for (const deadline of [room.clock?.deadline, room.retentionDeadline]) {
           if (
@@ -600,6 +682,12 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     },
     expireDeadlines(): Delivery[] {
       const deliveries: Delivery[] = [];
+      for (const [id, entry] of queue) {
+        if (now() >= entry.deadline) {
+          removeFromQueue(id);
+          if (sessions.get(id)?.connected) deliveries.push(queueState(id, "timeout"));
+        }
+      }
       for (const room of rooms.values()) {
         if (settleDeadline(room)) deliveries.push(...broadcast(room));
         deliveries.push(...expireRoom(room));
@@ -610,7 +698,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       const timedOut = api.expireDeadlines();
       const response = dispatchCommand(sessionId, text, accountId);
       const delivered = new Set(
-        response.filter((d) => d.message.type === "room_state").map((d) => d.sessionId),
+        response
+          .filter((d) => d.message.type === "room_state" || d.message.type === "queue_state")
+          .map((d) => d.sessionId),
       );
       return [
         ...response,
@@ -662,6 +752,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       return [
         { sessionId, message: structuredClone(receipt.response) },
         ...currentState(sessionId),
+        ...(!session.roomId && (message.type === "join_queue" || message.type === "leave_queue")
+          ? [queueState(sessionId, queue.has(sessionId) ? "waiting" : "cancelled")]
+          : []),
       ];
     }
     let response: Delivery;

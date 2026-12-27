@@ -31,6 +31,12 @@ export type ClientMessage =
       readonly roomCode: string;
       readonly accessToken?: string;
     })
+  | (Envelope & {
+      readonly type: "join_queue";
+      readonly mode: GameMode;
+      readonly accessToken?: string;
+    })
+  | (Envelope & { readonly type: "leave_queue" })
   | (RoomCommand & {
       readonly type: "leave_room" | "start_match" | "sync" | "get_proof";
     })
@@ -70,6 +76,7 @@ export interface RoomSnapshot {
   readonly roomCode: string;
   readonly roomRevision: number;
   readonly settings: RoomSettings;
+  readonly matchmade?: boolean;
   readonly phase: RoomPhase;
   readonly failureReason: "engine_error" | "disconnect_timeout" | "handshake_timeout" | null;
   readonly clock: DecisionClock | null;
@@ -96,6 +103,8 @@ export type ErrorCode =
   | "ROOM_NOT_FOUND"
   | "ROOM_FULL"
   | "ALREADY_IN_ROOM"
+  | "ALREADY_QUEUED"
+  | "ACCOUNT_ALREADY_QUEUED"
   | "ACCOUNT_UNAVAILABLE"
   | "ACCOUNT_INVALID"
   | "ACCOUNT_ALREADY_SEATED"
@@ -115,6 +124,12 @@ export type SessionCommand =
   | (Envelope & { readonly type: "resume_session"; readonly resumeToken: string });
 
 export type ServerMessage =
+  | {
+      readonly v: typeof PROTOCOL_VERSION;
+      readonly type: "queue_state";
+      readonly mode: GameMode | null;
+      readonly reason: "waiting" | "cancelled" | "timeout";
+    }
   | {
       readonly v: typeof PROTOCOL_VERSION;
       readonly type: "room_closed";
@@ -260,6 +275,15 @@ export function decodeClientMessage(text: string): ClientMessage {
     const roomCode = normalizeRoomCode(value.roomCode);
     if (!roomCode) return invalid();
     return { ...envelope, type: "join_room", roomCode, ...token };
+  }
+  if (value.type === "join_queue") {
+    const token = entryToken(value, common, "mode");
+    if (value.mode !== "matgo" && value.mode !== "gostop") return invalid();
+    return { ...envelope, type: "join_queue", mode: value.mode, ...token };
+  }
+  if (value.type === "leave_queue") {
+    exact(value, common);
+    return { ...envelope, type: "leave_queue" };
   }
   const roomId = identifier(value.roomId);
   const room = { ...envelope, roomId };

@@ -271,3 +271,67 @@ it("attaches a signed-in account only on room entry and never saves the access t
   await a.send({ type: "leave_room", roomId });
   expect(recorded).toHaveLength(1);
 });
+
+it.each(["matgo", "gostop"] as const)(
+  "matches public %s clients, automatically verifies and plays a round",
+  async (mode) => {
+    const peers = Array.from({ length: mode === "matgo" ? 2 : 3 }, () => guest());
+    await until(() => peers.every((g) => g.state().connection === "connected"));
+    for (const g of peers.slice(0, -1)) {
+      await g.send({ type: "join_queue", mode });
+      expect(g.state().queue).toBe(mode);
+      expect(g.state().room).toBeNull();
+    }
+    const last = peers.at(-1)!;
+    expect(last.client.command({ type: "join_queue", mode })).toBe(true);
+    await until(() => peers.every((g) => !!g.state().room?.view && g.state().pending === null));
+    const roomId = peers[0]!.state().room!.roomId;
+    expect(
+      peers.every(
+        (g) =>
+          g.state().queue === null &&
+          g.state().room!.matchmade === true &&
+          g.state().room!.roomId === roomId,
+      ),
+    ).toBe(true);
+    const manifest = peers[0]!.state().retainedManifest;
+    expect(manifest).not.toBeNull();
+    expect(
+      peers.every((g) => JSON.stringify(g.state().retainedManifest) === JSON.stringify(manifest)),
+    ).toBe(true);
+    for (let i = 0; i < 120 && peers[0]!.state().room!.phase === "playing"; i++) {
+      const actor = peers.find((g) => g.state().room?.view?.legalActions.length)!;
+      const view = actor.state().room!.view!;
+      const action = view.legalActions.find((a) => a.type === "stop") ?? view.legalActions[0]!;
+      await actor.send({ type: "play_action", roomId, revision: view.revision, action });
+      await until(() => peers.every((g) => g.state().room?.view?.revision === view.revision + 1));
+    }
+    await until(() => peers.every((g) => g.state().room?.phase === "finished"));
+    await peers[0]!.send({ type: "get_proof", roomId });
+    expect(verifyFairMatch(peers[0]!.state().proof, manifest)).toMatchObject({
+      verified: true,
+      rounds: 1,
+    });
+  },
+);
+
+it("cancels a queue and resumes an interrupted search only as an idle session", async () => {
+  let a = guest();
+  await until(() => a.state().connection === "connected");
+  await a.send({ type: "join_queue", mode: "gostop" });
+  expect(a.state().queue).toBe("gostop");
+  await a.send({ type: "leave_queue" });
+  expect(a.state().queue).toBeNull();
+  await a.send({ type: "join_queue", mode: "matgo" });
+  a.client.stop();
+  await until(() => server.diagnostics().queuedSessions === 0);
+  a = guest(a.storage);
+  await until(() => a.state().connection === "connected");
+  expect(a.state().queue).toBeNull();
+  expect(a.state().room).toBeNull();
+  await a.send({
+    type: "create_room",
+    settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
+  });
+  expect(a.state().room?.phase).toBe("lobby");
+});

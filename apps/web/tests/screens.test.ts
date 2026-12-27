@@ -79,6 +79,17 @@ describe("frontend screens", () => {
     expect(html).toMatch(/<input[^>]*name="mode"[^>]*checked[^>]*value="gostop"/);
   });
 
+  it("hides healthy connection telemetry and keeps actionable recovery status", () => {
+    const html = lobby(false);
+    expect(html).not.toContain(">connected<");
+    expect(html).not.toContain(">Connecting…<");
+    expect(html).not.toContain(">Reconnecting…<");
+    expect(html).not.toMatch(/<button[^>]*>Reconnect<\/button>/);
+    const recovering = lobby(true);
+    expect(recovering).toContain("Reconnecting…");
+    expect(recovering).toMatch(/<button[^>]*>Reconnect<\/button>/);
+  });
+
   it("disables both lobby actions while the connection is busy", () => {
     const html = lobby(true);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Create room/);

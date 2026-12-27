@@ -36,15 +36,15 @@ export function AppShell({ session, children }: { session: GameSession; children
             Account
           </a>
         )}
-        <div className={styles["connection"]} role="status">
-          <span
-            className={
-              state.connection === "connected" ? [styles.dot, styles.online].join(" ") : styles.dot
-            }
-          />
-          {state.connection}
-          {state.pending ? ` · ${state.pending.replaceAll("_", " ")}` : ""}
-        </div>
+        {state.connection !== "connected" && !configurationError && (
+          <div className={styles.connection} role="status">
+            {state.connection === "offline"
+              ? "Connection lost"
+              : state.connection === "recovering"
+                ? "Reconnecting…"
+                : "Connecting…"}
+          </div>
+        )}
       </header>
       {configurationError && (
         <p role="alert" className="notice">

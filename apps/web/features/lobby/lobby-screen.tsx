@@ -140,12 +140,7 @@ export function LobbyScreen({
               className={styles.code}
             />
           </label>
-          <Button
-            type="submit"
-            variant="secondary"
-            className={styles["join-button"]}
-            disabled={busy || !inviteCode}
-          >
+          <Button type="submit" className={styles["join-button"]} disabled={busy || !inviteCode}>
             Join room
           </Button>
         </form>

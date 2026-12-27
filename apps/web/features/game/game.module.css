@@ -197,7 +197,7 @@
 .game-table :global(.hand-area .card-selected .artwork-frame) {
   box-shadow:
     0 0 0 3px var(--ochre),
-    0 5px 0 #b8b1a5,
+    0 5px 0 #153a5b66,
     0 8px 14px #12283b50;
 }
 .game-table :global(.hand-area .selected-label) {
@@ -207,7 +207,7 @@
 .game-table :global(.card-interactive:not(.card-selected):hover .artwork-frame) {
   box-shadow:
     0 0 0 2px var(--ochre),
-    0 5px 0 #b8b1a5,
+    0 5px 0 #153a5b66,
     0 8px 14px #12283b50;
 }
 .game-table :global(button:focus-visible),

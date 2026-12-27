@@ -19,6 +19,14 @@
   object-fit: contain;
   user-select: none;
 }
+.artwork-frame[data-side="front"][data-artwork="image"] {
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+.artwork-frame[data-side="front"][data-artwork="image"] img {
+  filter: drop-shadow(0 2px 1px #102e4d66);
+}
 .artwork-placeholder {
   display: grid;
   place-content: center;
@@ -70,10 +78,6 @@
   overflow-wrap: anywhere;
 }
 .card-tile .artwork-frame {
-  padding: 3px;
-  box-shadow:
-    0 3px 0 #b8b1a5,
-    0 4px 6px #2529222b;
   transition:
     transform var(--motion-fast) ease,
     box-shadow var(--motion-fast) ease;
@@ -102,13 +106,13 @@
   transform: translateY(-5px);
   box-shadow:
     0 0 0 3px var(--pine),
-    0 5px 0 #b8b1a5,
+    0 5px 0 #153a5b66,
     0 8px 14px #25292236;
 }
 .card-target .artwork-frame {
   box-shadow:
     0 0 0 3px var(--ochre),
-    0 4px 0 #b8b1a5,
+    0 4px 0 #153a5b66,
     0 5px 10px #25292236;
 }
 .card-choice {
@@ -133,12 +137,12 @@
 .card-arrival .artwork-frame {
   box-shadow:
     0 0 0 2px #8db99a,
-    0 3px 0 #b8b1a5;
+    0 3px 0 #153a5b66;
 }
 .card-target.card-arrival .artwork-frame {
   box-shadow:
     0 0 0 3px var(--ochre),
-    0 4px 0 #b8b1a5;
+    0 4px 0 #153a5b66;
 }
 .play-surface .card-tile,
 .hand-area .card-tile {
@@ -155,22 +159,19 @@
     transform: translateY(-4px);
     box-shadow:
       0 0 0 2px var(--pine),
-      0 5px 0 #b8b1a5,
+      0 5px 0 #153a5b66,
       0 8px 14px #2529222b;
   }
   .card-target:not(.card-selected):hover .artwork-frame {
     box-shadow:
       0 0 0 3px var(--ochre),
-      0 5px 0 #b8b1a5,
+      0 5px 0 #153a5b66,
       0 8px 14px #25292236;
   }
 }
 @media (max-width: 640px) {
   .card-tile {
     font-size: 11px;
-  }
-  .card-tile .artwork-frame {
-    padding: 2px;
   }
   .card-choice {
     font-size: 9px;

@@ -63,12 +63,7 @@
   left: 50%;
   top: 49%;
   width: 69px;
-  padding: 2px;
-  border-radius: 6px;
-  background: var(--card-face);
-  box-shadow:
-    0 3px 0 #aea89c,
-    0 8px 18px #12283b55;
+  filter: drop-shadow(0 4px 5px #12283b50);
 }
 .hero-card :global(.artwork-frame) {
   border: 0;

@@ -15,6 +15,9 @@ test("health endpoint responds and unknown routes return 404", async () => {
     expect(await health.json()).toEqual({ status: "ok" });
     const missing = await fetch(`http://127.0.0.1:${port}/missing`);
     expect(missing.status).toBe(404);
+    const diagnostics = await fetch(`http://127.0.0.1:${port}/diagnostics`);
+    expect(diagnostics.status).toBe(404);
+    expect(server.diagnostics()).toMatchObject({ rooms: 0, sessions: 0, sockets: 0 });
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));

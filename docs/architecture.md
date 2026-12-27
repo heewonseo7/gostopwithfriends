@@ -11,18 +11,18 @@
 
 ## Proposed runtime
 
-Next.js browser client → persistent Node game server → engine. Supabase will eventually provide account and match persistence. The proposed multiplayer transport is Colyseus; select its version when integrating.
+Next.js browser client → persistent Node game server → engine. Supabase will eventually provide account and match persistence. The transport uses a pinned version of `ws` instead of Colyseus because the controller already handles room lifecycle, routing and authoritative state. This avoids duplicating room management.
 
 Every accepted action is processed sequentially within its room. Validate the request, derive the next state, verify invariants, and commit only on success. Never send private cards or deck order to clients. Use an action ID and expected revision to handle retry and stale requests.
 
 ## Fairness
 
-Use Fisher–Yates with Node cryptographic randomness for production; inject reproducible randomness for tests. The engine receives a shuffled deck. Preserve round inputs and accepted actions privately for replay and investigation. Public commitments are a future feature, not a claim of present fairness.
+Use Fisher–Yates with Node cryptographic randomness for production; inject reproducible randomness for tests. The engine receives a shuffled deck. Preserve round inputs and accepted actions privately for replay and investigation. The in-memory room controller publishes a server commitment, collects player nonces, requires manifest acknowledgement, and exposes a replay proof only after completion. The WebSocket transport is integrated; browser-side verification remains to be integrated.
 
 ## Performance
 
-Keep active games in memory; do not use a continuous frame loop. Measure action latency and event-loop delay before optimization. Use workers for heavy bot computation and offline simulations.
+Keep active games in memory; do not use a continuous frame loop. The transport schedules the nearest authoritative game or room-retention deadline and processes expired deadlines before commands. Bounded connection/session quotas, proof budgets and periodic idle-session/peer cleanup constrain single-process resource use. Measure action latency and event-loop delay with the [network benchmark](network-benchmark.md) before optimizing. Use workers for heavy bot computation and offline simulations.
 
 ## Validation
 
-Unit fixtures, property-based tests, game simulations, and replay equivalence will be added with the engine. The current test checks HTTP health only.
+Engine fixtures, game simulations, replay verification, and in-process room protocol tests and localhost WebSocket integration tests cover both modes. See [protocol](protocol.md) for the message lifecycle and trust boundary.

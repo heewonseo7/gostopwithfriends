@@ -1,0 +1,135 @@
+import { createClient } from "@supabase/supabase-js";
+import type { Session } from "@supabase/supabase-js";
+
+export type AccountConfig = { url: string; publicKey: string };
+export type Profile = { id: string; username: string; created_at: string };
+export type VerifiedAccount = { id: string; profile: Profile | null };
+
+export function normalizeUsername(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function validUsername(value: string): boolean {
+  return value.trim() === value && /^[a-z][a-z0-9_]{2,19}$/.test(value);
+}
+
+// Only a publishable key or legacy anon JWT belongs in a browser environment.
+function publicKeyFormat(key: string): boolean {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return true;
+  try {
+    const parts = key.split(".");
+    if (parts.length !== 3) return false;
+    return JSON.parse(atob(parts[1]!.replaceAll("-", "+").replaceAll("_", "/"))).role === "anon";
+  } catch {
+    return false;
+  }
+}
+
+export function accountConfig(
+  url: string | undefined,
+  publicKey: string | undefined,
+): AccountConfig | null {
+  if (!url?.trim() && !publicKey?.trim()) return null;
+  if (!url?.trim() || !publicKey?.trim() || !publicKeyFormat(publicKey.trim())) {
+    throw new Error("Configure the Supabase URL and publishable (or legacy anon) key.");
+  }
+  const parsed = new URL(url.trim());
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname);
+  if (
+    (parsed.protocol !== "https:" && !(local && parsed.protocol === "http:")) ||
+    parsed.username ||
+    parsed.password ||
+    parsed.pathname !== "/" ||
+    parsed.search ||
+    parsed.hash
+  ) {
+    throw new Error("Use a root HTTPS Supabase URL, or HTTP on localhost for development.");
+  }
+  return { url: parsed.origin, publicKey: publicKey.trim() };
+}
+
+function readProfile(value: unknown, id: string): Profile {
+  if (typeof value !== "object" || value === null) throw new Error("Invalid profile response.");
+  const row = value as Record<string, unknown>;
+  if (
+    row.id !== id ||
+    typeof row.username !== "string" ||
+    !validUsername(row.username) ||
+    typeof row.created_at !== "string"
+  ) {
+    throw new Error("Invalid profile response.");
+  }
+  return { id, username: row.username, created_at: row.created_at };
+}
+
+type SessionIdentity = Pick<Session, "access_token" | "user">;
+const columns = "id,username,created_at";
+
+export function createAccountClient(config: AccountConfig, fetcher?: typeof fetch) {
+  const global = fetcher ? { fetch: fetcher } : {};
+  const client = createClient(config.url, config.publicKey, {
+    global,
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: "pkce",
+    },
+  });
+
+  // Pin each data request to the session that initiated it. A login in another
+  // tab must not silently change the identity used for an in-flight claim.
+  const profileClient = (token: string) =>
+    createClient(config.url, config.publicKey, {
+      global,
+      accessToken: async () => token,
+    });
+
+  async function load(session: SessionIdentity): Promise<VerifiedAccount> {
+    const { data, error } = await client.auth.getUser(session.access_token);
+    if (error || !data.user || data.user.id !== session.user.id) {
+      throw new Error("Could not verify this session.");
+    }
+    const id = data.user.id;
+    const result = await profileClient(session.access_token)
+      .from("profiles")
+      .select(columns)
+      .eq("id", id)
+      .maybeSingle();
+    if (result.error) throw result.error;
+    return { id, profile: result.data === null ? null : readProfile(result.data, id) };
+  }
+
+  async function claim(session: SessionIdentity, username: string): Promise<Profile> {
+    if (!validUsername(username)) throw new Error("Invalid username.");
+    const result = await profileClient(session.access_token)
+      .from("profiles")
+      .insert({ username })
+      .select(columns)
+      .single();
+    if (result.error) throw result.error;
+    return readProfile(result.data, session.user.id);
+  }
+
+  return { auth: client.auth, load, claim };
+}
+
+export type AccountClient = ReturnType<typeof createAccountClient>;
+
+let browserClient: AccountClient | null = null;
+export function browserAccountClient(): AccountClient | null {
+  if (typeof window === "undefined") return null;
+  const config = accountConfig(
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
+  if (!config) return null;
+  if (!window.isSecureContext) throw new Error("Accounts require localhost or HTTPS.");
+  browserClient ??= createAccountClient(config);
+  return browserClient;
+}
+
+export function errorCode(error: unknown): string | null {
+  if (typeof error !== "object" || error === null || !("code" in error)) return null;
+  return typeof error.code === "string" ? error.code : null;
+}

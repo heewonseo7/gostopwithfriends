@@ -1,0 +1,80 @@
+import { getCard } from "../../../packages/engine/src/cards.ts";
+import type { CardCategory, CardId } from "../../../packages/engine/src/cards.ts";
+import type {
+  ScoreBreakdown,
+  RoundResult,
+  Multiplier,
+} from "../../../packages/engine/src/scoring.ts";
+import type { SideAward } from "../../../packages/engine/src/exceptions.ts";
+import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+
+export const captureCategories = [
+  { key: "gwang", label: "Gwang · 광", description: "Brights" },
+  { key: "yeol", label: "Yeol · 열끗", description: "Animals" },
+  { key: "tti", label: "Tti · 띠", description: "Ribbons" },
+  { key: "pi", label: "Pi · 피", description: "Plain cards" },
+] as const;
+
+const combinationLabels = {
+  godori: "Godori · 고도리",
+  hongdan: "Hongdan · 홍단",
+  chodan: "Chodan · 초단",
+  cheongdan: "Cheongdan · 청단",
+} as const;
+
+export const resultLabels: Record<RoundResult["reason"], string> = {
+  stop: "Stop",
+  nagari: "Nagari · Draw",
+  opening_quads: "Opening four of a month",
+  three_ppeok: "Three ppeok · 삼뻑",
+  heodang: "Heodang · 허당",
+};
+
+export const multiplierLabels: Record<Multiplier["reason"], string> = {
+  go: "Go",
+  pi_bak: "Pi-bak · 피박",
+  gwang_bak: "Gwang-bak · 광박",
+  meong_dda: "Meong-dda · 멍따",
+  go_bak: "Go-bak · 고박",
+  nagari: "Nagari carryover",
+  shake: "Shake · 흔들기",
+  bomb: "Bomb · 폭탄",
+};
+
+export const sideAwardLabels: Record<SideAward["reason"], string> = {
+  first_ppeok: "First ppeok",
+  second_ppeok: "Second ppeok",
+  third_consecutive_ppeok: "Third consecutive ppeok",
+};
+
+export function signedPoints(points: number): string {
+  return points > 0 ? `+${points}` : String(points);
+}
+
+// Retain the original seat order after a player leaves a completed room.
+export function playerName(room: RoomSnapshot, id: string): string {
+  const seats = room.view?.config.players ?? room.players;
+  const index = seats.indexOf(id);
+  return `${index < 0 ? "Former player" : `Player ${index + 1}`}${room.self === id ? " (you)" : ""}`;
+}
+
+// Only classify visible card IDs. Counts, scores and the cup allocation come from the server.
+export function captureDisplay(ids: readonly CardId[], score: ScoreBreakdown) {
+  const groups: Record<CardCategory, CardId[]> = { gwang: [], yeol: [], tti: [], pi: [] };
+  for (const id of ids) {
+    const card = getCard(id);
+    const category = card.tags.includes("cup") && score.cupAs === "pi" ? "pi" : card.category;
+    groups[category].push(id);
+  }
+  return {
+    categories: captureCategories.map((category) => ({
+      ...category,
+      cards: groups[category.key],
+      count: score.counts[category.key],
+      points: score[category.key],
+    })),
+    combinations: (Object.keys(combinationLabels) as (keyof typeof combinationLabels)[])
+      .filter((key) => score[key] > 0)
+      .map((key) => ({ key, label: combinationLabels[key], points: score[key] })),
+  };
+}

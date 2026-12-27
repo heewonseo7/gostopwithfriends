@@ -33,6 +33,12 @@ function finish(
   for (let step = 0; step < 10000; step++) {
     const view = fair.view(players[0]!);
     observations.push(observeView(players[0]!, view));
+    expect(fair.status()).toEqual({
+      phase: view.phase,
+      revision: view.revision,
+      currentPlayer: view.round.currentPlayer,
+    });
+    expect(fair.legalActions(players[0]!)).toEqual(view.legalActions);
     if (view.phase === "finished") return { proof: fair.reveal(), observations };
     if (view.phase === "round_over") fair.advance(view.revision);
     else {

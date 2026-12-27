@@ -1,5 +1,3 @@
-# @gostop/protocol
+# Protocol
 
-Public client/server message schemas and player-safe views. No server secrets.
-
-Reserved for implementation; no gameplay logic yet.
+Versioned JSON client commands, strict runtime decoding, player-safe server messages and public fairness artifact types. See [protocol specification](../../docs/protocol.md).

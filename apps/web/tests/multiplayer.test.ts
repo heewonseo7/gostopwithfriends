@@ -1,0 +1,226 @@
+import { once } from "node:events";
+import type { AddressInfo } from "node:net";
+import { setTimeout as pause } from "node:timers/promises";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CardInteraction } from "../components/card-interaction.tsx";
+import { boardControls } from "../lib/board-controls.ts";
+import { CaptureScores } from "../components/capture-scores.tsx";
+import { RoundSettlement } from "../components/round-settlement.tsx";
+import { captureDisplay } from "../lib/score-display.ts";
+import { initialPresentation, updatePresentation } from "../lib/turn-feedback.ts";
+import { createGameServer } from "../../server/src/server.ts";
+import { fingerprintStartManifest, verifyFairMatch } from "../../server/src/fairness.ts";
+import { createGuestClient, initialClientState, socketUrl } from "../lib/multiplayer.ts";
+import type { ClientState, RoomCommand } from "../lib/multiplayer.ts";
+import { validateManifest } from "../lib/fairness.ts";
+import type { FairnessRecord } from "../lib/fairness.ts";
+
+let server: ReturnType<typeof createGameServer>;
+let url: string;
+const clients: ReturnType<typeof createGuestClient>[] = [];
+
+function memoryStorage() {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      values.set(key, value);
+    },
+    removeItem: (key: string) => {
+      values.delete(key);
+    },
+  };
+}
+
+async function until(check: () => unknown) {
+  const end = Date.now() + 5000;
+  while (!check() && Date.now() < end) await pause(5);
+  expect(check()).toBeTruthy();
+}
+
+function guest(storage = memoryStorage()) {
+  let state = initialClientState;
+  let presentation = initialPresentation;
+  const client = createGuestClient({
+    url,
+    storage,
+    retryMs: 10,
+    onChange: (next) => {
+      state = next;
+      presentation = updatePresentation(presentation, next);
+    },
+  });
+  clients.push(client);
+  client.start();
+  return {
+    client,
+    storage,
+    state: () => state,
+    feedback: () => presentation.feedback,
+    async send(command: RoomCommand) {
+      expect(client.command(command)).toBe(true);
+      await until(() => state.pending === null);
+      expect(state.notice).toBeNull();
+    },
+  };
+}
+
+beforeEach(async () => {
+  server = createGameServer({
+    heartbeatMs: 100,
+    reconnectGraceMs: 3000,
+    messageRate: 1000,
+    messageBurst: 1000,
+    ipMessageRate: 10000,
+    ipMessageBurst: 10000,
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+});
+afterEach(async () => {
+  for (const client of clients.splice(0)) client.stop();
+  await server.shutdown();
+});
+
+it("normalizes the socket endpoint and rejects unsafe configuration", () => {
+  expect(socketUrl("https://example.com")).toBe("wss://example.com/ws");
+  expect(socketUrl("http://localhost:3001/ws")).toBe("ws://localhost:3001/ws");
+  expect(() => socketUrl("https://user:pass@example.com")).toThrow();
+  expect(() => socketUrl("ftp://example.com")).toThrow();
+});
+
+it("recovers an expired saved guest credential", async () => {
+  const storage = memoryStorage();
+  const key = `gostop.guest.v1:${socketUrl(url)}`;
+  storage.setItem(key, JSON.stringify({ token: "0".repeat(64), fairness: null }));
+  const a = guest(storage);
+  await until(() => a.state().connection === "connected");
+  expect(a.state().room).toBeNull();
+  expect(JSON.parse(storage.getItem(key)!).token).not.toBe("0".repeat(64));
+});
+
+it("joins, verifies the shuffle, resumes a seat, plays two rounds, and audits the proof", async () => {
+  const a = guest();
+  let b = guest();
+  await until(() => a.state().connection === "connected" && b.state().connection === "connected");
+  await a.send({
+    type: "create_room",
+    settings: { mode: "matgo", roundLimit: 2, bonusCards: true },
+  });
+  const roomId = a.state().room!.roomId;
+  await b.send({ type: "join_room", roomId });
+  await until(() => a.state().room?.players.length === 2);
+  expect(a.state().room!.self).not.toBe(b.state().room!.self);
+  expect(a.client.command({ type: "start_match", roomId })).toBe(true);
+  await until(() => [a, b].every((g) => !!g.state().room?.view && g.state().pending === null));
+  expect(a.state().retainedManifest).toEqual(b.state().retainedManifest);
+  const original = a.state().room!;
+  const markup = renderToStaticMarkup(
+    createElement(CardInteraction, {
+      room: original,
+      busy: true,
+      onAction: () => false,
+    }),
+  );
+  expect(markup).toContain("Your hand");
+  expect(markup).not.toContain("<button");
+  expect(markup).not.toContain('data-card-id="undefined"');
+  const manifest = a.state().retainedManifest!;
+  expect(fingerprintStartManifest(manifest)).toBe(original.manifestHash);
+  const record: FairnessRecord = JSON.parse(
+    a.storage.getItem(`gostop.guest.v1:${socketUrl(url)}`)!,
+  ).fairness;
+  await expect(validateManifest(original, record)).resolves.toEqual(manifest);
+  await expect(
+    validateManifest({ ...original, manifestHash: "0".repeat(64) }, record),
+  ).rejects.toThrow("hash mismatch");
+  await expect(validateManifest(original, { ...record, nonce: "0".repeat(64) })).rejects.toThrow(
+    "expected contributions",
+  );
+  expect(
+    original.view!.round.hand.every((id) => !b.state().room!.view!.round.hand.includes(id)),
+  ).toBe(true);
+
+  const seat = b.state().room!.self;
+  const revision = b.state().room!.view!.revision;
+  b.client.stop();
+  await until(() => a.state().room?.disconnected.includes(seat));
+  b = guest(b.storage);
+  await until(
+    () =>
+      b.state().connection === "connected" &&
+      b.state().room?.self === seat &&
+      !a.state().room?.disconnected.length,
+  );
+  expect(b.state().room!.view!.revision).toBe(revision);
+  expect(b.state().retainedManifest).toEqual(manifest);
+  expect(b.feedback()).toBeNull();
+  expect(a.feedback()).toBeNull();
+  for (let i = 0; i < 300 && a.state().room!.phase !== "finished"; i++) {
+    await until(
+      () =>
+        a.state().room?.roomRevision === b.state().room?.roomRevision &&
+        [a, b].every((g) => g.state().pending === null),
+    );
+    if (a.state().room!.phase === "finished") break;
+    if (a.state().room!.phase === "round_over") {
+      for (const g of [a, b]) {
+        const room = g.state().room!;
+        if (!room.readyNext.includes(room.self))
+          await g.send({ type: "ready_next", roomId, revision: room.view!.revision });
+      }
+    } else {
+      const active = [a, b].find((g) => g.state().room!.view!.legalActions.length);
+      expect(active).toBeDefined();
+      const activeRoom = active!.state().room!;
+      const view = activeRoom.view!;
+      const controls = boardControls(activeRoom, false, null);
+      const reachable = [...controls.globalActions, ...controls.tableActions.values()];
+      for (const card of controls.selectable) {
+        const selected = boardControls(activeRoom, false, card);
+        reachable.push(...selected.selectedActions, ...selected.tableActions.values());
+      }
+      expect(new Set(reachable)).toEqual(new Set(view.legalActions));
+      const action = reachable.find((action) => action.type === "stop") ?? reachable[0]!;
+      await active!.send({ type: "play_action", roomId, revision: view.revision, action });
+      await until(
+        () =>
+          a.state().room?.view?.revision === view.revision + 1 &&
+          b.state().room?.view?.revision === view.revision + 1,
+      );
+      expect(a.feedback()).not.toBeNull();
+      expect(a.feedback()).toEqual(b.feedback());
+      expect(a.feedback()?.actor).toBe(activeRoom.self);
+    }
+  }
+  await until(() => a.state().room?.phase === "finished" && b.state().room?.phase === "finished");
+  const finished = a.state().room!;
+  for (const player of finished.view!.round.players) {
+    const score = finished.view!.round.scores.find((s) => s.id === player.id)!.score;
+    const display = captureDisplay(player.captured, score);
+    expect(display.categories.flatMap((category) => category.cards).sort()).toEqual(
+      [...player.captured].sort(),
+    );
+    expect(
+      display.categories.reduce((sum, category) => sum + category.points, 0) +
+        display.combinations.reduce((sum, combo) => sum + combo.points, 0),
+    ).toBe(score.total);
+  }
+  expect(renderToStaticMarkup(createElement(CaptureScores, { room: finished }))).toContain(
+    "round-score",
+  );
+  const settlement = renderToStaticMarkup(createElement(RoundSettlement, { room: finished }));
+  expect(settlement).toContain("Round 2 settlement");
+  expect(settlement).toContain("Previous rounds (1)");
+  await a.send({ type: "get_proof", roomId });
+  expect(verifyFairMatch(a.state().proof, manifest)).toMatchObject({
+    verified: true,
+    anchored: true,
+    rounds: 2,
+  });
+  await a.send({ type: "leave_room", roomId });
+  expect(a.state().room).toBeNull();
+}, 15000);

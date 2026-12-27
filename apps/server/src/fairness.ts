@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import {
   getMatchView,
+  getMatchActions,
   normalizeReplayOptions,
   parseReplayLog,
   recordMatchAction,
@@ -13,32 +14,22 @@ import type {
   MatchOptions,
   RandomInt,
   RecordedMatch,
-  ReplayLog,
   ReplayOptions,
 } from "../../../packages/engine/src/index.ts";
 
-export const FAIRNESS_VERSION = "gostop-hmac-sha256-v1";
-export interface Commitment {
-  readonly version: typeof FAIRNESS_VERSION;
-  readonly engineVersion: typeof REPLAY_VERSION;
-  readonly matchId: string;
-  readonly options: ReplayOptions;
-  readonly serverCommitment: string;
-}
-
-export interface NonceContribution {
-  readonly player: string;
-  readonly nonce: string;
-}
-export interface StartManifest extends Commitment {
-  readonly contributions: readonly NonceContribution[];
-}
-export interface MatchProof {
-  readonly start: StartManifest;
-  readonly serverSeed: string;
-  readonly replay: ReplayLog;
-  readonly finalStateHash: string;
-}
+import { FAIRNESS_VERSION } from "../../../packages/protocol/src/fairness.ts";
+import type {
+  Commitment,
+  MatchProof,
+  StartManifest,
+} from "../../../packages/protocol/src/fairness.ts";
+export { FAIRNESS_VERSION };
+export type {
+  Commitment,
+  MatchProof,
+  StartManifest,
+  NonceContribution,
+} from "../../../packages/protocol/src/fairness.ts";
 
 function hex256(value: unknown): asserts value is string {
   if (typeof value !== "string" || !/^([0-9a-f]{64})$/.test(value))
@@ -84,6 +75,10 @@ function canonical(value: unknown): string {
 }
 function hash(value: unknown): string {
   return createHash("sha256").update(canonical(value)).digest("hex");
+}
+
+export function fingerprintStartManifest(manifest: StartManifest): string {
+  return hash(parseManifest(manifest));
 }
 
 function validateMatchId(matchId: unknown): asserts matchId is string {
@@ -233,12 +228,22 @@ export function createFairMatch(
       rng = createFairRandomInt(manifest, seed);
       recorded = startRecordedMatch(normalized, rng);
     },
+    status() {
+      const state = current().state;
+      return {
+        phase: state.phase,
+        revision: state.revision,
+        currentPlayer: state.round.board.currentPlayer,
+      };
+    },
+    legalActions(player: string) {
+      return getMatchActions(current().state, player);
+    },
     view(player: string) {
       return getMatchView(current().state, player);
     },
     apply(player: string, revision: number, action: unknown) {
       recorded = recordMatchAction(current(), player, revision, action);
-      return getMatchView(recorded.state, player);
     },
     advance(revision: number) {
       recorded = recordMatchAdvance(current(), revision, rng!);

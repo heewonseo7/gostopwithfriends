@@ -1,0 +1,225 @@
+"use client";
+
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { RoundAction } from "../../../packages/engine/src/round.ts";
+import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+import { boardControls, boardInteractionKey, boardLocked } from "../lib/board-controls.ts";
+import { Cards, cardName } from "./cards.tsx";
+import { CardBack } from "./artwork.tsx";
+
+function actionLabel(action: RoundAction): string {
+  switch (action.type) {
+    case "play_card":
+      return `Play ${cardName(action.card)}`;
+    case "choose_match":
+      return `Capture ${cardName(action.target)}`;
+    case "claim_bonus":
+      return `Claim ${cardName(action.card)}`;
+    case "shake":
+      return `Shake with ${cardName(action.card)}`;
+    case "bomb":
+      return `Bomb month ${action.month}`;
+    case "draw_only":
+      return "Draw only";
+    case "go":
+      return "Go";
+    case "stop":
+      return "Stop";
+  }
+}
+
+type BoardProps = {
+  room: RoomSnapshot;
+  busy: boolean;
+  onAction: (action: RoundAction) => boolean;
+  tableArrivals?: ReadonlySet<string>;
+};
+
+export function CardInteraction(props: BoardProps) {
+  const { room, busy } = props;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const region = useRef<HTMLElement>(null);
+  const hadFocus = useRef(false);
+  const headingId = useId();
+  const key = boardInteractionKey(room, busy);
+  useEffect(() => {
+    const clearOutside = (event: Event) => {
+      if (event.target instanceof Node && !region.current?.contains(event.target)) {
+        hadFocus.current = false;
+      }
+    };
+    document.addEventListener("pointerdown", clearOutside);
+    document.addEventListener("focusin", clearOutside);
+    return () => {
+      document.removeEventListener("pointerdown", clearOutside);
+      document.removeEventListener("focusin", clearOutside);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    // A server revision can remove a focused option. Restore focus only if it
+    // was in the board and the document otherwise lost its focused element.
+    if (hadFocus.current && document.activeElement === document.body && document.hasFocus()) {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [key]);
+  return (
+    <section
+      className="board-region"
+      aria-labelledby={headingId}
+      ref={region}
+      onFocusCapture={() => {
+        hadFocus.current = true;
+      }}
+      onBlurCapture={(event) => {
+        if (event.relatedTarget && !region.current?.contains(event.relatedTarget)) {
+          hadFocus.current = false;
+        }
+      }}
+    >
+      <h3 id={headingId} ref={heading} tabIndex={-1}>
+        Game board
+      </h3>
+      <BoardControls
+        key={key}
+        {...props}
+        focusBoard={() => heading.current?.focus({ preventScroll: true })}
+      />
+    </section>
+  );
+}
+
+function BoardControls({
+  room,
+  busy,
+  onAction,
+  tableArrivals,
+  focusBoard,
+}: BoardProps & { focusBoard: () => void }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const { selectable, tableActions, selectedActions, globalActions } = boardControls(
+    room,
+    busy,
+    selected,
+  );
+  const board = useRef<HTMLDivElement>(null);
+  const focusNext = useRef(false);
+  const promptId = useId();
+  useLayoutEffect(() => {
+    if (!focusNext.current) return;
+    focusNext.current = false;
+    const target = board.current?.querySelector<HTMLButtonElement>("button.card-target");
+    const action = board.current?.querySelector<HTMLButtonElement>('[data-testid="legal-action"]');
+    (target ?? action)?.focus();
+  }, [selected]);
+  const view = room.view;
+  if (!view) return null;
+  const locked = boardLocked(room, busy);
+  const pendingCard = view.round.pending?.card;
+  const isChoosing = tableActions.size > 0;
+  const submit = (action: RoundAction) => {
+    if (!locked && onAction(action)) {
+      focusBoard();
+      setSelected(null);
+    }
+  };
+  let prompt: string;
+  if (room.phase !== "playing") prompt = "Round complete.";
+  else if (locked) prompt = "Actions paused. Waiting for the connection or server response.";
+  else if (pendingCard && isChoosing)
+    prompt = `Choose a table card to match ${cardName(pendingCard)}.`;
+  else if (selected && isChoosing) prompt = `Choose a table card to match ${cardName(selected)}.`;
+  else if (selected) prompt = `${cardName(selected)} selected. Choose an action below.`;
+  else if (selectable.size) prompt = "Select a card from your hand.";
+  else if (globalActions.some((action) => action.type === "go" || action.type === "stop"))
+    prompt = "Choose Go or Stop.";
+  else if (globalActions.length) prompt = "Choose an available action.";
+  else prompt = "Waiting for another player.";
+
+  const cancel = () => {
+    if (!selected || locked) return;
+    const handCard = Array.from(
+      board.current?.querySelectorAll<HTMLButtonElement>('button[data-testid="own-card"]') ?? [],
+    ).find((button) => button.dataset.cardId === selected);
+    setSelected(null);
+    handCard?.focus();
+  };
+  const actionButton = (action: RoundAction) => (
+    <button
+      type="button"
+      key={JSON.stringify(action)}
+      data-testid="legal-action"
+      onClick={() => submit(action)}
+    >
+      {actionLabel(action)}
+    </button>
+  );
+
+  return (
+    <div
+      className="card-interaction"
+      ref={board}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && selected && !locked) {
+          event.preventDefault();
+          cancel();
+        }
+      }}
+    >
+      <p className="board-prompt" id={promptId} role="status" aria-live="polite" aria-atomic="true">
+        {prompt}
+      </p>
+      <section className="play-surface" aria-label="Table cards" aria-describedby={promptId}>
+        <div className="room-heading">
+          <h4>Table</h4>
+          <span className="stock-display">
+            {view.round.deckCount > 0 && <CardBack />}
+            <span className="stock-count">{view.round.deckCount} in deck</span>
+          </span>
+        </div>
+        {pendingCard && (
+          <div className="pending-card">
+            <h5>Drawn card · awaiting match</h5>
+            <Cards ids={[pendingCard]} testId="pending-card" />
+          </div>
+        )}
+        <Cards
+          ids={view.round.table}
+          testId="table-card"
+          arrivals={tableArrivals ?? new Set()}
+          interactive={new Set(tableActions.keys())}
+          target
+          onSelect={(id) => {
+            const action = tableActions.get(id);
+            if (action) submit(action);
+          }}
+        />
+      </section>
+      <section className="hand-area" aria-label="Your hand" aria-describedby={promptId}>
+        <h4>Your hand</h4>
+        <Cards
+          ids={view.round.hand}
+          testId="own-card"
+          interactive={selectable}
+          selected={selected}
+          onSelect={(id, keyboard) => {
+            focusNext.current = keyboard && selected !== id;
+            setSelected((previous) => (previous === id ? null : id));
+          }}
+        />
+      </section>
+      {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (
+        <div className="decision-area">
+          <div className="actions">
+            {selectedActions.map(actionButton)}
+            {globalActions.map(actionButton)}
+            {selected && !locked && (
+              <button type="button" className="secondary" onClick={cancel}>
+                Cancel selection (Esc)
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

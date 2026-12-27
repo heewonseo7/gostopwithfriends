@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typecheck && pnpm test && pnpm format:check",
+    "assets:check": "node scripts/check-artwork.ts",
     "engine:deal": "node scripts/deal.ts",
     "engine:check-shuffle": "node scripts/check-shuffle.ts",
     "engine:simulate-turns": "node scripts/simulate-turns.ts",
@@ -25,7 +26,10 @@
     "engine:simulate-matches": "node scripts/simulate-matches.ts",
     "engine:play": "node scripts/play.ts",
     "engine:benchmark": "node scripts/benchmark-engine.ts",
-    "engine:audit": "node scripts/audit-match.ts"
+    "engine:audit": "node scripts/audit-match.ts",
+    "multiplayer:smoke": "node scripts/socket-smoke.ts",
+    "multiplayer:benchmark": "node scripts/benchmark-network.ts",
+    "assets:generate": "node scripts/extract-card-assets.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

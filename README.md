@@ -2,7 +2,7 @@
 
 An English-first platform for traditional Korean Hwatu games.
 
-The engine foundation implements the standard deck, shuffling, dealing, and opening validation. Ordinary turn resolution and special-capture detection are implemented. The provisional scoring preset, reward settlement, and Go/Stop are implemented. Shake and bomb are implemented. Optional 50-card bonus play is implemented. Mode-specific exceptional termination and side awards are implemented. Multi-round points-only matches are implemented. Negotiated draws and three-player oe-myeon liability are deferred, as do multiplayer, authentication, artwork and persistence.
+The engine foundation implements the standard deck, shuffling, dealing, and opening validation. Ordinary turn resolution and special-capture detection are implemented. The provisional scoring preset, reward settlement, and Go/Stop are implemented. Shake and bomb are implemented. Optional 50-card bonus play is implemented. Mode-specific exceptional termination and side awards are implemented. Multi-round points-only matches are implemented. The multiplayer protocol, in-memory room controller, WebSocket transport and guest session recovery, decision deadlines, administrative forfeits, rate limits and resource cleanup are implemented. A functional guest browser lobby, interactive text-card board, capture scoring displays, round settlements, confirmed-turn feedback and an artwork integration scaffold are implemented. Negotiated draws, three-player oe-myeon liability, authenticated game sockets, final artwork and match persistence remain deferred. The initial Supabase profile schema, database policy tests and browser account onboarding are included.
 
 ## Setup
 
@@ -15,6 +15,8 @@ pnpm dev
 
 - Web: http://localhost:3000
 - Server health: http://localhost:3001/health
+
+Open the web app in two independent tabs to create and join a Matgo room. See [browser client](docs/browser-client.md) for refresh recovery and fairness details. See the [artwork checklist](assets/cards/README.md) for original card exports.
 
 Optional local environment files can be copied from each app's `.env.example`. Never commit secrets.
 
@@ -46,7 +48,7 @@ packages/
 assets/         Original asset source files
 docs/           Specifications and decisions
 scripts/        CLI tooling and simulations
-supabase/       Future database migrations
+supabase/       Profile schema migrations and database tests
 ```
 
 ## Development order
@@ -59,7 +61,7 @@ supabase/       Future database migrations
 
 See [architecture](docs/architecture.md), [rules](docs/rules.md), and [cards](docs/cards.md).
 
-Colyseus and Supabase are planned integrations, not installed or configured yet. The server currently uses Node's HTTP module solely for a health endpoint.
+The game server uses the lightweight `ws` transport over a persistent connection. Supabase is used for the account schema and browser registration/login; game sockets still use guest sessions. See [authentication](docs/authentication.md) for local migration and policy tests. WebSocket endpoint: `ws://localhost:3001/ws`.
 
 ## Engine foundation
 
@@ -107,4 +109,61 @@ pnpm engine:audit --demo --rounds 3 --bonuses --out proof.json --manifest start.
 pnpm engine:audit --verify proof.json --manifest start.json
 ```
 
-See [shuffle commitments and deterministic replay](docs/fairness.md). These are local audit primitives; the multiplayer commit/contribute/reveal exchange is not yet wired up.
+See [shuffle commitments and deterministic replay](docs/fairness.md). The room controller now implements the commit/contribute/acknowledge/reveal exchange. See [multiplayer protocol](docs/protocol.md) for the message contracts and remaining networking work.
+
+## Multiplayer smoke test
+
+Start the game server in one terminal:
+
+```sh
+pnpm dev:server
+```
+
+In another terminal:
+
+```sh
+curl http://localhost:3001/health
+pnpm multiplayer:smoke --mode matgo --rounds 3 --bonuses
+pnpm multiplayer:smoke --mode gostop --rounds 3 --bonuses
+pnpm multiplayer:smoke --mode matgo --rounds 3 --bonuses --reconnect
+pnpm multiplayer:smoke --mode gostop --rounds 3 --bonuses --reconnect
+```
+
+The smoke test opens actual WebSocket connections using Node's built-in browser-compatible client, completes a match, and verifies the final proof. It does not require a UI or accounts. It is not a production latency benchmark.
+
+With `--reconnect`, a client disconnects after the fairness handshake, resumes its reserved seat, confirms its private view is unchanged, then completes and audits the match. Guest sessions and resume tokens are only valid in the current server process.
+
+## Turn timer smoke test
+
+For a fast timeout test, start the server with shortened online-clock durations (development only):
+
+```sh
+TURN_MS=1500 READY_MS=1500 pnpm dev:server
+```
+
+In another terminal:
+
+```sh
+pnpm multiplayer:smoke --mode matgo --rounds 3 --bonuses --timeout
+pnpm multiplayer:smoke --mode gostop --rounds 3 --bonuses --timeout
+pnpm multiplayer:smoke --mode gostop --rounds 3 --bonuses --forfeit
+```
+
+These simulations expect an administrative forfeit rather than a normal match proof. Unset the overrides for regular 30-second decision clocks. See [timing and forfeits](docs/timing.md).
+
+## Resource protection tests
+
+```sh
+pnpm exec vitest run apps/server/tests/limits.test.ts apps/server/tests/rooms.test.ts apps/server/tests/transport.test.ts
+```
+
+These tests run real WebSocket clients against local ephemeral servers, demonstrating throttling, reconnect quota persistence, abuse closure, IP admission limits, room expiry and credential revocation. See [resource limits](docs/limits.md) for defaults and configuration. Do not treat the configured connection cap as measured production capacity.
+
+## Network benchmark
+
+```sh
+pnpm multiplayer:benchmark --rooms 32 --rounds 3 --bonuses
+pnpm multiplayer:benchmark --rooms 128 --rounds 3 --bonuses
+```
+
+The benchmark starts its own local server process, runs concurrent complete matches, measures action acknowledgement and all-view delivery latency, throughput, memory and event-loop delay, verifies every final proof, and checks that resources are reclaimed. See [network benchmark results and methodology](docs/network-benchmark.md). No separate server startup is required.

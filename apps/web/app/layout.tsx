@@ -1,14 +1,21 @@
+import "./globals.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { join } from "node:path";
+import { ArtworkProvider } from "../components/artwork.tsx";
+import { readArtworkInventory } from "../lib/artwork-inventory.ts";
 
 export const metadata: Metadata = {
   title: "Go-Stop",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const { manifest } = readArtworkInventory(join(process.cwd(), "public", "assets", "cards"));
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ArtworkProvider manifest={manifest}>{children}</ArtworkProvider>
+      </body>
     </html>
   );
 }

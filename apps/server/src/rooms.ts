@@ -1,0 +1,622 @@
+import { randomUUID } from "node:crypto";
+import { decodeClientMessage, PROTOCOL_VERSION } from "../../../packages/protocol/src/index.ts";
+import type {
+  ClientMessage,
+  DecisionClock,
+  ForfeitOutcome,
+  ErrorCode,
+  RoomPhase,
+  RoomSettings,
+  RoomSnapshot,
+  ServerMessage,
+  StartManifest,
+} from "../../../packages/protocol/src/index.ts";
+import { createFairMatch, fingerprintStartManifest } from "./fairness.ts";
+import { positiveLimit, TokenBucket } from "./limits.ts";
+
+type FairMatch = ReturnType<typeof createFairMatch>;
+type Receipt = { fingerprint: string; response: Extract<ServerMessage, { type: "ack" | "error" }> };
+interface Session {
+  readonly player: string;
+  roomId: string | null;
+  connected: boolean;
+  idleSince: number;
+  readonly proofBudget: TokenBucket;
+  readonly receipts: Map<string, Receipt>;
+}
+interface Clock {
+  readonly kind: DecisionClock["kind"];
+  readonly key: string;
+  remainingMs: number;
+  deadline: number | null;
+}
+export interface RoomControllerOptions {
+  readonly turnMs?: number;
+  readonly handshakeMs?: number;
+  readonly readyMs?: number;
+  readonly now?: () => number;
+  readonly lobbyIdleMs?: number;
+  readonly terminalRetentionMs?: number;
+  readonly sessionIdleMs?: number;
+}
+interface Room {
+  readonly id: string;
+  readonly settings: RoomSettings;
+  host: string;
+  readonly members: string[];
+  revision: number;
+  retentionDeadline: number | null;
+  phase: RoomPhase;
+  failureReason: RoomSnapshot["failureReason"];
+  clock: Clock | null;
+  forfeit: ForfeitOutcome | null;
+  fair: FairMatch | null;
+  manifest: StartManifest | null;
+  manifestHash: string | null;
+  readonly contributed: Set<string>;
+  readonly acknowledged: Set<string>;
+  readonly readyNext: Set<string>;
+}
+export interface Delivery {
+  readonly sessionId: string;
+  readonly message: ServerMessage;
+}
+const v = PROTOCOL_VERSION;
+const MAX_RECEIPTS = 256;
+class RoomError extends Error {
+  readonly code: ErrorCode;
+  constructor(code: ErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
+function fail(code: ErrorCode): never {
+  throw new RoomError(code);
+}
+
+export function createRoomController(options: RoomControllerOptions = {}) {
+  const now = options.now ?? (() => performance.now());
+  const turnMs = options.turnMs ?? 30_000;
+  const handshakeMs = options.handshakeMs ?? 60_000;
+  const readyMs = options.readyMs ?? 60_000;
+  const lobbyIdleMs = positiveLimit(
+    options.lobbyIdleMs ?? 900_000,
+    "lobby retention",
+    86_400_000,
+    100,
+  );
+  const terminalRetentionMs = positiveLimit(
+    options.terminalRetentionMs ?? 300_000,
+    "terminal retention",
+    86_400_000,
+    100,
+  );
+  const sessionIdleMs = positiveLimit(
+    options.sessionIdleMs ?? 900_000,
+    "session retention",
+    86_400_000,
+    100,
+  );
+  for (const duration of [turnMs, handshakeMs, readyMs]) {
+    if (!Number.isSafeInteger(duration) || duration < 100 || duration > 600_000)
+      throw new Error("Invalid game deadline duration");
+  }
+  const sessions = new Map<string, Session>();
+  const rooms = new Map<string, Room>();
+  const seat = (id: string) => sessions.get(id)!.player;
+  function roomById(id: string): Room {
+    const room = rooms.get(id);
+    if (!room) return fail("ROOM_NOT_FOUND");
+    return room;
+  }
+  function requireMember(sessionId: string, roomId: string): Room {
+    const room = roomById(roomId);
+    if (!room.members.includes(sessionId)) return fail("NOT_IN_ROOM");
+    return room;
+  }
+  function terminal(room: Room) {
+    return room.phase === "finished" || room.phase === "failed" || room.phase === "forfeited";
+  }
+  function refreshRetention(room: Room) {
+    if (room.phase === "lobby") room.retentionDeadline = now() + lobbyIdleMs;
+    else if (terminal(room)) room.retentionDeadline ??= now() + terminalRetentionMs;
+    else room.retentionDeadline = null;
+  }
+  function expireRoom(room: Room): Delivery[] {
+    if (room.retentionDeadline === null || now() < room.retentionDeadline) return [];
+    const reason = room.phase === "lobby" ? "lobby_idle" : "terminal_retention";
+    rooms.delete(room.id);
+    const deliveries: Delivery[] = [];
+    for (const id of room.members) {
+      const session = sessions.get(id)!;
+      session.roomId = null;
+      session.idleSince = now();
+      if (session.connected)
+        deliveries.push({
+          sessionId: id,
+          message: { v, type: "room_closed", roomId: room.id, reason },
+        });
+    }
+    return deliveries;
+  }
+  function pendingPlayers(room: Room): string[] {
+    const players = room.members.map(seat);
+    switch (room.phase) {
+      case "contributing":
+        return players.filter((p) => !room.contributed.has(p));
+      case "awaiting_start_ack":
+        return players.filter((p) => !room.acknowledged.has(p));
+      case "round_over":
+        return players.filter((p) => !room.readyNext.has(p));
+      case "playing":
+        return [room.fair!.status().currentPlayer];
+      default:
+        return [];
+    }
+  }
+  function refreshClock(room: Room) {
+    refreshRetention(room);
+    if (room.phase === "lobby" || terminal(room)) {
+      room.clock = null;
+      return;
+    }
+    const kind = room.phase as DecisionClock["kind"];
+    const revision = kind === "playing" || kind === "round_over" ? room.fair!.status().revision : 0;
+    const key = `${kind}:${revision}`;
+    const paused = room.members.some((id) => !sessions.get(id)?.connected);
+    const time = now();
+    if (room.clock?.key !== key) {
+      const duration = kind === "playing" ? turnMs : kind === "round_over" ? readyMs : handshakeMs;
+      room.clock = { kind, key, remainingMs: duration, deadline: paused ? null : time + duration };
+    } else if (paused && room.clock.deadline !== null) {
+      room.clock.remainingMs = Math.max(0, room.clock.deadline - time);
+      room.clock.deadline = null;
+    } else if (!paused && room.clock.deadline === null) {
+      room.clock.deadline = time + room.clock.remainingMs;
+    }
+  }
+  function clockView(room: Room): DecisionClock | null {
+    const clock = room.clock;
+    if (!clock) return null;
+    return {
+      kind: clock.kind,
+      pendingPlayers: pendingPlayers(room),
+      remainingMs: Math.max(
+        0,
+        Math.ceil(clock.deadline === null ? clock.remainingMs : clock.deadline - now()),
+      ),
+      running: clock.deadline !== null,
+    };
+  }
+  function endForfeit(room: Room, forfeited: string[], reason: ForfeitOutcome["reason"]) {
+    const players = room.members.map(seat);
+    const revision = room.fair!.status().revision;
+    room.forfeit = {
+      reason,
+      forfeited,
+      winners: players.filter((p) => !forfeited.includes(p)),
+      matchRevision: revision,
+    };
+    room.phase = "forfeited";
+    room.clock = null;
+    refreshRetention(room);
+  }
+  function settleDeadline(room: Room): boolean {
+    if (!room.clock || room.clock.deadline === null || now() < room.clock.deadline) return false;
+    if (room.phase === "contributing" || room.phase === "awaiting_start_ack") {
+      room.phase = "failed";
+      room.failureReason = "handshake_timeout";
+      room.clock = null;
+    } else if (room.phase === "playing" || room.phase === "round_over") {
+      endForfeit(
+        room,
+        pendingPlayers(room),
+        room.phase === "playing" ? "turn_timeout" : "ready_timeout",
+      );
+    } else return false;
+    refreshRetention(room);
+    room.revision++;
+    return true;
+  }
+  function snapshot(room: Room, sessionId: string): RoomSnapshot {
+    const player = seat(sessionId);
+    return {
+      roomId: room.id,
+      roomRevision: room.revision,
+      settings: { ...room.settings },
+      phase: room.phase,
+      failureReason: room.failureReason,
+      clock: clockView(room),
+      forfeit: room.forfeit ? structuredClone(room.forfeit) : null,
+      host: seat(room.host),
+      players: room.members.map(seat),
+      disconnected: room.members.filter((id) => !sessions.get(id)?.connected).map(seat),
+      self: player,
+      contributed: [...room.contributed],
+      acknowledged: [...room.acknowledged],
+      readyNext: [...room.readyNext],
+      commitment: room.fair?.getCommitment() ?? null,
+      manifest: room.manifest ? structuredClone(room.manifest) : null,
+      manifestHash: room.manifestHash,
+      view:
+        room.phase === "playing" || room.phase === "round_over" || room.phase === "finished"
+          ? room.fair!.view(player)
+          : null,
+    };
+  }
+  function stateDelivery(room: Room, id: string): Delivery {
+    return { sessionId: id, message: { v, type: "room_state", room: snapshot(room, id) } };
+  }
+  function broadcast(room: Room): Delivery[] {
+    return room.members
+      .filter((id) => sessions.get(id)?.connected)
+      .map((id) => stateDelivery(room, id));
+  }
+  function currentState(sessionId: string): Delivery[] {
+    const roomId = sessions.get(sessionId)?.roomId;
+    if (!roomId) return [];
+    const room = rooms.get(roomId);
+    return room ? [stateDelivery(room, sessionId)] : [];
+  }
+  function ack(sessionId: string, requestId: string): Delivery {
+    return { sessionId, message: { v, type: "ack", requestId } };
+  }
+  function error(sessionId: string, requestId: string | null, code: ErrorCode): Delivery {
+    return { sessionId, message: { v, type: "error", requestId, code } };
+  }
+  function requirePhase(room: Room, phase: RoomPhase) {
+    if (room.phase !== phase) fail("WRONG_PHASE");
+  }
+  function requireHost(room: Room, sessionId: string) {
+    if (room.host !== sessionId) fail("NOT_HOST");
+  }
+  function updatePhase(room: Room) {
+    room.phase = room.fair!.status().phase;
+  }
+  function engineTransition(room: Room, run: () => void) {
+    try {
+      run();
+    } catch {
+      room.phase = "failed";
+      room.failureReason = "engine_error";
+      room.clock = null;
+      refreshRetention(room);
+      room.revision++;
+      throw new RoomError("INTERNAL_ERROR");
+    }
+  }
+  function mutate(sessionId: string, message: ClientMessage): Delivery[] {
+    const session = sessions.get(sessionId)!;
+    if (message.type === "create_room") {
+      if (session.roomId) fail("ALREADY_IN_ROOM");
+      if (rooms.size >= 1000) fail("LIMIT_REACHED");
+      const room: Room = {
+        id: randomUUID(),
+        settings: message.settings,
+        host: sessionId,
+        members: [sessionId],
+        revision: 1,
+        retentionDeadline: now() + lobbyIdleMs,
+        phase: "lobby",
+        failureReason: null,
+        clock: null,
+        forfeit: null,
+        fair: null,
+        manifest: null,
+        manifestHash: null,
+        contributed: new Set(),
+        acknowledged: new Set(),
+        readyNext: new Set(),
+      };
+      rooms.set(room.id, room);
+      session.roomId = room.id;
+      return broadcast(room);
+    }
+    if (message.type === "join_room") {
+      if (session.roomId) fail("ALREADY_IN_ROOM");
+      const room = roomById(message.roomId);
+      requirePhase(room, "lobby");
+      if (room.members.length >= (room.settings.mode === "matgo" ? 2 : 3)) fail("ROOM_FULL");
+      room.members.push(sessionId);
+      session.roomId = room.id;
+      refreshRetention(room);
+      room.revision++;
+      return broadcast(room);
+    }
+    const room = requireMember(sessionId, message.roomId);
+    const player = session.player;
+    if (
+      message.type !== "leave_room" &&
+      message.type !== "forfeit_match" &&
+      !terminal(room) &&
+      room.members.some((id) => !sessions.get(id)?.connected)
+    )
+      fail("PLAYER_DISCONNECTED");
+    switch (message.type) {
+      case "leave_room": {
+        if (room.phase !== "lobby" && !terminal(room)) fail("WRONG_PHASE");
+        room.members.splice(room.members.indexOf(sessionId), 1);
+        session.roomId = null;
+        session.idleSince = now();
+        if (!room.members.length) {
+          rooms.delete(room.id);
+          return [];
+        }
+        if (room.host === sessionId) room.host = room.members[0]!;
+        break;
+      }
+      case "start_match":
+        requireHost(room, sessionId);
+        requirePhase(room, "lobby");
+        if (room.members.length !== (room.settings.mode === "matgo" ? 2 : 3)) fail("WRONG_PHASE");
+        room.fair = createFairMatch(room.id, { ...room.settings, players: room.members.map(seat) });
+        room.phase = "contributing";
+        break;
+      case "contribute_nonce":
+        requirePhase(room, "contributing");
+        if (room.contributed.has(player)) fail("DUPLICATE_CONTRIBUTION");
+        room.fair!.contribute(player, message.nonce);
+        room.contributed.add(player);
+        if (room.contributed.size === room.members.length) {
+          room.manifest = room.fair!.seal();
+          room.manifestHash = fingerprintStartManifest(room.manifest);
+          room.phase = "awaiting_start_ack";
+        }
+        break;
+      case "ack_start":
+        requirePhase(room, "awaiting_start_ack");
+        if (message.manifestHash !== room.manifestHash) fail("MANIFEST_MISMATCH");
+        if (room.acknowledged.has(player)) return [stateDelivery(room, sessionId)];
+        room.acknowledged.add(player);
+        if (room.acknowledged.size === room.members.length)
+          engineTransition(room, () => {
+            room.fair!.start();
+            updatePhase(room);
+          });
+        break;
+      case "play_action": {
+        requirePhase(room, "playing");
+        if (message.revision !== room.fair!.status().revision) fail("STALE_REVISION");
+        if (
+          !room
+            .fair!.legalActions(player)
+            .some((action) => JSON.stringify(action) === JSON.stringify(message.action))
+        )
+          fail("ILLEGAL_ACTION");
+        engineTransition(room, () => {
+          room.fair!.apply(player, message.revision, message.action);
+          updatePhase(room);
+        });
+        break;
+      }
+      case "forfeit_match": {
+        if (room.phase !== "playing" && room.phase !== "round_over") fail("WRONG_PHASE");
+        if (message.revision !== room.fair!.status().revision) fail("STALE_REVISION");
+        endForfeit(room, [player], "resignation");
+        break;
+      }
+      case "ready_next": {
+        requirePhase(room, "round_over");
+        if (message.revision !== room.fair!.status().revision) fail("STALE_REVISION");
+        if (room.readyNext.has(player)) return [stateDelivery(room, sessionId)];
+        room.readyNext.add(player);
+        if (room.readyNext.size === room.members.length)
+          engineTransition(room, () => {
+            room.fair!.advance(message.revision);
+            room.readyNext.clear();
+            updatePhase(room);
+          });
+        break;
+      }
+      case "sync":
+      case "get_proof":
+        return fail("WRONG_PHASE");
+    }
+    refreshClock(room);
+    room.revision++;
+    return broadcast(room);
+  }
+  const api = {
+    // Opaque server-side connection handle. Never send the session ID to a peer.
+    openSession(): string {
+      if (sessions.size >= 10000) fail("LIMIT_REACHED");
+      const id = randomUUID();
+      sessions.set(id, {
+        player: `p-${randomUUID()}`,
+        roomId: null,
+        connected: true,
+        idleSince: now(),
+        proofBudget: new TokenBucket(1, 2, now),
+        receipts: new Map(),
+      });
+      return id;
+    },
+    disconnectSession(sessionId: string): Delivery[] {
+      const session = sessions.get(sessionId);
+      if (!session?.connected) return [];
+      const room = session.roomId ? rooms.get(session.roomId) : undefined;
+      const expired = room ? expireRoom(room) : [];
+      if (room && rooms.has(room.id)) settleDeadline(room);
+      session.connected = false;
+      if (!room || !rooms.has(room.id)) return expired.filter((d) => d.sessionId !== sessionId);
+      refreshClock(room);
+      room.revision++;
+      return broadcast(room);
+    },
+    resumeSession(sessionId: string): Delivery[] {
+      const session = sessions.get(sessionId);
+      if (!session || session.connected) fail("UNKNOWN_SESSION");
+      session.connected = true;
+      const room = session.roomId ? rooms.get(session.roomId) : undefined;
+      if (!room) return [];
+      const expired = expireRoom(room);
+      if (!rooms.has(room.id)) return expired;
+      refreshClock(room);
+      room.revision++;
+      return broadcast(room);
+    },
+    expireSession(sessionId: string): Delivery[] {
+      const session = sessions.get(sessionId);
+      if (!session || session.connected) return [];
+      const room = session.roomId ? rooms.get(session.roomId) : undefined;
+      const expired = room ? expireRoom(room) : [];
+      if (room && !rooms.has(room.id)) {
+        sessions.delete(sessionId);
+        return expired;
+      }
+      if (
+        room &&
+        (room.phase === "playing" || room.phase === "round_over") &&
+        room.members.filter((id) => !sessions.get(id)?.connected).length === 1
+      ) {
+        endForfeit(room, [session.player], "disconnect_timeout");
+      }
+      sessions.delete(sessionId);
+      if (!room) return [];
+      room.members.splice(room.members.indexOf(sessionId), 1);
+      room.contributed.delete(session.player);
+      room.acknowledged.delete(session.player);
+      room.readyNext.delete(session.player);
+      if (!room.members.length) {
+        rooms.delete(room.id);
+        return [];
+      }
+      if (room.host === sessionId) room.host = room.members[0]!;
+      if (room.phase !== "lobby" && !terminal(room)) {
+        room.phase = "failed";
+        room.failureReason = "disconnect_timeout";
+        room.clock = null;
+      }
+      refreshRetention(room);
+      room.revision++;
+      return broadcast(room);
+    },
+    diagnostics() {
+      return {
+        rooms: rooms.size,
+        sessions: sessions.size,
+        connectedSessions: [...sessions.values()].filter((s) => s.connected).length,
+        activeRooms: [...rooms.values()].filter((r) => r.phase !== "lobby" && !terminal(r)).length,
+        retainedReceipts: [...sessions.values()].reduce((sum, s) => sum + s.receipts.size, 0),
+      };
+    },
+    sessionRoom(sessionId: string): string | null {
+      return sessions.get(sessionId)?.roomId ?? null;
+    },
+    expireIdleSessions(): string[] {
+      const expired: string[] = [];
+      for (const [id, session] of sessions) {
+        if (
+          session.connected &&
+          session.roomId === null &&
+          now() - session.idleSince >= sessionIdleMs
+        ) {
+          sessions.delete(id);
+          expired.push(id);
+        }
+      }
+      return expired;
+    },
+    nextDeadline(): number | null {
+      let earliest: number | null = null;
+      for (const room of rooms.values()) {
+        for (const deadline of [room.clock?.deadline, room.retentionDeadline]) {
+          if (
+            deadline !== null &&
+            deadline !== undefined &&
+            (earliest === null || deadline < earliest)
+          )
+            earliest = deadline;
+        }
+      }
+      return earliest;
+    },
+    expireDeadlines(): Delivery[] {
+      const deliveries: Delivery[] = [];
+      for (const room of rooms.values()) {
+        if (settleDeadline(room)) deliveries.push(...broadcast(room));
+        deliveries.push(...expireRoom(room));
+      }
+      return deliveries;
+    },
+    dispatch(sessionId: string, text: string): Delivery[] {
+      const timedOut = api.expireDeadlines();
+      const response = dispatchCommand(sessionId, text);
+      const delivered = new Set(
+        response.filter((d) => d.message.type === "room_state").map((d) => d.sessionId),
+      );
+      return [
+        ...response,
+        ...timedOut.filter((d) => d.message.type === "room_closed" || !delivered.has(d.sessionId)),
+      ];
+    },
+  };
+  function dispatchCommand(sessionId: string, text: string): Delivery[] {
+    const session = sessions.get(sessionId);
+    if (!session?.connected) return [error(sessionId, null, "UNKNOWN_SESSION")];
+    let message: ClientMessage;
+    try {
+      message = decodeClientMessage(text);
+    } catch {
+      return [error(sessionId, null, "BAD_MESSAGE")];
+    }
+    if (message.type === "sync" || message.type === "get_proof") {
+      try {
+        const room = requireMember(sessionId, message.roomId);
+        if (message.type === "sync")
+          return [ack(sessionId, message.requestId), stateDelivery(room, sessionId)];
+        requirePhase(room, "finished");
+        if (!session.proofBudget.take()) fail("RATE_LIMITED");
+        return [
+          ack(sessionId, message.requestId),
+          {
+            sessionId,
+            message: {
+              v,
+              type: "match_proof",
+              requestId: message.requestId,
+              roomId: room.id,
+              proof: room.fair!.reveal(),
+            },
+          },
+        ];
+      } catch (e) {
+        return [
+          error(sessionId, message.requestId, e instanceof RoomError ? e.code : "INTERNAL_ERROR"),
+        ];
+      }
+    }
+    const fingerprint = JSON.stringify(message);
+    const receipt = session.receipts.get(message.requestId);
+    if (receipt) {
+      if (receipt.fingerprint !== fingerprint)
+        return [error(sessionId, message.requestId, "REQUEST_ID_REUSED")];
+      return [
+        { sessionId, message: structuredClone(receipt.response) },
+        ...currentState(sessionId),
+      ];
+    }
+    let response: Delivery;
+    let updates: Delivery[];
+    try {
+      updates = mutate(sessionId, message);
+      response = ack(sessionId, message.requestId);
+    } catch (e) {
+      response = error(
+        sessionId,
+        message.requestId,
+        e instanceof RoomError ? e.code : "INTERNAL_ERROR",
+      );
+      const room = session.roomId ? rooms.get(session.roomId) : undefined;
+      updates = room?.phase === "failed" ? broadcast(room) : [];
+    }
+    session.receipts.set(message.requestId, {
+      fingerprint,
+      response: structuredClone(response.message) as Receipt["response"],
+    });
+    if (session.receipts.size > MAX_RECEIPTS)
+      session.receipts.delete(session.receipts.keys().next().value!);
+    return [response, ...updates];
+  }
+  return api;
+}

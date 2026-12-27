@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import { boardControls, boardInteractionKey, boardLocked } from "../lib/board-controls.ts";
@@ -33,6 +34,7 @@ type BoardProps = {
   busy: boolean;
   onAction: (action: RoundAction) => boolean;
   tableArrivals?: ReadonlySet<string>;
+  handHeader?: ReactNode;
 };
 
 export function CardInteraction(props: BoardProps) {
@@ -93,6 +95,7 @@ function BoardControls({
   busy,
   onAction,
   tableArrivals,
+  handHeader,
   focusBoard,
 }: BoardProps & { focusBoard: () => void }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -169,7 +172,7 @@ function BoardControls({
         {prompt}
       </p>
       <section className="play-surface" aria-label="Table cards" aria-describedby={promptId}>
-        <div className="room-heading">
+        <div className="room-heading table-stock">
           <h4>Table</h4>
           <span className="stock-display">
             {view.round.deckCount > 0 && <CardBack />}
@@ -195,6 +198,7 @@ function BoardControls({
         />
       </section>
       <section className="hand-area" aria-label="Your hand" aria-describedby={promptId}>
+        {handHeader}
         <h4>Your hand</h4>
         <Cards
           ids={view.round.hand}

@@ -5,7 +5,8 @@ import type { GameSession } from "../../hooks/use-game-session.ts";
 import { TurnFeedback } from "../../components/turn-feedback.tsx";
 import { CaptureScores } from "../../components/capture-scores.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
-import { playerName, signedPoints } from "../../lib/score-display.ts";
+import { playerName } from "../../lib/score-display.ts";
+import { PlayerSeat } from "./player-seat.tsx";
 import styles from "./game.module.css";
 import { CardInteraction } from "../../components/card-interaction.tsx";
 
@@ -17,51 +18,30 @@ export function GameScreen({
 }: Pick<GameSession, "busy" | "send" | "feedback"> & { room: RoomSnapshot }) {
   const view = room.view;
   if (!view) return null;
+  const seats = view.config.players;
+  const selfIndex = seats.indexOf(room.self);
+  const opponents = seats.slice(selfIndex + 1).concat(seats.slice(0, selfIndex));
   return (
     <>
-      <section className={["panel", styles["game-table"]].join(" ")}>
-        <div className="room-heading">
-          <h2>
-            Round {view.roundNumber}/{room.settings.roundLimit}
-          </h2>
+      <section className={styles["game-table"]} aria-label="Game table">
+        <div className={styles.opponents} data-testid="opponent-seats">
+          {opponents.map((id) => (
+            <PlayerSeat key={id} room={room} id={id} />
+          ))}
         </div>
-        <p role="status" aria-atomic="true">
-          {room.phase === "playing"
-            ? view.round.currentPlayer === room.self
-              ? "Your turn"
-              : `${playerName(room, view.round.currentPlayer)}'s turn`
-            : room.phase === "round_over"
+        {room.phase !== "playing" && (
+          <p className={styles["round-status"]} role="status">
+            {room.phase === "round_over"
               ? "Round complete"
               : room.phase === "finished"
                 ? `Winner(s): ${view.winners.map((id) => playerName(room, id)).join(", ")}`
                 : "Match ended"}
-        </p>
-        <div className={styles.standings}>
-          {view.standings.map((p) => (
-            <div
-              key={p.id}
-              className={
-                room.phase === "playing" && p.id === view.round.currentPlayer
-                  ? styles["active-seat"]
-                  : undefined
-              }
-              aria-current={
-                room.phase === "playing" && p.id === view.round.currentPlayer ? "true" : undefined
-              }
-            >
-              <strong>
-                {playerName(room, p.id)}
-                {room.phase === "playing" && p.id === view.round.currentPlayer ? " · Turn" : ""}
-              </strong>
-              <span>
-                {signedPoints(p.points)} match pts · {p.roundWins} wins
-              </span>
-            </div>
-          ))}
-        </div>
+          </p>
+        )}
         <CardInteraction
           room={room}
           busy={busy}
+          handHeader={<PlayerSeat room={room} id={room.self} />}
           tableArrivals={new Set(feedback?.tableArrivals ?? [])}
           onAction={(action) =>
             send({
@@ -72,9 +52,12 @@ export function GameScreen({
             }) ?? false
           }
         />
-        <TurnFeedback room={room} feedback={feedback} />
-        <CaptureScores room={room} feedback={feedback} />
       </section>
+      <TurnFeedback room={room} feedback={feedback} />
+      <details className={styles["score-details"]}>
+        <summary>Captured cards &amp; scoring details</summary>
+        <CaptureScores room={room} feedback={feedback} />
+      </details>
       <RoundSettlement room={room} />
       {room.phase === "round_over" && (
         <section className="panel">

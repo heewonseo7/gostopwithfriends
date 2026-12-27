@@ -20,12 +20,12 @@
 }
 .brand-korean {
   display: block;
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   font-size: 11px;
   letter-spacing: 0.1em;
 }
 .account-link {
-  color: var(--on-green);
+  color: var(--on-dark);
   font-size: 14px;
   font-weight: 650;
   margin-left: auto;

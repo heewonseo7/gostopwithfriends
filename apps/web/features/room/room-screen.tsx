@@ -47,11 +47,13 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
   const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
   return (
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
-      <div className="panel room-summary">
+      <div className={view ? "room-summary room-summary-playing" : "panel room-summary"}>
         <div className="room-heading">
           <h1>
             {room.settings.mode === "matgo" ? "Matgo" : "Go-Stop"} ·{" "}
-            {room.phase.replaceAll("_", " ")}
+            {view
+              ? `Round ${view.roundNumber}/${room.settings.roundLimit}`
+              : room.phase.replaceAll("_", " ")}
           </h1>
           <RoomClock clock={room.clock} />
         </div>
@@ -91,6 +93,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               {room.players.length}/{roomSize} players · {room.settings.roundLimit} round(s) · Bonus
               cards {room.settings.bonusCards ? "on" : "off"}
             </p>
+            {view && state.retainedManifest && <p className="verified">Shuffle verified.</p>}
             <ul className="players">
               {room.players.map((id) => (
                 <li key={id}>
@@ -119,7 +122,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         {["contributing", "awaiting_start_ack"].includes(room.phase) && (
           <p role="status">Checking shuffle commitments automatically…</p>
         )}
-        {state.retainedManifest && (
+        {!view && state.retainedManifest && (
           <p className="verified">Shuffle manifest verified and retained on this tab.</p>
         )}
         {room.phase === "failed" && <p role="alert">Match failed: {room.failureReason}</p>}
@@ -165,7 +168,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
                 Download proof
               </button>
             )}
-            {state.retainedManifest && (
+            {!view && state.retainedManifest && (
               <button
                 className="secondary"
                 onClick={() => downloadJson(`${room.roomId}-manifest.json`, state.retainedManifest)}

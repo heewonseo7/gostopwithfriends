@@ -4,7 +4,7 @@
   padding: 18px 0 24px;
   display: grid;
   gap: 24px;
-  color: var(--on-green);
+  color: var(--on-dark);
 }
 .intro {
   display: grid;
@@ -19,7 +19,7 @@
   font-weight: 800;
 }
 .intro p {
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   margin-top: 10px;
   font-size: 16px;
   font-weight: 450;
@@ -44,8 +44,8 @@
   height: 130px;
   top: 10px;
   left: 55px;
-  background: #b1c49a22;
-  border: 1px solid #dce8be30;
+  background: #b8d3eb25;
+  border: 1px solid #ccdfef45;
   border-radius: 50%;
 }
 .hero-sun::after {
@@ -68,7 +68,7 @@
   background: var(--card-face);
   box-shadow:
     0 3px 0 #aea89c,
-    0 8px 18px #102b2455;
+    0 8px 18px #12283b55;
 }
 .hero-card :global(.artwork-frame) {
   border: 0;
@@ -98,7 +98,7 @@
 }
 .mode-picker legend {
   font-size: 13px;
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   font-weight: 550;
   margin-bottom: 8px;
 }
@@ -110,9 +110,9 @@
   text-align: center;
   padding: 12px 10px;
   border-radius: var(--radius-md);
-  border: 1px solid #bcd2bf55;
+  border: 1px solid var(--dark-line);
   background: #ffffff08;
-  color: var(--on-green);
+  color: var(--on-dark);
 }
 .mode-tile > span {
   font-size: 17px;
@@ -122,7 +122,7 @@
 .mode-tile small {
   font-size: 13px;
   font-weight: 450;
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
 }
 .mode-tile input {
   position: absolute;
@@ -134,17 +134,17 @@
   cursor: pointer;
 }
 .mode-tile:has(input:checked) {
-  background: var(--sage);
-  color: #1e4132;
-  border-color: var(--sage);
-  box-shadow: 0 2px 0 #102b2450;
+  background: var(--blue);
+  color: #233d58;
+  border-color: var(--blue);
+  box-shadow: 0 2px 0 #12283b50;
 }
 .mode-tile:has(input:checked) small {
-  color: #395c49;
+  color: #38556f;
 }
 @media (hover: hover) {
   .mode-tile:not(:has(input:checked)):hover {
-    border-color: #c5d7c2aa;
+    border-color: #d5e5f4aa;
     background: #ffffff12;
   }
 }
@@ -157,7 +157,7 @@
   color: #fff;
   border: 1px solid var(--red);
   min-height: 48px;
-  box-shadow: 0 3px 0 #162e22;
+  box-shadow: 0 3px 0 #142b43;
   font-size: 16px;
 }
 .host .create:not(:disabled):hover {
@@ -165,14 +165,14 @@
 }
 .settings summary,
 .account-drawer > summary {
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   font-size: 13px;
   cursor: pointer;
   text-align: center;
   padding: 6px 0;
 }
 .settings[open] {
-  border: 1px solid #bcd2bf55;
+  border: 1px solid var(--dark-line);
   padding: 6px 12px 12px;
   border-radius: var(--radius-md);
 }
@@ -193,7 +193,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   font-size: 12px;
 }
 .divider::before,
@@ -201,7 +201,7 @@
   content: "";
   height: 1px;
   flex: 1;
-  background: #bcd2bf33;
+  background: var(--dark-line);
 }
 .join {
   display: grid;
@@ -210,24 +210,23 @@
   gap: 8px;
 }
 .join label {
-  color: var(--on-green-muted);
+  color: var(--on-dark-muted);
   font-size: 13px;
   min-width: 0;
 }
 .join .code {
   min-height: 46px;
-  color: var(--on-green);
-  background: #173b2e;
-  border: 1px solid #bcd2bf66;
+  color: var(--on-dark);
+  background: var(--dark-field);
+  border: 1px solid #c4d9ef66;
   text-transform: uppercase;
   font-family: var(--font-code);
   letter-spacing: 0.16em;
   font-size: 17px;
-  letter-spacing: -0.02em;
   font-weight: 700;
 }
 .code::placeholder {
-  color: #afc8b4;
+  color: #afc6dd;
   opacity: 0.7;
 }
 .join .join-button {
@@ -248,7 +247,7 @@
   display: none;
 }
 .account-drawer {
-  border-top: 1px solid #bcd2bf33;
+  border-top: 1px solid var(--dark-line);
   padding-top: 4px;
 }
 .account-drawer :global(.account-panel) {

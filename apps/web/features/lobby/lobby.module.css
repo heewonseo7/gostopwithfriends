@@ -25,7 +25,7 @@
   font-weight: 450;
 }
 .korean {
-  color: var(--ochre);
+  color: var(--on-dark);
   font-family: var(--font-korean);
   font-size: 16px;
   letter-spacing: 0.15em;

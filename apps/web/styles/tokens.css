@@ -1,14 +1,14 @@
 /* Billiard-blue felt tabletop with vermilion and muted golden accents. */
 :root {
-  --page-bg: #25688e;
-  --table-bg: #226f99;
-  --felt-center: #287ba5;
-  --felt-weave: repeating-linear-gradient(115deg, #ffffff05 0 1px, transparent 1px 4px);
-  --table-edge: #174766;
-  --dark-field: #1b5274;
+  --page-bg: #2b76b6;
+  --table-bg: #2c77b7;
+  --felt-center: #337fbd;
+  --felt-weave: repeating-linear-gradient(115deg, #0b315205 0 1px, transparent 1px 4px);
+  --table-edge: #1c4f81;
+  --dark-field: #205789;
   --dark-line: #d1e8f34f;
-  --on-dark: #f5f8fc;
-  --on-dark-muted: #e0edf5;
+  --on-dark: #ffffff;
+  --on-dark-muted: #fcfdff;
   --ink: #252922;
   --muted: #62655e;
   --pine: #285a46;

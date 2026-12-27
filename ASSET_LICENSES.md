@@ -14,6 +14,5 @@
 - Generated files: `apps/web/public/assets/cards/hwatu-*.svg`.
 
 This artwork license does not change the license of independently developed
-game code. Include this attribution and license link in the website's credits
-before public release. Bonus faces, shared back and site branding are not part
+game code. The website includes this attribution and license link on its artwork credits page. Bonus faces, shared back and site branding are not part
 of the extracted deck.

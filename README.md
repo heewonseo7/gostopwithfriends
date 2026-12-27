@@ -2,7 +2,9 @@
 
 An English-first platform for traditional Korean Hwatu games.
 
-The engine foundation implements the standard deck, shuffling, dealing, and opening validation. Ordinary turn resolution and special-capture detection are implemented. The provisional scoring preset, reward settlement, and Go/Stop are implemented. Shake and bomb are implemented. Optional 50-card bonus play is implemented. Mode-specific exceptional termination and side awards are implemented. Multi-round points-only matches are implemented. The multiplayer protocol, in-memory room controller, WebSocket transport and guest session recovery, decision deadlines, administrative forfeits, rate limits and resource cleanup are implemented. A functional guest browser lobby, interactive text-card board, capture scoring displays, round settlements, confirmed-turn feedback and an artwork integration scaffold are implemented. Negotiated draws, three-player oe-myeon liability, authenticated game sockets, final artwork and match persistence remain deferred. The initial Supabase profile schema, database policy tests and browser account onboarding are included.
+Play two-player Matgo or three-player Go-Stop as a guest, with public quick play or private invite-code rooms. The server validates every play and uses a verifiable shuffle commitment. Optional accounts save authoritative match summaries and personal statistics. The client includes an English interactive tutorial, responsive tabletop, card motion, and round/match results.
+
+This is a development release, not a deployed production service. See [production readiness](docs/production.md) for the remaining launch requirements and [rules](docs/rules.md) for the implemented Korean variants.
 
 ## Setup
 
@@ -16,7 +18,7 @@ pnpm dev
 - Web: http://localhost:3000
 - Server health: http://localhost:3001/health
 
-Open the web app in two independent tabs to create and join a Matgo room. See [browser client](docs/browser-client.md) for refresh recovery and fairness details. See the [artwork checklist](assets/cards/README.md) for original card exports.
+Open the web app in two independent browser profiles for Matgo (three for Go-Stop). Select Quick play to find players or create and join a private invite-code room. See [browser client](docs/browser-client.md) for refresh recovery and fairness details. See the [artwork checklist](assets/cards/README.md) for original card exports.
 
 Optional local environment files can be copied from each app's `.env.example`. Never commit secrets.
 
@@ -48,7 +50,7 @@ packages/
 assets/         Original asset source files
 docs/           Specifications and decisions
 scripts/        CLI tooling and simulations
-supabase/       Profile schema migrations and database tests
+supabase/       Account/result schema migrations and database tests
 ```
 
 ## Development order
@@ -57,11 +59,12 @@ supabase/       Profile schema migrations and database tests
 2. Implement shuffle, dealing, game state, transitions, and validation.
 3. Add scoring, special actions, terminal gameplay, tests, and benchmarks.
 4. Connect multiplayer server and frontend.
-5. Add accounts, matchmaking, persistence, and original artwork.
+5. Add optional accounts, matchmaking, persistence, tutorial and tabletop polish.
+6. Review production configuration, database tests, original asset completion and launch gates.
 
 See [architecture](docs/architecture.md), [rules](docs/rules.md), and [cards](docs/cards.md).
 
-The game server uses the lightweight `ws` transport over a persistent connection. Supabase is used for the account schema and browser registration/login; game sockets still use guest sessions. See [authentication](docs/authentication.md) for local migration and policy tests. WebSocket endpoint: `ws://localhost:3001/ws`.
+The game server uses the lightweight `ws` transport over a persistent connection. Supabase supports optional registration, login and private match history; game sockets retain guest session recovery, with verified account identity attached at room or queue entry. See [authentication](docs/authentication.md) for local migration and policy tests. WebSocket endpoint: `ws://localhost:3001/ws`.
 
 ## Engine foundation
 
@@ -71,7 +74,7 @@ pnpm engine:deal --mode gostop
 pnpm engine:check-shuffle --games 10000
 ```
 
-The terminal deal command prints private cards for development only. The diagnostic verifies shuffled opening states; full game simulation is not implemented yet.
+The terminal deal command prints private cards for development only. The diagnostic verifies shuffled opening states; the round and match simulations below also exercise full game progression.
 
 Run an unscored capture-phase simulation with `pnpm engine:simulate-turns --games 10000`.
 

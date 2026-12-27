@@ -9,15 +9,15 @@
 - `web`: user interaction and rendering; never authoritative.
 - `ui`: reusable presentational components.
 
-## Proposed runtime
+## Runtime
 
-Next.js browser client → persistent Node game server → engine. Supabase will eventually provide account and match persistence. The transport uses a pinned version of `ws` instead of Colyseus because the controller already handles room lifecycle, routing and authoritative state. This avoids duplicating room management.
+Next.js browser client → persistent Node game server → engine. Optional Supabase authentication and immutable match-summary persistence are separate from the game hot path. Public matchmaking queues and rooms share one server process. The transport uses a pinned version of `ws` instead of Colyseus because the controller already handles room lifecycle, routing and authoritative state. This avoids duplicating room management.
 
 Every accepted action is processed sequentially within its room. Validate the request, derive the next state, verify invariants, and commit only on success. Never send private cards or deck order to clients. Use an action ID and expected revision to handle retry and stale requests.
 
 ## Fairness
 
-Use Fisher–Yates with Node cryptographic randomness for production; inject reproducible randomness for tests. The engine receives a shuffled deck. Preserve round inputs and accepted actions privately for replay and investigation. The in-memory room controller publishes a server commitment, collects player nonces, requires manifest acknowledgement, and exposes a replay proof only after completion. The WebSocket transport is integrated; browser-side verification remains to be integrated.
+Use Fisher–Yates with Node cryptographic randomness for production; inject reproducible randomness for tests. The engine receives a shuffled deck. Preserve round inputs and accepted actions privately for replay and investigation. The in-memory room controller publishes a server commitment, collects player nonces, requires manifest acknowledgement, and exposes a replay proof only after completion. The WebSocket transport is integrated; the browser independently verifies and retains the observed manifest.
 
 ## Performance
 

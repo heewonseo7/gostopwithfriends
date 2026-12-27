@@ -55,3 +55,12 @@
     padding: 7px 9px;
   }
 }
+
+.credits {
+  color: var(--on-dark-muted);
+  font-size: 12px;
+  text-underline-offset: 3px;
+}
+.credits:hover {
+  color: var(--on-dark);
+}

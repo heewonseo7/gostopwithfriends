@@ -1,6 +1,6 @@
 # Browser client (phases 7.1–7.6)
 
-Run `pnpm dev` from the repository root, then open http://localhost:3000 in two independent browser tabs (three for Go-Stop). Create a room, copy the six-letter invite code, join from the other tabs, and start as host. The lobby allows guest play without signing in; advanced game settings are optional. Room codes are case-insensitive and distinct from the UUID used to verify a match. Card tiles use engine metadata plus any available local artwork.
+Run `pnpm dev` from the repository root, then open http://localhost:3000 in two independent browser tabs (three for Go-Stop). Create a room, copy the six-letter invite code, join from the other tabs, and start as host. The lobby allows guest play without signing in; advanced game settings are optional. Room codes are case-insensitive and distinct from the UUID used to verify a match. Card tiles use engine metadata plus any available local artwork. Quick play also supports separate public queues for both modes.
 
 - The native WebSocket client uses `NEXT_PUBLIC_GAME_SERVER_URL` (default `http://localhost:3001`), translating an HTTP(S) origin to a WS(S) endpoint at `/ws`. Configure the public URL before building and allow the site's origin on the server. Use HTTPS for deployment; localhost is a secure context for development.
 - Each tab stores its guest resume token and retained fairness data in sessionStorage, scoped by endpoint. Reloading or reconnecting resumes the same server seat if it is still reserved. Duplicating a tab may copy its token; choose New guest in the duplicate. Guest sessions are not accounts and are not durable across server restarts.
@@ -35,7 +35,7 @@ Run `pnpm dev` from the repository root, then open http://localhost:3000 in two 
 - A presentation reducer compares adjacent match revisions of the same connected seat and round. It renders lightweight CSS entrance motion for public played cards, stock draws, bonus claims and special moves, highlights new table/capture destinations, reports actual pi transfers, and highlights the active seat.
 - Pending match resolution displays only the newly confirmed capture/transfer, not another draw. Go and Stop are independent feedback. Duplicate room snapshots retain the existing event, while reconnects, skipped revisions, peer disconnection and round changes discard it.
 - Motion is purely cosmetic; no timers, animation queues or optimistic board edits are used to control legal actions. If several actions arrive before rendering, only the latest event is displayed. The OS reduced-motion preference disables entrance animations without removing the event text.
-- The latest event is shown in a small public move strip; card artwork, full board-to-board flight paths and sound are not part of this milestone. Test manually with two tabs, a pending stock match, bonus claim, Go/Stop, a reconnect and reduced motion.
+- The latest event is shown in a small public move strip; the tabletop now adds decorative board-to-board flights using the existing assets; sound remains deferred. Test manually with two tabs, a pending stock match, bonus claim, Go/Stop, a reconnect and reduced motion.
 
 ## Artwork integration (phase 7.5 scaffold)
 
@@ -55,4 +55,4 @@ Manual browser checklist (two guest sessions, three for Go-Stop):
 4. With a screen reader, verify the board/table/hand region names, month/category descriptions, selected state, active turn and prompts. Confirm the timer does not announce every tick.
 5. Check touch targets, text legibility, keyboard focus rings and the OS reduced-motion setting on actual devices.
 
-Next: identity, matchmaking and persistence.
+Optional identity, public matchmaking and account persistence are documented in [authentication](authentication.md) and [matchmaking](matchmaking.md). End-of-round and final presentation are described in [design](design.md).

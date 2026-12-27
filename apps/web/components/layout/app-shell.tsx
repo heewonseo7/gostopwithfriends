@@ -88,6 +88,9 @@ export function AppShell({ session, children }: { session: GameSession; children
           New session
         </Button>
         <span className="muted">No account required</span>
+        <Link className={styles.credits} href="/credits">
+          Artwork credits
+        </Link>
       </footer>
     </main>
   );

@@ -70,7 +70,7 @@ function guest(storage = memoryStorage(), getAccessToken?: () => Promise<string 
 
 beforeEach(async () => {
   server = createGameServer({
-    heartbeatMs: 100,
+    // Use the production heartbeat; dedicated transport tests cover short heartbeat intervals.
     reconnectGraceMs: 3000,
     messageRate: 1000,
     messageBurst: 1000,

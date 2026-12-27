@@ -15,7 +15,7 @@ let request = 0;
 const clients: WebSocket[] = [];
 
 beforeEach(async () => {
-  server = createGameServer({ heartbeatMs: 100, reconnectGraceMs: 1000 });
+  server = createGameServer({ reconnectGraceMs: 1000 });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   url = `ws://127.0.0.1:${(server.address() as AddressInfo).port}/ws`;
@@ -366,6 +366,7 @@ describe("WebSocket transport", () => {
   });
 
   it("terminates a connection that stops responding to heartbeat pings", async () => {
+    await restart({ heartbeatMs: 100 });
     const socket = new WebSocket(url, { autoPong: false });
     clients.push(socket);
     socket.on("error", () => {});
@@ -384,8 +385,9 @@ describe("WebSocket transport", () => {
   });
 
   it("keeps a responsive client connected across heartbeat cycles", async () => {
+    await restart({ heartbeatMs: 250 });
     const peer = await connect();
-    await pause(350);
+    await pause(800);
     expect(peer.socket.readyState).toBe(WebSocket.OPEN);
     await peer.command("create_room", {
       settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
@@ -547,7 +549,7 @@ it("verifies entry tokens on the transport without exposing account identifiers"
 });
 
 it("automatically expires a queued search and disconnect cleanup does not reserve queue slots", async () => {
-  await restart({ heartbeatMs: 100, reconnectGraceMs: 1000, queueWaitMs: 200 });
+  await restart({ reconnectGraceMs: 3000, queueWaitMs: 700 });
   const a = await connect();
   await a.command("join_queue", { mode: "matgo" });
   expect(await a.next()).toMatchObject({ type: "queue_state", mode: "matgo", reason: "waiting" });

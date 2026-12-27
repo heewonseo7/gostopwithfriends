@@ -4,3 +4,7 @@ dist
 coverage
 pnpm-lock.yaml
 apps/web/next-env.d.ts
+
+# Generated replay-audit outputs (their JSON content is verified by the audit tool).
+/proof.json
+/start.json

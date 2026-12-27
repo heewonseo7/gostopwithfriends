@@ -49,7 +49,6 @@ export function SeatCaptures({
               </span>
             ))}
           </div>
-          <span className={styles["pile-english"]}>{category.description}</span>
         </section>
       ))}
     </div>

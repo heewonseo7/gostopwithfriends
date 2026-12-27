@@ -13,10 +13,10 @@
 }
 .intro h1 {
   font-size: clamp(52px, 10vw, 72px);
-  font-family: var(--font-display);
+  font-family: var(--font-editorial);
   line-height: 1.04;
   letter-spacing: -0.045em;
-  font-weight: 800;
+  font-weight: 700;
 }
 .intro p {
   color: var(--on-dark-muted);
@@ -35,7 +35,7 @@
 .hero-art {
   position: relative;
   width: 240px;
-  height: 158px;
+  height: 174px;
   isolation: isolate;
 }
 .hero-sun {
@@ -55,14 +55,14 @@
   top: 2px;
   width: 48px;
   height: 48px;
-  background: var(--sun);
+  background: #e4f1fc66;
   border-radius: 50%;
 }
 .hero-card {
   position: absolute;
   left: 50%;
   top: 49%;
-  width: 69px;
+  width: 79px;
   filter: drop-shadow(0 4px 5px #12283b50);
 }
 .hero-card :global(.artwork-frame) {
@@ -148,15 +148,14 @@
   outline-offset: 3px;
 }
 .host .create {
-  background: var(--red);
+  background: #205789;
   color: #fff;
-  border: 1px solid var(--red);
+  border: 1px solid #d1e8f399;
   min-height: 48px;
-  box-shadow: 0 3px 0 #142b43;
   font-size: 16px;
 }
 .host .create:not(:disabled):hover {
-  background: var(--red-hover);
+  background: #194c77;
 }
 .settings summary,
 .account-drawer > summary {

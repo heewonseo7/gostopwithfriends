@@ -1,167 +1,619 @@
 .learn {
-  max-width: 760px;
+  max-width: 1040px;
   color: var(--on-dark);
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
-
 .header {
   justify-content: space-between;
-  margin: 0 0 10px;
+  margin: 0;
+  min-height: 40px;
 }
-
-.header a {
+.header a,
+.footer > a:not(.primaryLink) {
   color: var(--on-dark);
   text-underline-offset: 4px;
   font-size: 14px;
 }
-
-.learn h1 {
-  font: 800 clamp(32px, 6vw, 46px) var(--font-display);
+.hero,
+.guideSection,
+.lesson {
+  color: #20344b;
+  background: #fffefa;
+  border-radius: 18px;
+  padding: clamp(20px, 4vw, 38px);
+  min-width: 0;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  gap: 22px;
+  overflow: hidden;
+  box-shadow: 0 5px 0 #183e6038;
+}
+.hero h1 {
+  font: 700 clamp(39px, 6vw, 68px)/0.99 var(--font-editorial);
+  letter-spacing: -0.055em;
+}
+.hero h1 span {
+  color: var(--red);
+}
+.heroCopy {
+  display: grid;
+  gap: 18px;
+}
+.heroCopy > p {
+  max-width: 34ch;
+  font-size: 17px;
+  color: #4a5c6c;
+}
+.heroActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.primaryLink,
+.secondaryLink,
+.play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  line-height: 1.3;
+}
+.primaryLink,
+.play {
+  color: white;
+  background: var(--red);
+}
+.primaryLink:hover,
+.play:hover {
+  background: var(--red-hover);
+}
+.secondaryLink {
+  color: #20344b;
+  border: 1px solid #b6c5d3;
+}
+.secondaryLink:hover {
+  background: #e8f0f6;
+}
+.heroArt {
+  position: relative;
+  width: 100%;
+  height: 235px;
+  isolation: isolate;
+}
+.heroCircle {
+  position: absolute;
+  width: 218px;
+  height: 218px;
+  background: #e1edf5;
+  border-radius: 50%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.heroCardLeft,
+.heroCardRight,
+.heroCardCenter {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 92px;
+  filter: drop-shadow(0 5px 4px #102e5140);
+}
+.heroCardLeft {
+  transform: translate(-127%, -49%) rotate(-23deg);
+}
+.heroCardRight {
+  transform: translate(22%, -49%) rotate(22deg);
+}
+.heroCardCenter {
+  transform: translate(-50%, -54%) rotate(-3deg);
+}
+.heroSeal {
+  position: absolute;
+  left: calc(50% + 79px);
+  bottom: 13px;
+  background: var(--red);
+  color: white;
+  border: 2px solid #fffefa;
+  border-radius: 4px;
+  padding: 6px;
+  font: 700 16px var(--font-korean);
+  transform: rotate(6deg);
+}
+.guideNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  position: sticky;
+  top: 8px;
+  z-index: 2;
+  background: #1b4b76;
+  border: 1px solid #aac8e54d;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px #102e512b;
+}
+.guideNav a {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 10px 13px;
+  text-decoration: none;
+  border-radius: 7px;
+}
+.guideNav a:hover {
+  background: #ffffff20;
+}
+.guideSection,
+.lesson {
+  display: grid;
+  gap: 22px;
+  scroll-margin-top: 72px;
+}
+.sectionHeading,
+.practiceIntro {
+  display: grid;
+  gap: 8px;
+}
+.sectionHeading h2,
+.practiceIntro h2 {
+  font: 700 clamp(26px, 4vw, 38px)/1.12 var(--font-editorial);
   letter-spacing: -0.035em;
 }
-
-.lesson,
-.rules {
+.sectionHeading p,
+.practiceIntro p {
+  max-width: 68ch;
+  color: #4a5c6c;
+}
+.learn h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.learn h3 span {
+  font-size: 0.8em;
+  color: #61758a;
+  font-weight: 500;
+  margin-left: 3px;
+}
+.basicsGrid,
+.scoreGrid,
+.decisionGrid,
+.ribbonDetails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.family {
+  display: grid;
+  gap: 13px;
+  background: #e9f0f5;
+  border-radius: 12px;
+  padding: 17px 10px;
+  align-content: center;
+}
+.familyTitle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  align-items: baseline;
+}
+.familyTitle span,
+.family p {
+  font-size: 13px;
+  color: #4a5c6c;
+  text-align: center;
+}
+.cardRow,
+.captures,
+.options,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+}
+.card {
+  display: grid;
+  gap: 5px;
+  width: clamp(43px, 12vw, 62px);
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.modeFacts {
+  display: grid;
+  gap: 9px;
+}
+.modeFact {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  border: 1px solid #d3dce3;
+  border-radius: 10px;
+}
+.modeFact p {
+  font-size: 13px;
+  color: #4a5c6c;
+  margin-top: 4px;
+}
+.threshold {
+  display: grid;
+  text-align: center;
+  flex-shrink: 0;
+  min-width: 62px;
+}
+.threshold strong {
+  font-size: 30px;
+  line-height: 1.1;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+}
+.threshold small {
+  font-size: 10px;
+  color: #4a5c6c;
+}
+.fold {
+  border-top: 1px solid #d3dce3;
+  padding-top: 14px;
+}
+.fold summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 7px 0;
+  color: #264e73;
+}
+.fold p {
+  margin-top: 12px;
+  color: #4a5c6c;
+  font-size: 14px;
+}
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 18px 8px;
+  padding: 18px 0 4px;
+}
+.monthGrid > div {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+  font-size: 12px;
+}
+.turnGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.turnStep {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.diagram {
+  background: var(--table-bg);
+  background-image: var(--felt-weave);
+  border-radius: 11px;
+  color: white;
+  padding: 17px 5px;
+  min-height: 158px;
+  display: grid;
+  place-items: center;
+}
+.diagramFlow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.diagramFlow > span:not(.card) {
+  font-size: 22px;
+}
+.stock {
+  width: clamp(43px, 12vw, 62px);
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  text-align: center;
+}
+.stock :global(.stock-back) {
+  width: 100%;
+}
+.collectFlow {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.captureLabel {
+  font-size: 11px;
+}
+.stepCopy {
+  display: grid;
+  gap: 5px;
+}
+.stepCopy p,
+.scoreExample p,
+.specialGrid p {
+  color: #4a5c6c;
+  font-size: 14px;
+}
+.matchCases {
+  border-top: 1px solid #d3dce3;
+  padding-top: 18px;
+  display: grid;
+  gap: 12px;
+}
+.caseGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.caseGrid > div {
+  background: #edf2f6;
+  padding: 12px;
+  border-radius: 8px;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.caseGrid span,
+.matchCases > p {
+  color: #4a5c6c;
+  font-size: 13px;
+}
+.matchCases a {
+  color: #264e73;
+  text-underline-offset: 3px;
+}
+.scoreExample {
+  border: 1px solid #d3dce3;
+  border-radius: 12px;
+  padding: 14px;
   display: grid;
   gap: 14px;
-  background: var(--dark-field);
-  border: 1px solid var(--dark-line);
-  border-radius: var(--radius-lg);
-  padding: clamp(14px, 4vw, 24px);
+  align-content: start;
 }
-
+.scoreTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.scoreTop > strong {
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.scoreExample .cardRow {
+  background: #edf2f6;
+  padding: 12px 4px;
+  border-radius: 8px;
+}
+.ribbonDetails {
+  margin-top: 14px;
+}
+.ribbonDetails > div {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.ribbonDetails p {
+  margin: 0;
+}
+.decisionGrid > div {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 20px;
+  border-radius: 12px;
+}
+.goChoice {
+  background: #e1edf5;
+}
+.stopChoice {
+  background: #f8e7e4;
+}
+.decisionGrid > div > span {
+  font: 700 30px var(--font-korean);
+  color: #245179;
+}
+.decisionGrid .stopChoice > span {
+  color: var(--red);
+}
+.decisionGrid h3 {
+  font: 700 26px var(--font-editorial);
+}
+.decisionGrid p {
+  font-size: 14px;
+}
+.decisionGrid small {
+  font-weight: 650;
+  color: #4a5c6c;
+}
+.decisionExample {
+  font-size: 14px;
+  border-left: 3px solid var(--red);
+  padding-left: 12px;
+}
+.specialGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.specialGrid article {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  border-top: 2px solid #d3dce3;
+  padding-top: 10px;
+}
+.lesson {
+  max-width: none;
+  gap: 14px;
+}
+.lesson > h2 {
+  font-size: 22px;
+}
 .progress {
   display: flex;
   gap: 12px;
   align-items: center;
   font-size: 13px;
 }
-
 .progress progress {
   flex: 1;
   min-width: 0;
-  accent-color: var(--highlight);
+  accent-color: var(--red);
 }
-
 .practice {
   display: grid;
   justify-items: center;
   text-align: center;
   gap: 10px;
   background: var(--table-bg);
-  padding: 14px 8px;
-  border-radius: var(--radius-md);
+  color: white;
+  padding: 15px 8px;
+  border-radius: 12px;
 }
-
-.card {
-  display: grid;
-  gap: 5px;
-  width: clamp(47px, 12vw, 74px);
-  text-align: center;
-  color: var(--on-dark);
-  font-size: 11px;
-}
-
-.options,
-.captures,
-.actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.option {
-  background: transparent;
-  border: 2px solid transparent;
-  border-radius: var(--radius-sm);
-  padding: 5px;
-}
-
-.option[aria-pressed="true"] {
-  border-color: var(--highlight);
-}
-
-.option:hover {
-  background: #ffffff12;
-}
-
-.learn button:focus-visible,
-.learn a:focus-visible,
-.learn summary:focus-visible {
-  outline: 2px solid var(--highlight);
-  outline-offset: 3px;
-}
-
-.lesson button[aria-pressed="true"]:not(.option) {
-  box-shadow: 0 0 0 2px var(--highlight);
-}
-
-.feedback {
-  min-height: 3em;
+.practice p {
   font-size: 14px;
 }
-
+.option {
+  background: transparent;
+  color: white;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 5px;
+}
+.option[aria-pressed="true"] {
+  border-color: white;
+  background: #ffffff20;
+}
+.option:hover {
+  background: #ffffff18;
+}
+.learn :is(button, a, summary):focus-visible {
+  outline: 2px solid #245179;
+  outline-offset: 3px;
+}
+.learn :is(.header, .guideNav, .practice, .footer) :is(button, a):focus-visible {
+  outline-color: white;
+}
+.lesson button[aria-pressed="true"]:not(.option) {
+  box-shadow: 0 0 0 2px #245179;
+}
+.feedback {
+  min-height: 2em;
+  font-size: 14px;
+}
 .actions {
   justify-content: flex-start;
 }
-
-.play {
-  background: var(--red);
-  color: white;
-  border-radius: var(--radius-md);
-  font-size: 14px;
-  font-weight: 750;
-  padding: 12px 16px;
-  text-decoration: none;
+.footer {
+  justify-content: space-between;
+  margin-top: 0;
 }
-
-.modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.modes > div {
-  background: #ffffff0d;
-  border-radius: var(--radius-sm);
-  padding: 12px;
-}
-
-.modes p {
-  font-size: 13px;
-}
-
-.rules details {
-  border-top: 1px solid var(--dark-line);
-  padding-top: 12px;
-}
-
-.rules summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-.rules p {
-  margin-top: 8px;
-}
-
-.rules dl {
-  display: grid;
-  gap: 5px;
-}
-
-.rules dt {
-  font-weight: 700;
-}
-
-.rules dd {
-  margin: 0 0 8px;
-}
-
-@media (max-width: 480px) {
-  .modes {
+@media (max-width: 680px) {
+  .learn {
+    gap: 13px;
+  }
+  .hero {
     grid-template-columns: 1fr;
+    gap: 7px;
+    padding: 24px 18px;
+  }
+  .heroArt {
+    height: 170px;
+    grid-row: 1;
+  }
+  .heroCircle {
+    width: 158px;
+    height: 158px;
+  }
+  .heroCardLeft,
+  .heroCardRight,
+  .heroCardCenter {
+    width: 66px;
+  }
+  .heroSeal {
+    bottom: 2px;
+    left: calc(50% + 57px);
+  }
+  .heroCopy {
+    gap: 12px;
+  }
+  .hero h1 br {
+    display: none;
+  }
+  .heroCopy > p {
+    font-size: 15px;
+  }
+  .guideNav {
+    position: static;
+    gap: 2px;
+    justify-content: flex-start;
+  }
+  .guideNav a {
+    padding: 10px 11px;
+  }
+  .guideSection,
+  .lesson {
+    scroll-margin-top: 12px;
+    padding: 20px 14px;
+    gap: 16px;
+  }
+  .basicsGrid,
+  .turnGrid,
+  .scoreGrid,
+  .decisionGrid {
+    grid-template-columns: 1fr;
+  }
+  .turnStep {
+    grid-template-columns: minmax(125px, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+  .diagram {
+    min-height: 132px;
+  }
+  .diagram .card,
+  .stock {
+    width: 43px;
+  }
+  .caseGrid,
+  .specialGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .monthGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ribbonDetails {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 350px) {
+  .turnStep {
+    grid-template-columns: 1fr;
+  }
+  .heroActions {
+    display: grid;
   }
 }

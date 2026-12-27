@@ -29,3 +29,32 @@ withholds the game view. Readiness waits on every seat,
 including recovery from a disconnected seat. The final table, settlement
 breakdown, previous rounds and completed-match fairness proof remain available.
 No settlement or winner is inferred from cards on the client.
+
+## December 27 interface and rulebook pass
+
+The visual references are useful for their information architecture rather than
+their artwork or branding:
+
+- [Quoridor](https://quoridorgame.com/en/) and
+  [Wall Go](https://quoridorgame.com/en/wall-go/rules/) separate getting into a match from learning
+  the objective and sequence of play.
+- [Card Janggi](https://quoridorgame.com/en/card-janggi/rules/) demonstrates rule concepts with
+  concrete card examples, in chronological order.
+- [Trickster Hearts](https://www.trickstercards.com/games/hearts/) uses concrete
+  hand and score examples to explain decisions.
+- [PlayingCards.io](https://playingcards.io/docs/overview) treats cards
+  as physical objects in a shared space, distinct from private hands.
+
+Our application stays on the existing blue felt, with vermilion primary
+actions, cool-white active states and the original Hwatu assets. The
+editorial serif is reserved for lobby and guide titles; controls stay in the
+existing UI font. Lighter dividers replace nested capture boxes, keeping
+the four public categories and all their cards visible.
+
+The guide now starts with the objective and month families, proceeds through
+the turn sequence and scoring, explains Go/Stop, and then offers the existing
+practice interaction. The optional month atlas and advanced disclosures keep
+edge cases accessible without requiring beginners to read them before playing.
+Illustrated score examples are computed by the actual engine. The guide
+describes our implemented rules, including its variants, not every regional
+or house rule.

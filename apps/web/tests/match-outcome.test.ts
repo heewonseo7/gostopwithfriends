@@ -1,0 +1,120 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+import { MatchOutcome } from "../features/room/match-outcome.tsx";
+import { createMatch, getMatchView } from "../../../packages/engine/src/match.ts";
+
+const players = ["a", "b", "c"];
+let seed = 6321;
+const match = createMatch(
+  { mode: "gostop", players, roundLimit: 2, initialDealer: "a" },
+  (limit) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed % limit;
+  },
+);
+const view = getMatchView(match, "a");
+const result = {
+  reason: "stop" as const,
+  winners: ["a"],
+  liabilities: [],
+  points: [
+    { id: "a", delta: 4 },
+    { id: "b", delta: -2 },
+    { id: "c", delta: -2 },
+  ],
+};
+const room: RoomSnapshot = {
+  roomId: "room",
+  roomCode: "ABCDEF",
+  roomRevision: 2,
+  settings: { mode: "gostop", roundLimit: 2, bonusCards: false },
+  phase: "finished",
+  failureReason: null,
+  clock: null,
+  forfeit: null,
+  host: "a",
+  players,
+  disconnected: [],
+  self: "a",
+  contributed: [],
+  acknowledged: [],
+  readyNext: [],
+  commitment: null,
+  manifest: null,
+  manifestHash: null,
+  view: {
+    ...view,
+    winners: ["a"],
+    standings: [
+      { id: "b", points: -2, roundWins: 0 },
+      { id: "c", points: -2, roundWins: 0 },
+      { id: "a", points: 4, roundWins: 1 },
+    ],
+    round: { ...view.round, result },
+  },
+};
+
+function render(overrides: Partial<RoomSnapshot> = {}, busy = false) {
+  return renderToStaticMarkup(
+    createElement(MatchOutcome, { room: { ...room, ...overrides }, busy, send: () => false }),
+  );
+}
+
+describe("match outcome", () => {
+  it("presents actual winners and sorted cumulative points with a lobby action", () => {
+    const html = render();
+    expect(html).toContain("You won!");
+    expect(html).toContain("+4 pts");
+    expect(html).toContain("-2 pts");
+    expect(html.indexOf("+4 pts")).toBeLessThan(html.indexOf("-2 pts"));
+    expect(html).toContain("Return to lobby");
+    expect(html).not.toContain("Ready for next round");
+  });
+  it("distinguishes joint winners, losses and interrupted games", () => {
+    expect(render({ view: { ...room.view!, winners: ["a", "b"] } })).toContain(
+      "You tied for first",
+    );
+    expect(render({ self: "b" })).not.toContain("You won!");
+    const failed = render({ phase: "failed", failureReason: "handshake_timeout", view: null });
+    expect(failed).toContain("Match interrupted");
+    expect(failed).toContain("shuffle verification did not finish");
+    expect(failed).not.toContain("Winner:");
+    expect(failed).toContain("Return to lobby");
+  });
+  it("uses forfeit winners, rather than engine standings, and labels completed points", () => {
+    const html = render({
+      phase: "forfeited",
+      forfeit: { reason: "resignation", forfeited: ["a"], winners: ["b", "c"], matchRevision: 1 },
+    });
+    expect(html).toContain("Match forfeited");
+    expect(html).toContain("Completed-round points");
+    expect(html).toContain("Joint winners: Player 2, Player 3");
+    expect(html).not.toContain("You won!");
+    const noView = render({
+      phase: "forfeited",
+      view: null,
+      forfeit: { reason: "resignation", forfeited: ["a"], winners: ["b", "c"], matchRevision: 1 },
+    });
+    expect(noView).toContain("No final-round settlement was made.");
+    expect(noView).toContain("Joint winners: Player 2, Player 3");
+    expect(noView).not.toContain("Completed-round points");
+  });
+  it("shows per-round deltas and prevents duplicate, disconnected or busy readiness", () => {
+    const current = render({ phase: "round_over" });
+    expect(current).toContain("Round complete");
+    expect(current).toContain("0/3 players ready");
+    expect(current).toContain("Ready for next round");
+    expect(render({ phase: "round_over", readyNext: ["a"] })).toMatch(
+      /<button[^>]*disabled=""[^>]*>Waiting for others/,
+    );
+    expect(render({ phase: "round_over", disconnected: ["b"] })).toMatch(
+      /<button[^>]*disabled=""[^>]*>Ready for next round/,
+    );
+    expect(render({ phase: "round_over" }, true)).toMatch(
+      /<button[^>]*disabled=""[^>]*>Ready for next round/,
+    );
+  });
+  it("does not render an outcome during play", () => expect(render({ phase: "playing" })).toBe(""));
+});

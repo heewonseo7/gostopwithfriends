@@ -17,4 +17,15 @@ Reference for gameplay conventions: [Pagat Go Stop rules](https://www.pagat.com/
 
 Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions; stock draws have a back-to-front flip. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. Full confirmed-turn details remain available below the table.
 
-Next: original card backs; scoring and round-result polish; tutorial.
+Original card backs are deferred. The English tutorial and round-result presentation use the existing assets.
+
+## Round and match results
+
+The result screen leads with the server-authoritative round or match outcome,
+round deltas, cumulative standings, and a clear next action. A draw, shared
+winner, forfeit and interrupted match are presented separately; forfeits and
+failures do not show an unsettled round or invent scores when the server
+withholds the game view. Readiness waits on every seat,
+including recovery from a disconnected seat. The final table, settlement
+breakdown, previous rounds and completed-match fairness proof remain available.
+No settlement or winner is inferred from cards on the client.

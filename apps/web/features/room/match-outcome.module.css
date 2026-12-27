@@ -1,0 +1,100 @@
+.outcome {
+  width: min(100%, 560px);
+  align-self: center;
+  display: grid;
+  gap: 22px;
+  padding: clamp(18px, 5vw, 32px);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px #12263c26;
+}
+.heading {
+  display: grid;
+  gap: 7px;
+  text-align: center;
+}
+.korean {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--red);
+  letter-spacing: 0.12em;
+}
+.heading h2 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 6vw, 40px);
+  line-height: 1.15;
+}
+.heading p:not(.korean),
+.actions p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.heading .winner {
+  color: var(--ink);
+  font-weight: 700;
+}
+.standings {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.standings caption {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 750;
+  margin-bottom: 9px;
+}
+.standings th,
+.standings td {
+  text-align: right;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.standings th:first-child {
+  text-align: left;
+}
+.standings thead {
+  color: var(--muted);
+}
+.standings tbody tr[data-self="true"] {
+  background: #e7eff8;
+}
+.winnerMark {
+  font-size: 11px;
+  color: var(--muted);
+}
+.actions {
+  display: grid;
+  gap: 9px;
+  text-align: center;
+}
+.tableReview,
+.proof {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 16px;
+}
+.tableReview > summary,
+.proof > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 750;
+  padding: 8px 0;
+}
+.tableReview[open] > summary,
+.proof[open] > summary {
+  margin-bottom: 12px;
+}
+.proof > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.tableReview > :not(summary) + :not(summary) {
+  margin-top: 12px;
+}

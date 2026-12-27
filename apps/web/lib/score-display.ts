@@ -53,7 +53,7 @@ export function signedPoints(points: number): string {
 
 // Retain the original seat order after a player leaves a completed room.
 export function playerName(room: RoomSnapshot, id: string): string {
-  const seats = room.view?.config.players ?? room.players;
+  const seats = room.view?.config.players ?? room.commitment?.options.players ?? room.players;
   const index = seats.indexOf(id);
   return `${index < 0 ? "Former player" : `Player ${index + 1}`}${room.self === id ? " (you)" : ""}`;
 }

@@ -104,24 +104,8 @@ export function GameScreen({
         <summary>Captured cards &amp; scoring details</summary>
         <CaptureScores room={room} feedback={feedback} />
       </details>
-      <RoundSettlement room={room} />
-      {room.phase === "round_over" && (
-        <section className="panel">
-          <h2>Next round</h2>
-          <p>
-            {room.readyNext.length}/{room.players.length} players ready
-          </p>
-          <button
-            disabled={busy || room.readyNext.includes(room.self) || !!room.disconnected.length}
-            onClick={() =>
-              send({ type: "ready_next", roomId: room.roomId, revision: view.revision })
-            }
-          >
-            Ready for next round
-          </button>
-        </section>
-      )}
-      {["playing", "round_over"].includes(room.phase) && (
+      {room.phase === "playing" && <RoundSettlement room={room} />}
+      {room.phase === "playing" && (
         <button
           className="secondary"
           disabled={busy}

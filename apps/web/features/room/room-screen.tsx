@@ -5,6 +5,9 @@ import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { playerName } from "../../lib/score-display.ts";
 import { GameScreen } from "../game/game-screen.tsx";
+import { MatchOutcome } from "./match-outcome.tsx";
+import { RoundSettlement } from "../../components/round-settlement.tsx";
+import styles from "./match-outcome.module.css";
 
 const terminal = ["finished", "forfeited", "failed"];
 
@@ -44,6 +47,8 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
   const { state, busy, send, feedback, dealId } = session;
   const roomSize = room.settings.mode === "matgo" ? 2 : 3;
   const view = room.view;
+  const ended = terminal.includes(room.phase);
+  const roundEnded = room.phase === "round_over";
   const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
   return (
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
@@ -131,14 +136,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         {!view && state.retainedManifest && (
           <p className="verified">Shuffle manifest verified and retained on this tab.</p>
         )}
-        {room.phase === "failed" && <p role="alert">Match failed: {room.failureReason}</p>}
-        {room.forfeit && (
-          <p>
-            Forfeit: {room.forfeit.reason.replaceAll("_", " ")}. Winner(s):{" "}
-            {room.forfeit.winners.map((id) => playerName(room, id)).join(", ")}
-          </p>
-        )}
-        {["lobby", ...terminal].includes(room.phase) && (
+        {room.phase === "lobby" && (
           <button
             className="secondary"
             disabled={busy}
@@ -147,19 +145,27 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             Leave room
           </button>
         )}
-        {room.disconnected.length > 0 && state.connection === "connected" && (
+        {!ended && room.disconnected.length > 0 && state.connection === "connected" && (
           <p role="status">Player disconnected. Match actions are paused.</p>
         )}
         {state.connection !== "connected" && (
           <p>Waiting for an authoritative snapshot. Actions are paused.</p>
         )}
       </div>
-      {view && (
-        <GameScreen room={room} busy={busy} send={send} feedback={feedback} dealId={dealId} />
-      )}
+      {(ended || roundEnded) && <MatchOutcome room={room} busy={busy} send={send} />}
+      {(ended || roundEnded) && view && <RoundSettlement room={room} />}
+      {view &&
+        (ended || roundEnded ? (
+          <details className={styles.tableReview}>
+            <summary>Review game table</summary>
+            <GameScreen room={room} busy={busy} send={send} feedback={null} dealId={null} />
+          </details>
+        ) : (
+          <GameScreen room={room} busy={busy} send={send} feedback={feedback} dealId={dealId} />
+        ))}
       {room.phase === "finished" && (
-        <section className="panel">
-          <h2>Match proof</h2>
+        <details className={styles.proof}>
+          <summary>Fairness proof</summary>
           <p>
             Proofs reveal historical hands and undealt cards after a match finishes. Use the
             terminal audit command to replay and verify the proof.
@@ -176,7 +182,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
                 Download proof
               </button>
             )}
-            {!view && state.retainedManifest && (
+            {state.retainedManifest && (
               <button
                 className="secondary"
                 onClick={() => downloadJson(`${room.roomId}-manifest.json`, state.retainedManifest)}
@@ -185,7 +191,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               </button>
             )}
           </div>
-        </section>
+        </details>
       )}
     </section>
   );

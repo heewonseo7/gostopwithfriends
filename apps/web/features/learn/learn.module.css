@@ -1,0 +1,167 @@
+.learn {
+  max-width: 760px;
+  color: var(--on-dark);
+  display: grid;
+  gap: 16px;
+}
+
+.header {
+  justify-content: space-between;
+  margin: 0 0 10px;
+}
+
+.header a {
+  color: var(--on-dark);
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+
+.learn h1 {
+  font: 800 clamp(32px, 6vw, 46px) var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.lesson,
+.rules {
+  display: grid;
+  gap: 14px;
+  background: var(--dark-field);
+  border: 1px solid var(--dark-line);
+  border-radius: var(--radius-lg);
+  padding: clamp(14px, 4vw, 24px);
+}
+
+.progress {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.progress progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--highlight);
+}
+
+.practice {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  background: var(--table-bg);
+  padding: 14px 8px;
+  border-radius: var(--radius-md);
+}
+
+.card {
+  display: grid;
+  gap: 5px;
+  width: clamp(47px, 12vw, 74px);
+  text-align: center;
+  color: var(--on-dark);
+  font-size: 11px;
+}
+
+.options,
+.captures,
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.option {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 5px;
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--highlight);
+}
+
+.option:hover {
+  background: #ffffff12;
+}
+
+.learn button:focus-visible,
+.learn a:focus-visible,
+.learn summary:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+.lesson button[aria-pressed="true"]:not(.option) {
+  box-shadow: 0 0 0 2px var(--highlight);
+}
+
+.feedback {
+  min-height: 3em;
+  font-size: 14px;
+}
+
+.actions {
+  justify-content: flex-start;
+}
+
+.play {
+  background: var(--red);
+  color: white;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 750;
+  padding: 12px 16px;
+  text-decoration: none;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modes > div {
+  background: #ffffff0d;
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.modes p {
+  font-size: 13px;
+}
+
+.rules details {
+  border-top: 1px solid var(--dark-line);
+  padding-top: 12px;
+}
+
+.rules summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.rules p {
+  margin-top: 8px;
+}
+
+.rules dl {
+  display: grid;
+  gap: 5px;
+}
+
+.rules dt {
+  font-weight: 700;
+}
+
+.rules dd {
+  margin: 0 0 8px;
+}
+
+@media (max-width: 480px) {
+  .modes {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import styles from "./app-shell.module.css";
 import { Button } from "../ui/button.tsx";
 import type { GameSession } from "../../hooks/use-game-session.ts";
@@ -23,6 +24,11 @@ export function AppShell({ session, children }: { session: GameSession; children
               </span>
             </span>
           </div>
+        )}
+        {!room && (
+          <Link className={styles["learn-link"]} href="/learn">
+            How to play
+          </Link>
         )}
         {!room && (
           <a

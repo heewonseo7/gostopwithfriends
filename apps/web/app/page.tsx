@@ -11,6 +11,7 @@ import { RoundSettlement } from "../components/round-settlement.tsx";
 import { playerName, signedPoints } from "../lib/score-display.ts";
 import { CardInteraction } from "../components/card-interaction.tsx";
 import { AccountPanel } from "../components/account-panel.tsx";
+import { CardArtwork } from "../components/artwork.tsx";
 
 const serverUrl = process.env.NEXT_PUBLIC_GAME_SERVER_URL || "http://localhost:3001";
 const terminal = ["finished", "forfeited", "failed"];
@@ -86,10 +87,31 @@ export default function Home() {
   const roomSize = room?.settings.mode === "matgo" ? 2 : 3;
   const view = room?.view;
   return (
-    <main data-connection={state.connection}>
+    <main className={room ? "game-shell" : "lobby-shell"} data-connection={state.connection}>
       <header>
-        <h1>Go-Stop</h1>
-        <span className="muted">Development lobby</span>
+        <div className="site-brand">
+          <span className="brand-seal" lang="ko" aria-hidden="true">
+            화
+          </span>
+          <span>
+            Go-Stop
+            <span className="brand-korean" lang="ko">
+              고스톱
+            </span>
+          </span>
+        </div>
+        {!room && (
+          <a
+            className="account-link"
+            href="#account"
+            onClick={() => {
+              const drawer = document.getElementById("account");
+              if (drawer instanceof HTMLDetailsElement) drawer.open = true;
+            }}
+          >
+            Account
+          </a>
+        )}
         <div className="connection" role="status">
           <span className={state.connection === "connected" ? "dot online" : "dot"} />
           {state.connection}
@@ -111,81 +133,153 @@ export default function Home() {
           Shuffle verification: {state.handshakeError}
         </p>
       )}
-      {!room && <AccountPanel />}
       {!room ? (
-        <div className="lobby-grid">
-          <form
-            className="panel"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send({
-                type: "create_room",
-                settings: { mode, roundLimit: rounds, bonusCards: bonuses },
-              });
-            }}
-          >
-            <h2>Create a room</h2>
-            <label>
-              Mode
-              <select
-                value={mode}
-                onChange={(e) => setMode(e.target.value as RoomSettings["mode"])}
+        <>
+          <section className="lobby-hero" aria-labelledby="game-title">
+            <div className="hero-copy">
+              <h1 id="game-title">
+                Go<span>!</span>
+                <br />
+                or Stop<span>?</span>
+              </h1>
+              <p>
+                A Korean flower card game. Match the seasons, collect your cards, and know when to
+                stop.
+              </p>
+              <a className="hero-action" href="#play">
+                Play with friends <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <div className="hero-art" aria-hidden="true">
+              <div className="hero-sun" />
+              <div className="hero-card hero-card-left">
+                <CardArtwork id="hwatu-01-1" label="Pine and crane" />
+              </div>
+              <div className="hero-card hero-card-right">
+                <CardArtwork id="hwatu-10-1" label="Maple and deer" />
+              </div>
+              <div className="hero-card hero-card-center">
+                <CardArtwork id="hwatu-08-1" label="Grass and moon" />
+              </div>
+              <span className="hero-stamp" lang="ko">
+                花札
+              </span>
+            </div>
+          </section>
+          <section className="play-section" id="play" aria-labelledby="play-heading">
+            <h2 id="play-heading">Play a game</h2>
+            <div className="lobby-grid">
+              <form
+                className="panel create-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  send({
+                    type: "create_room",
+                    settings: { mode, roundLimit: rounds, bonusCards: bonuses },
+                  });
+                }}
               >
-                <option value="matgo">Matgo · 2 players</option>
-                <option value="gostop">Go-Stop · 3 players</option>
-              </select>
-            </label>
-            <label>
-              Rounds
-              <input
-                type="number"
-                min={1}
-                max={100}
-                required
-                value={rounds}
-                onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
-              />
-            </label>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={bonuses}
-                onChange={(e) => setBonuses(e.target.checked)}
-              />{" "}
-              Bonus cards
-            </label>
-            <button disabled={busy}>Create room</button>
-          </form>
-          <form
-            className="panel"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send({ type: "join_room", roomId: code.trim() });
-            }}
-          >
-            <h2>Join a room</h2>
-            <label>
-              Room code
-              <input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-                pattern="[A-Za-z0-9_\-]{1,64}"
-                maxLength={64}
-                autoComplete="off"
-              />
-            </label>
-            <button disabled={busy || !code.trim()}>Join room</button>
-          </form>
-        </div>
+                <h3>Host a private room</h3>
+                <fieldset className="mode-picker">
+                  <legend>Choose a game</legend>
+                  <label className="mode-tile matgo-tile">
+                    <input
+                      type="radio"
+                      name="mode"
+                      value="matgo"
+                      checked={mode === "matgo"}
+                      onChange={() => setMode("matgo")}
+                    />
+                    <span className="mode-art" aria-hidden="true">
+                      <CardArtwork id="hwatu-02-1" label="" />
+                      <CardArtwork id="hwatu-02-2" label="" />
+                    </span>
+                    <span className="mode-name">
+                      Matgo <span lang="ko">맞고</span>
+                    </span>
+                    <span className="mode-count">2 players</span>
+                  </label>
+                  <label className="mode-tile gostop-tile">
+                    <input
+                      type="radio"
+                      name="mode"
+                      value="gostop"
+                      checked={mode === "gostop"}
+                      onChange={() => setMode("gostop")}
+                    />
+                    <span className="mode-art" aria-hidden="true">
+                      <CardArtwork id="hwatu-03-1" label="" />
+                      <CardArtwork id="hwatu-03-2" label="" />
+                      <CardArtwork id="hwatu-03-3" label="" />
+                    </span>
+                    <span className="mode-name">
+                      Go-Stop <span lang="ko">고스톱</span>
+                    </span>
+                    <span className="mode-count">3 players</span>
+                  </label>
+                </fieldset>
+                <label>
+                  Rounds
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    required
+                    value={rounds}
+                    onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
+                  />
+                </label>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={bonuses}
+                    onChange={(e) => setBonuses(e.target.checked)}
+                  />{" "}
+                  Bonus cards
+                </label>
+                <button className="primary-action" disabled={busy}>
+                  Create room <span aria-hidden="true">→</span>
+                </button>
+              </form>
+              <form
+                className="panel join-panel"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  send({ type: "join_room", roomId: code.trim() });
+                }}
+              >
+                <h3>Join a friend</h3>
+                <p className="muted">Enter the invite code from your host.</p>
+                <label>
+                  Room code
+                  <input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    required
+                    pattern="[A-Za-z0-9_\-]{1,64}"
+                    maxLength={64}
+                    autoComplete="off"
+                  />
+                </label>
+                <button className="primary-action secondary" disabled={busy || !code.trim()}>
+                  Join room <span aria-hidden="true">→</span>
+                </button>
+              </form>
+            </div>
+          </section>
+          <details className="account-drawer" id="account">
+            <summary>Account &amp; profile</summary>
+            <AccountPanel />
+          </details>
+        </>
       ) : (
         <section className="room" data-phase={room.phase} data-revision={view?.revision}>
           <div className="panel room-summary">
             <div className="room-heading">
-              <h2>
+              <h1>
                 {room.settings.mode === "matgo" ? "Matgo" : "Go-Stop"} ·{" "}
                 {room.phase.replaceAll("_", " ")}
-              </h2>
+              </h1>
               <RoomClock clock={room.clock} />
             </div>
             <details className="room-details" open={!view}>
@@ -260,7 +354,7 @@ export default function Home() {
           </div>
           {view && (
             <>
-              <section className="panel">
+              <section className="panel game-table">
                 <div className="room-heading">
                   <h2>
                     Round {view.roundNumber}/{room.settings.roundLimit}
@@ -268,7 +362,9 @@ export default function Home() {
                 </div>
                 <p role="status" aria-atomic="true">
                   {room.phase === "playing"
-                    ? `${playerName(room, view.round.currentPlayer)}'s turn`
+                    ? view.round.currentPlayer === room.self
+                      ? "Your turn"
+                      : `${playerName(room, view.round.currentPlayer)}'s turn`
                     : room.phase === "round_over"
                       ? "Round complete"
                       : room.phase === "finished"

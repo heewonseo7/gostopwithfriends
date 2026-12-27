@@ -1,3 +1,4 @@
+import { normalizeRoomCode } from "../../../packages/protocol/src/index.ts";
 import type {
   ClientMessage,
   MatchProof,
@@ -104,6 +105,8 @@ function decode(text: unknown): ServerMessage {
       if (
         r &&
         typeof r.roomId === "string" &&
+        typeof r.roomCode === "string" &&
+        normalizeRoomCode(r.roomCode) === r.roomCode &&
         Number.isSafeInteger(r.roomRevision) &&
         typeof r.self === "string" &&
         typeof r.host === "string" &&
@@ -431,7 +434,16 @@ export function createGuestClient(options: Options) {
       case "error":
         if (pending && (message.requestId === pending.id || message.requestId === null))
           clearPending();
-        emit({ notice: `Server: ${message.code}` });
+        const roomError = {
+          ROOM_NOT_FOUND: "Room not found. Check the six-letter invite code.",
+          ROOM_FULL: "This room is full.",
+        } as const;
+        emit({
+          notice:
+            message.code === "ROOM_NOT_FOUND" || message.code === "ROOM_FULL"
+              ? roomError[message.code]
+              : `Server: ${message.code}`,
+        });
         break;
       case "room_closed":
         if (message.roomId !== expectedRoom) break;

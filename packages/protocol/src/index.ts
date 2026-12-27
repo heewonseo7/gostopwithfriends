@@ -5,6 +5,13 @@ export * from "./fairness.ts";
 
 export const PROTOCOL_VERSION = 1;
 export const MAX_CLIENT_MESSAGE_BYTES = 4096;
+export const ROOM_CODE_LENGTH = 6;
+
+export function normalizeRoomCode(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim();
+  return code.length === ROOM_CODE_LENGTH && /^[A-Za-z]+$/.test(code) ? code.toUpperCase() : null;
+}
 
 export interface RoomSettings {
   readonly mode: GameMode;
@@ -15,8 +22,9 @@ type Envelope = { readonly v: typeof PROTOCOL_VERSION; readonly requestId: strin
 type RoomCommand = Envelope & { readonly roomId: string };
 export type ClientMessage =
   | (Envelope & { readonly type: "create_room"; readonly settings: RoomSettings })
+  | (Envelope & { readonly type: "join_room"; readonly roomCode: string })
   | (RoomCommand & {
-      readonly type: "join_room" | "leave_room" | "start_match" | "sync" | "get_proof";
+      readonly type: "leave_room" | "start_match" | "sync" | "get_proof";
     })
   | (RoomCommand & { readonly type: "contribute_nonce"; readonly nonce: string })
   | (RoomCommand & { readonly type: "ack_start"; readonly manifestHash: string })
@@ -51,6 +59,7 @@ export interface ForfeitOutcome {
 }
 export interface RoomSnapshot {
   readonly roomId: string;
+  readonly roomCode: string;
   readonly roomRevision: number;
   readonly settings: RoomSettings;
   readonly phase: RoomPhase;
@@ -216,11 +225,16 @@ export function decodeClientMessage(text: string): ClientMessage {
     exact(value, [...common, "settings"]);
     return { ...envelope, type: "create_room", settings: settings(value.settings) };
   }
+  if (value.type === "join_room") {
+    exact(value, [...common, "roomCode"]);
+    const roomCode = normalizeRoomCode(value.roomCode);
+    if (!roomCode) return invalid();
+    return { ...envelope, type: "join_room", roomCode };
+  }
   const roomId = identifier(value.roomId);
   const room = { ...envelope, roomId };
   const base = [...common, "roomId"];
   switch (value.type) {
-    case "join_room":
     case "leave_room":
     case "start_match":
     case "sync":

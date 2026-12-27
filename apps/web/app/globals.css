@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: var(--font-ui);
   color: var(--ink);
-  background: var(--paper);
+  background: var(--page-bg);
 }
 * {
   box-sizing: border-box;
@@ -683,4 +683,56 @@ footer .muted {
   .panel {
     padding: 14px;
   }
+}
+
+/* Green page framing; game panels keep their readable light surfaces. */
+.lobby-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.lobby-shell header {
+  margin-bottom: 0;
+}
+.lobby-shell footer,
+.game-shell footer {
+  color: var(--on-green);
+  justify-content: center;
+}
+.lobby-shell footer .muted,
+.game-shell footer .muted,
+.lobby-shell footer button,
+.game-shell footer button {
+  color: var(--on-green-muted);
+}
+.lobby-shell footer button:not(:disabled):hover,
+.game-shell footer button:not(:disabled):hover {
+  color: var(--on-green);
+  background: #ffffff18;
+}
+.game-shell > header {
+  color: var(--on-green);
+}
+.invite-code-row {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  max-width: 330px;
+}
+.invite-code-row label {
+  flex: 1;
+  min-width: 0;
+}
+.invite-code-row input {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  letter-spacing: 0.2em;
+  font-size: 20px;
+  font-weight: 750;
+}
+.invite-code-row button {
+  flex-shrink: 0;
+  align-self: end;
+}
+.game-shell > .room > button.secondary {
+  background: var(--surface);
 }

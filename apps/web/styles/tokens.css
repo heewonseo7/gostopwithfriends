@@ -1,6 +1,8 @@
-/* Obangsaek-inspired accents, ink, and warm paper. */
+/* Obangsaek-inspired accents and a pine-green page. */
 :root {
-  --paper: #faf8f3;
+  --page-bg: #244f3e;
+  --on-green: #f6faf2;
+  --on-green-muted: #d1e1cf;
   --ink: #252922;
   --muted: #62655e;
   --pine: #285a46;

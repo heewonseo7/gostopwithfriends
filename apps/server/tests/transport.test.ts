@@ -105,9 +105,9 @@ describe("WebSocket transport", () => {
       const outsider = await connect();
       await host.command("create_room", { settings: { mode, roundLimit: 2, bonusCards: true } });
       let views = [await host.state()];
-      const roomId = views[0]!.roomId;
+      const { roomId, roomCode } = views[0]!;
       for (const [index, peer] of peers.slice(1).entries()) {
-        await peer.command("join_room", { roomId });
+        await peer.command("join_room", { roomCode });
         views = await Promise.all(peers.slice(0, index + 2).map((p) => p.state()));
       }
       await outsider.command("sync", { roomId }, "NOT_IN_ROOM");
@@ -181,7 +181,7 @@ describe("WebSocket transport", () => {
       settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
     });
     const initial = await first.state();
-    await second.command("join_room", { roomId: initial.roomId });
+    await second.command("join_room", { roomCode: initial.roomCode });
     await first.state();
     const joined = await second.state();
     first.socket.close();
@@ -195,7 +195,7 @@ describe("WebSocket transport", () => {
     second.socket.close();
     await once(second.socket, "close");
     await pause(1100);
-    await stranger.command("join_room", { roomId: initial.roomId }, "ROOM_NOT_FOUND");
+    await stranger.command("join_room", { roomCode: initial.roomCode }, "ROOM_NOT_FOUND");
   });
 
   it("broadcasts deadline expiry without requiring another client message", async () => {
@@ -209,8 +209,8 @@ describe("WebSocket transport", () => {
     await host.command("create_room", {
       settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
     });
-    const roomId = (await host.state()).roomId;
-    await peer.command("join_room", { roomId });
+    const { roomId, roomCode } = await host.state();
+    await peer.command("join_room", { roomCode });
     await host.state();
     await peer.state();
     await host.command("start_match", { roomId });
@@ -250,8 +250,8 @@ describe("WebSocket transport", () => {
     await host.command("create_room", {
       settings: { mode: "matgo", roundLimit: 3, bonusCards: true },
     });
-    const roomId = (await host.state()).roomId;
-    await peer.command("join_room", { roomId });
+    const { roomId, roomCode } = await host.state();
+    await peer.command("join_room", { roomCode });
     await host.state();
     await peer.state();
     await host.command("start_match", { roomId });
@@ -308,8 +308,8 @@ describe("WebSocket transport", () => {
     await host.command("create_room", {
       settings: { mode: "matgo", roundLimit: 2, bonusCards: false },
     });
-    const roomId = (await host.state()).roomId;
-    await peer.command("join_room", { roomId });
+    const { roomId, roomCode } = await host.state();
+    await peer.command("join_room", { roomCode });
     await host.state();
     await peer.state();
     await host.command("start_match", { roomId });
@@ -413,7 +413,7 @@ describe("WebSocket limits and cleanup", () => {
       code: "RATE_LIMITED",
       requestId: null,
     });
-    await other.command("join_room", { roomId: room.roomId });
+    await other.command("join_room", { roomCode: room.roomCode });
     expect((await other.state()).players).toHaveLength(2);
     expect((await peer.state()).players).toHaveLength(2);
     await pause(1100);
@@ -456,11 +456,16 @@ describe("WebSocket limits and cleanup", () => {
     });
     const room = await first.state();
     second.socket.send(
-      JSON.stringify({ v: 1, requestId: "limited-join", type: "join_room", roomId: room.roomId }),
+      JSON.stringify({
+        v: 1,
+        requestId: "limited-join",
+        type: "join_room",
+        roomCode: room.roomCode,
+      }),
     );
     expect(await second.next()).toMatchObject({ type: "error", code: "RATE_LIMITED" });
     await pause(1100);
-    await second.command("join_room", { roomId: room.roomId });
+    await second.command("join_room", { roomCode: room.roomCode });
     expect((await second.state()).players).toHaveLength(2);
   });
 

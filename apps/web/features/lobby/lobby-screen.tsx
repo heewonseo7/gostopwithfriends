@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { normalizeRoomCode, ROOM_CODE_LENGTH } from "../../../../packages/protocol/src/index.ts";
 import type { RoomSettings } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { AccountPanel } from "../../components/account-panel.tsx";
@@ -22,18 +23,10 @@ export function LobbyScreen({
   form,
 }: Pick<GameSession, "busy" | "send"> & { form: ReturnType<typeof useLobbyForm> }) {
   const { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode } = form;
+  const inviteCode = normalizeRoomCode(code);
   return (
-    <>
-      <section className={styles["lobby-hero"]} aria-labelledby="game-title">
-        <div className={styles["hero-copy"]}>
-          <h1 id="game-title">
-            Go or <span>stop?</span>
-          </h1>
-          <p>The Korean flower-card game, made for playing with friends.</p>
-          <a className={styles["hero-action"]} href="#play">
-            Play now <span aria-hidden="true">↓</span>
-          </a>
-        </div>
+    <div className={styles.lobby}>
+      <section className={styles.intro} aria-labelledby="game-title">
         <div className={styles["hero-art"]} aria-hidden="true">
           <div className={styles["hero-sun"]} />
           <div className={[styles["hero-card"], styles["hero-card-left"]].join(" ")}>
@@ -46,59 +39,53 @@ export function LobbyScreen({
             <CardArtwork id="hwatu-08-1" label="Grass and moon" />
           </div>
         </div>
+        <span className={styles.korean} lang="ko">
+          고스톱
+        </span>
+        <h1 id="game-title">Go-Stop</h1>
+        <p>The Korean flower-card game.</p>
       </section>
-      <section className={styles["play-section"]} id="play" aria-labelledby="play-heading">
-        <h2 id="play-heading">Play with friends</h2>
-        <div className={styles["lobby-grid"]}>
-          <form
-            className="panel"
-            onSubmit={(event) => {
-              event.preventDefault();
-              send({
-                type: "create_room",
-                settings: { mode, roundLimit: rounds, bonusCards: bonuses },
-              });
-            }}
-          >
-            <h3>Host a game</h3>
-            <fieldset className={styles["mode-picker"]}>
-              <legend>Choose a game</legend>
-              <label className={[styles["mode-tile"], styles["matgo-tile"]].join(" ")}>
-                <input
-                  type="radio"
-                  name="mode"
-                  value="matgo"
-                  checked={mode === "matgo"}
-                  onChange={() => setMode("matgo")}
-                />
-                <span className={styles["mode-art"]} aria-hidden="true">
-                  <CardArtwork id="hwatu-02-1" label="" />
-                  <CardArtwork id="hwatu-02-2" label="" />
-                </span>
-                <span className={styles["mode-name"]}>
-                  Matgo <span lang="ko">맞고</span>
-                </span>
-                <span className={styles["mode-count"]}>2 players</span>
-              </label>
-              <label className={[styles["mode-tile"], styles["gostop-tile"]].join(" ")}>
-                <input
-                  type="radio"
-                  name="mode"
-                  value="gostop"
-                  checked={mode === "gostop"}
-                  onChange={() => setMode("gostop")}
-                />
-                <span className={styles["mode-art"]} aria-hidden="true">
-                  <CardArtwork id="hwatu-03-1" label="" />
-                  <CardArtwork id="hwatu-03-2" label="" />
-                  <CardArtwork id="hwatu-03-3" label="" />
-                </span>
-                <span className={styles["mode-name"]}>
-                  Go-Stop <span lang="ko">고스톱</span>
-                </span>
-                <span className={styles["mode-count"]}>3 players</span>
-              </label>
-            </fieldset>
+      <section className={styles.play} aria-label="Play with friends">
+        <form
+          className={styles.host}
+          onSubmit={(event) => {
+            event.preventDefault();
+            send({
+              type: "create_room",
+              settings: { mode, roundLimit: rounds, bonusCards: bonuses },
+            });
+          }}
+        >
+          <fieldset className={styles["mode-picker"]}>
+            <legend>Game mode</legend>
+            <label className={styles["mode-tile"]}>
+              <input
+                type="radio"
+                name="mode"
+                value="matgo"
+                checked={mode === "matgo"}
+                onChange={() => setMode("matgo")}
+              />
+              <span>Matgo</span>
+              <small>2 players</small>
+            </label>
+            <label className={styles["mode-tile"]}>
+              <input
+                type="radio"
+                name="mode"
+                value="gostop"
+                checked={mode === "gostop"}
+                onChange={() => setMode("gostop")}
+              />
+              <span>Go-Stop</span>
+              <small>3 players</small>
+            </label>
+          </fieldset>
+          <Button type="submit" className={styles.create} fullWidth disabled={busy}>
+            Create room
+          </Button>
+          <details className={styles.settings}>
+            <summary>Game settings</summary>
             <div className={styles["game-options"]}>
               <label>
                 Rounds
@@ -109,6 +96,10 @@ export function LobbyScreen({
                   required
                   value={rounds}
                   onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
+                  onInvalid={(e) => {
+                    const details = e.currentTarget.closest("details");
+                    if (details) details.open = true;
+                  }}
                 />
               </label>
               <label className="check">
@@ -116,44 +107,53 @@ export function LobbyScreen({
                   type="checkbox"
                   checked={bonuses}
                   onChange={(e) => setBonuses(e.target.checked)}
-                />{" "}
+                />
                 Bonus cards
               </label>
             </div>
-            <Button type="submit" fullWidth disabled={busy}>
-              Create room <span aria-hidden="true">→</span>
-            </Button>
-          </form>
-          <form
-            className={["panel", styles["join-panel"]].join(" ")}
-            onSubmit={(event) => {
-              event.preventDefault();
-              send({ type: "join_room", roomId: code.trim() });
-            }}
-          >
-            <h3>Join a friend</h3>
-            <p className="muted">Enter the invite code from your host.</p>
-            <label>
-              Room code
-              <input
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                required
-                pattern="[A-Za-z0-9_\-]{1,64}"
-                maxLength={64}
-                autoComplete="off"
-              />
-            </label>
-            <Button type="submit" variant="secondary" fullWidth disabled={busy || !code.trim()}>
-              Join room <span aria-hidden="true">→</span>
-            </Button>
-          </form>
+          </details>
+        </form>
+        <div className={styles.divider}>
+          <span>or</span>
         </div>
+        <form
+          className={styles.join}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (inviteCode) send({ type: "join_room", roomCode: inviteCode });
+          }}
+        >
+          <label>
+            Room code
+            <input
+              value={code}
+              onChange={(e) =>
+                setCode(e.target.value.replace(/[a-z]/g, (letter) => letter.toUpperCase()))
+              }
+              required
+              pattern={`[A-Za-z]{${ROOM_CODE_LENGTH}}`}
+              maxLength={ROOM_CODE_LENGTH}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="ABCDEF"
+              className={styles.code}
+            />
+          </label>
+          <Button
+            type="submit"
+            variant="secondary"
+            className={styles["join-button"]}
+            disabled={busy || !inviteCode}
+          >
+            Join room
+          </Button>
+        </form>
       </section>
       <details className={styles["account-drawer"]} id="account">
-        <summary>Account &amp; profile</summary>
+        <summary>Sign in / create account</summary>
         <AccountPanel />
       </details>
-    </>
+    </div>
   );
 }

@@ -88,9 +88,9 @@ try {
     settings: { mode, roundLimit: rounds, bonusCards: values.bonuses },
   });
   let views = [await host.state()];
-  const roomId = views[0]!.roomId;
+  const { roomId, roomCode } = views[0]!;
   for (const [i, peer] of peers.slice(1).entries()) {
-    await peer.command("join_room", { roomId });
+    await peer.command("join_room", { roomCode });
     views = await Promise.all(peers.slice(0, i + 2).map((p) => p.state()));
   }
   await host.command("start_match", { roomId });

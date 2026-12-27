@@ -44,6 +44,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
   const { state, busy, send, feedback } = session;
   const roomSize = room.settings.mode === "matgo" ? 2 : 3;
   const view = room.view;
+  const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
   return (
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
       <div className="panel room-summary">
@@ -57,15 +58,35 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         <details className="room-details" open={!view}>
           <summary>Room details &amp; invite code</summary>
           <div className="room-detail-body">
-            <label>
-              Invite code
-              <input
-                readOnly
-                data-testid="room-id"
-                value={room.roomId}
-                onFocus={(e) => e.target.select()}
-              />
-            </label>
+            <div className="invite-code-row">
+              <label>
+                Invite code
+                <input
+                  readOnly
+                  data-testid="room-id"
+                  value={room.roomCode}
+                  onFocus={(e) => e.target.select()}
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(room.roomCode);
+                    setCopyResult({ code: room.roomCode, message: "Copied!" });
+                  } catch {
+                    setCopyResult({
+                      code: room.roomCode,
+                      message: "Select the code to copy it manually.",
+                    });
+                  }
+                }}
+              >
+                Copy code
+              </button>
+            </div>
+            {copyResult?.code === room.roomCode && <p role="status">{copyResult.message}</p>}
             <p>
               {room.players.length}/{roomSize} players · {room.settings.roundLimit} round(s) · Bonus
               cards {room.settings.bonusCards ? "on" : "off"}

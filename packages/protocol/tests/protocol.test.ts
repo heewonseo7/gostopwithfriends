@@ -17,6 +17,24 @@ describe("client protocol", () => {
     };
     expect(decodeClientMessage(JSON.stringify(create))).toEqual(create);
   });
+  it("accepts six ASCII letters for join codes and normalizes case and whitespace", () => {
+    const join = { v: 1, requestId: "j", type: "join_room", roomCode: "  abCdEf  " };
+    expect(decodeClientMessage(JSON.stringify(join))).toEqual({ ...join, roomCode: "ABCDEF" });
+    for (const roomCode of [
+      "ABCDE",
+      "ABCDEFG",
+      "ABC12F",
+      "AB-CDf",
+      "ＡBCDEF",
+      "ABCßEF",
+      "",
+      null,
+    ]) {
+      expect(() => decodeClientMessage(JSON.stringify({ ...join, roomCode }))).toThrow();
+    }
+    expect(() => decodeClientMessage(JSON.stringify({ ...base, type: "join_room" }))).toThrow();
+    expect(() => decodeClientMessage(JSON.stringify({ ...join, roomId: "room-1" }))).toThrow();
+  });
   it.each([
     { ...base, v: 2, type: "sync" },
     { ...base, type: "sync", player: "other" },

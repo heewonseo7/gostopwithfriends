@@ -13,6 +13,7 @@ import type {
 } from "../../../packages/protocol/src/index.ts";
 import { createFairMatch, fingerprintStartManifest } from "./fairness.ts";
 import { positiveLimit, TokenBucket } from "./limits.ts";
+import { allocateRoomCode } from "./room-codes.ts";
 
 type FairMatch = ReturnType<typeof createFairMatch>;
 type Receipt = { fingerprint: string; response: Extract<ServerMessage, { type: "ack" | "error" }> };
@@ -41,6 +42,7 @@ export interface RoomControllerOptions {
 }
 interface Room {
   readonly id: string;
+  readonly code: string;
   readonly settings: RoomSettings;
   host: string;
   readonly members: string[];
@@ -103,6 +105,11 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   const sessions = new Map<string, Session>();
   const rooms = new Map<string, Room>();
+  const roomIdsByCode = new Map<string, string>();
+  function removeRoom(room: Room) {
+    rooms.delete(room.id);
+    roomIdsByCode.delete(room.code);
+  }
   const seat = (id: string) => sessions.get(id)!.player;
   function roomById(id: string): Room {
     const room = rooms.get(id);
@@ -125,7 +132,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   function expireRoom(room: Room): Delivery[] {
     if (room.retentionDeadline === null || now() < room.retentionDeadline) return [];
     const reason = room.phase === "lobby" ? "lobby_idle" : "terminal_retention";
-    rooms.delete(room.id);
+    removeRoom(room);
     const deliveries: Delivery[] = [];
     for (const id of room.members) {
       const session = sessions.get(id)!;
@@ -222,6 +229,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     const player = seat(sessionId);
     return {
       roomId: room.id,
+      roomCode: room.code,
       roomRevision: room.revision,
       settings: { ...room.settings },
       phase: room.phase,
@@ -290,8 +298,11 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     if (message.type === "create_room") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
       if (rooms.size >= 1000) fail("LIMIT_REACHED");
+      const code = allocateRoomCode((candidate) => roomIdsByCode.has(candidate));
+      if (!code) fail("LIMIT_REACHED");
       const room: Room = {
         id: randomUUID(),
+        code,
         settings: message.settings,
         host: sessionId,
         members: [sessionId],
@@ -309,12 +320,15 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         readyNext: new Set(),
       };
       rooms.set(room.id, room);
+      roomIdsByCode.set(room.code, room.id);
       session.roomId = room.id;
       return broadcast(room);
     }
     if (message.type === "join_room") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
-      const room = roomById(message.roomId);
+      const id = roomIdsByCode.get(message.roomCode);
+      if (!id) fail("ROOM_NOT_FOUND");
+      const room = roomById(id);
       requirePhase(room, "lobby");
       if (room.members.length >= (room.settings.mode === "matgo" ? 2 : 3)) fail("ROOM_FULL");
       room.members.push(sessionId);
@@ -339,7 +353,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         session.roomId = null;
         session.idleSince = now();
         if (!room.members.length) {
-          rooms.delete(room.id);
+          removeRoom(room);
           return [];
         }
         if (room.host === sessionId) room.host = room.members[0]!;
@@ -478,7 +492,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       room.acknowledged.delete(session.player);
       room.readyNext.delete(session.player);
       if (!room.members.length) {
-        rooms.delete(room.id);
+        removeRoom(room);
         return [];
       }
       if (room.host === sessionId) room.host = room.members[0]!;

@@ -158,14 +158,14 @@ export async function prepareMatch(
     settings: { mode, roundLimit: rounds, bonusCards: bonuses },
   });
   let states = [(await host.state()).state];
-  const roomId = states[0]!.roomId;
+  const { roomId, roomCode } = states[0]!;
   async function collect(peers = clients) {
     const packets = await Promise.all(peers.map((p) => p.state()));
     states = packets.map((p) => p.state);
     return packets;
   }
   for (const [i, peer] of clients.slice(1).entries()) {
-    await peer.command("join_room", { roomId });
+    await peer.command("join_room", { roomCode });
     await collect(clients.slice(0, i + 2));
   }
   const seats = states.map((s) => s.self);

@@ -5,7 +5,7 @@ The current server-side room controller is independent of transport. The WebSock
 ## Lifecycle
 
 1. Create an invite-only room with mode, round count (1–100) and optional bonus cards.
-2. Other sessions join using the opaque room ID. Only the host can start, and all seats must be filled.
+2. Other sessions join using a six-letter invite code (case-insensitive). Codes are generated with secure randomness, unique among retained rooms, and released when rooms are deleted. The room UUID remains the stable identifier for gameplay, shuffle commitments and reconnection. Only the host can start, and all seats must be filled.
 3. The server publishes its shuffle commitment before accepting one 256-bit nonce per seat.
 4. Once every nonce is received, the server publishes the sealed manifest and its canonical SHA-256 hash. Each client should verify and retain the commitment, its own nonce and the manifest before acknowledging that exact hash. No cards are dealt until every seat acknowledges.
 5. Each accepted play passes the current match revision, seat-specific legal-action check, engine transition and invariants. The server broadcasts a distinct player-safe snapshot to each member.
@@ -16,12 +16,12 @@ Lobby members can leave; if the host leaves, the next member becomes host. Empty
 
 ## Client messages
 
-All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`. A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
+All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation and joining (which uses `roomCode`). A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
 
 | Type             | Extra fields                                                        |
 | ---------------- | ------------------------------------------------------------------- |
 | create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards; no roomId |
-| join_room        | none                                                                |
+| join_room        | roomCode: six ASCII letters (no roomId)                             |
 | leave_room       | none                                                                |
 | start_match      | none                                                                |
 | contribute_nonce | nonce: 64 lowercase hexadecimal characters                          |
@@ -48,7 +48,7 @@ Example:
 
 - `ack`: accepted request ID.
 - `error`: request ID (null for unparseable messages), stable error code. No stack traces or internal state.
-- `room_state`: full personalized snapshot, including self, room revision, phase, public commitment/manifest and the engine's player-specific match view (null before the match starts).
+- `room_state`: full personalized snapshot, including self, room UUID, invite code, room revision, phase, public commitment/manifest and the engine's player-specific match view (null before the match starts).
 - `match_proof`: completed proof, sent only to the requesting member.
 
 The room revision orders lobby, handshake, readiness and game updates. The match revision is the engine concurrency token for plays and readiness. Mutating request IDs are tracked per session for the last 256 requests; an identical retry returns the original acknowledgement/error and the current snapshot without applying again. Reusing an ID with a different mutating command is rejected. Read-only sync and proof requests do not use this receipt cache.
@@ -57,7 +57,7 @@ The room revision orders lobby, handshake, readiness and game updates. The match
 
 Rooms process commands synchronously and entirely in memory. No database query or continuous tick is needed for a play. Full player-specific snapshots simplify recovery and privacy testing; measure their size and end-to-end latency before introducing deltas. A failed engine transition puts the room into a failed state rather than continuing.
 
-The WebSocket transport is reachable at `/ws`. Concurrent network stress testing is documented in [network benchmark](network-benchmark.md). The next milestones connect the client and authenticated account identity. Internal session handles are not transmitted; resume tokens are bearer credentials for guest sessions only. In-memory caps (1,000 rooms, 10,000 sessions) are defensive development limits, not a production capacity estimate. The current protocol does not prevent collusion, deliberate disconnects, or selective abandonment.
+The WebSocket transport is reachable at `/ws`. Concurrent network stress testing is documented in [network benchmark](network-benchmark.md). The next milestones connect the client and authenticated account identity. Internal session handles are not transmitted; resume tokens are bearer credentials for guest sessions only. In-memory caps (1,000 rooms, 10,000 sessions) are defensive development limits, not a production capacity estimate. Invite codes are shareable room locators, not authentication or a strong secret; existing transport rate limits apply to join attempts. Deploy the client and server together for the updated join envelope. The current protocol does not prevent collusion, deliberate disconnects, or selective abandonment.
 
 ## WebSocket transport
 

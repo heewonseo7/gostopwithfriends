@@ -110,8 +110,8 @@ it("joins, verifies the shuffle, resumes a seat, plays two rounds, and audits th
     type: "create_room",
     settings: { mode: "matgo", roundLimit: 2, bonusCards: true },
   });
-  const roomId = a.state().room!.roomId;
-  await b.send({ type: "join_room", roomId });
+  const { roomId, roomCode } = a.state().room!;
+  await b.send({ type: "join_room", roomCode: roomCode.toLowerCase() });
   await until(() => a.state().room?.players.length === 2);
   expect(a.state().room!.self).not.toBe(b.state().room!.self);
   expect(a.client.command({ type: "start_match", roomId })).toBe(true);

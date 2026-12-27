@@ -10,6 +10,7 @@ import { initialClientState } from "../lib/multiplayer.ts";
 
 const idleRoom: RoomSnapshot = {
   roomId: "room-test",
+  roomCode: "INVITE",
   roomRevision: 1,
   settings: { mode: "matgo", roundLimit: 1, bonusCards: false },
   phase: "lobby",
@@ -56,7 +57,7 @@ function lobby(busy: boolean) {
           setRounds: () => {},
           bonuses: true,
           setBonuses: () => {},
-          code: "invite",
+          code: "INVITE",
           setCode: () => {},
         },
       }),
@@ -82,6 +83,12 @@ describe("frontend screens", () => {
     const html = lobby(true);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Create room/);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Join room/);
+  });
+
+  it("shows the invite code rather than the internal match ID", () => {
+    const html = roomMarkup(idleRoom);
+    expect(html).toContain('value="INVITE"');
+    expect(html).not.toContain('value="room-test"');
   });
 
   it("only allows a connected host with a full room to start", () => {

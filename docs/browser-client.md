@@ -1,6 +1,6 @@
 # Browser client (phases 7.1–7.6)
 
-Run `pnpm dev` from the repository root, then open http://localhost:3000 in two independent browser tabs (three for Go-Stop). Create a room, copy the invite code, join from the other tabs, and start as host. The lobby is intentionally a functional development interface: card tiles use engine metadata plus any available local artwork.
+Run `pnpm dev` from the repository root, then open http://localhost:3000 in two independent browser tabs (three for Go-Stop). Create a room, copy the six-letter invite code, join from the other tabs, and start as host. The lobby allows guest play without signing in; advanced game settings are optional. Room codes are case-insensitive and distinct from the UUID used to verify a match. Card tiles use engine metadata plus any available local artwork.
 
 - The native WebSocket client uses `NEXT_PUBLIC_GAME_SERVER_URL` (default `http://localhost:3001`), translating an HTTP(S) origin to a WS(S) endpoint at `/ws`. Configure the public URL before building and allow the site's origin on the server. Use HTTPS for deployment; localhost is a secure context for development.
 - Each tab stores its guest resume token and retained fairness data in sessionStorage, scoped by endpoint. Reloading or reconnecting resumes the same server seat if it is still reserved. Duplicating a tab may copy its token; choose New guest in the duplicate. Guest sessions are not accounts and are not durable across server restarts.

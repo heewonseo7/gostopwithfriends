@@ -20,7 +20,12 @@ function fixture(mode: "matgo" | "gostop" = "matgo", options: RoomControllerOpti
   );
   const roomId = initial.roomId;
   function command(id: string, type: string, fields: object = {}, requestId?: string) {
-    return send(id, type, { roomId, ...fields }, requestId);
+    return send(
+      id,
+      type,
+      { ...(type === "join_room" ? { roomCode: initial.roomCode } : { roomId }), ...fields },
+      requestId,
+    );
   }
   function sync(id: string) {
     return snap(command(id, "sync"), id);
@@ -93,7 +98,12 @@ describe("authoritative rooms", () => {
       }),
       f.outsider,
     );
-    const joined = f.command(f.sessions[1]!, "join_room");
+    expect(f.initial.roomCode).toMatch(/^[A-Z]{6}$/);
+    expect(separate.roomCode).not.toBe(f.initial.roomCode);
+    expect(f.initial.roomId).not.toBe(f.initial.roomCode);
+    const joined = f.command(f.sessions[1]!, "join_room", {
+      roomCode: f.initial.roomCode.toLowerCase(),
+    });
     ok(joined);
     expect(joined.every((d) => d.sessionId !== f.outsider)).toBe(true);
     rejected(f.command(f.outsider, "sync"), "NOT_IN_ROOM");
@@ -473,6 +483,7 @@ describe("resource retention", () => {
     );
     expect(f.controller.nextDeadline()).toBeNull();
     rejected(f.command(f.host, "sync"), "ROOM_NOT_FOUND");
+    rejected(f.command(f.outsider, "join_room"), "ROOM_NOT_FOUND");
     expect(f.controller.expireIdleSessions()).toEqual([f.outsider]);
     time = 2499;
     expect(f.controller.expireIdleSessions()).toEqual([]);

@@ -11,17 +11,19 @@ export function AppShell({ session, children }: { session: GameSession; children
   return (
     <main className={room ? "game-shell" : "lobby-shell"} data-connection={state.connection}>
       <header>
-        <div className={styles["site-brand"]}>
-          <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
-            화
-          </span>
-          <span>
-            Go-Stop
-            <span className={styles["brand-korean"]} lang="ko">
-              고스톱
+        {room && (
+          <div className={styles["site-brand"]}>
+            <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
+              화
             </span>
-          </span>
-        </div>
+            <span>
+              Go-Stop
+              <span className={styles["brand-korean"]} lang="ko">
+                고스톱
+              </span>
+            </span>
+          </div>
+        )}
         {!room && (
           <a
             className={styles["account-link"]}
@@ -61,13 +63,11 @@ export function AppShell({ session, children }: { session: GameSession; children
       )}
       {children}
       <footer>
-        <Button
-          variant="quiet"
-          disabled={state.connection === "connected" || !!configurationError}
-          onClick={() => reconnect()}
-        >
-          Reconnect
-        </Button>
+        {state.connection !== "connected" && (
+          <Button variant="quiet" disabled={!!configurationError} onClick={() => reconnect()}>
+            Reconnect
+          </Button>
+        )}
         <Button
           variant="quiet"
           disabled={!!configurationError}

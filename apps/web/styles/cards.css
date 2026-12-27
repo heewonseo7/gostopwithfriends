@@ -111,7 +111,7 @@
 }
 .card-target .artwork-frame {
   box-shadow:
-    0 0 0 3px var(--ochre),
+    0 0 0 2px var(--highlight),
     0 4px 0 #153a5b66,
     0 5px 10px #25292236;
 }
@@ -126,8 +126,8 @@
   font-size: 10px;
   font-weight: 750;
   line-height: 1.15;
-  color: #583b16;
-  background: var(--ochre);
+  color: var(--highlight-ink);
+  background: var(--highlight);
 }
 .selected-label {
   color: white;
@@ -141,7 +141,7 @@
 }
 .card-target.card-arrival .artwork-frame {
   box-shadow:
-    0 0 0 3px var(--ochre),
+    0 0 0 2px var(--highlight),
     0 4px 0 #153a5b66;
 }
 .play-surface .card-tile,
@@ -164,7 +164,7 @@
   }
   .card-target:not(.card-selected):hover .artwork-frame {
     box-shadow:
-      0 0 0 3px var(--ochre),
+      0 0 0 2px var(--highlight),
       0 5px 0 #153a5b66,
       0 8px 14px #25292236;
   }

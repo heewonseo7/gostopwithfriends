@@ -544,7 +544,7 @@ summary:focus-visible,
   outline-offset: 3px;
 }
 .play-surface button:focus-visible {
-  outline-color: #f8df74;
+  outline-color: var(--highlight);
   outline-offset: 3px;
 }
 .actions button {
@@ -762,7 +762,7 @@ footer .muted {
   padding: 12px;
 }
 .room-summary-playing .room-details summary:focus-visible {
-  outline-color: var(--ochre);
+  outline-color: var(--highlight);
 }
 .game-shell:has(.room-summary-playing) {
   max-width: 1150px;

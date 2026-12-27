@@ -55,7 +55,7 @@
   top: 2px;
   width: 48px;
   height: 48px;
-  background: var(--ochre);
+  background: var(--sun);
   border-radius: 50%;
 }
 .hero-card {
@@ -144,7 +144,7 @@
   }
 }
 .mode-tile:has(input:focus-visible) {
-  outline: 2px solid var(--ochre);
+  outline: 2px solid var(--highlight);
   outline-offset: 3px;
 }
 .host .create {
@@ -253,7 +253,7 @@
   color: var(--ink);
 }
 .lobby :is(button, input, summary):focus-visible {
-  outline-color: var(--ochre);
+  outline-color: var(--highlight);
 }
 .account-drawer :global(.account-panel) :is(button, input):focus-visible {
   outline-color: var(--focus);

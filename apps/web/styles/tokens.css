@@ -1,4 +1,4 @@
-/* Billiard-blue felt tabletop with vermilion and muted golden accents. */
+/* Billiard-blue felt tabletop with vermilion and cool-white interaction highlights. */
 :root {
   --page-bg: #2b76b6;
   --table-bg: #2c77b7;
@@ -17,7 +17,9 @@
   --line: #deddd3;
   --surface: #fffefa;
   --card-face: #fffdfa;
-  --ochre: #f5d78d;
+  --highlight: #e4f1fc;
+  --highlight-ink: #233d58;
+  --sun: #f5d78d;
   --sage: #d8e7d5;
   --blue: #e0eef3;
   --focus: #255b88;

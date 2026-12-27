@@ -1,0 +1,195 @@
+/* Shared physical pieces: 3:5 artwork, consistent edges and readable states. */
+.artwork-frame {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 3 / 5;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--card-face);
+  border: 1px solid #cdc9bc;
+  border-radius: 6px;
+}
+.artwork-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  user-select: none;
+}
+.artwork-placeholder {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 4px;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.artwork-frame[data-side="back"] {
+  background: #a83c32;
+  border-color: #e6c9a1;
+}
+.artwork-frame[data-side="back"] .artwork-placeholder {
+  color: #fff5d8;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  background: repeating-linear-gradient(135deg, #ffffff0c 0 2px, transparent 2px 7px);
+  border: 2px solid #f3d9a7;
+  outline: 1px solid #75291e;
+  outline-offset: -4px;
+  margin: 3px;
+}
+.stock-back {
+  display: block;
+  width: 38px;
+  position: relative;
+  box-shadow:
+    2px 2px 0 #ddcbb2,
+    4px 4px 0 #8b3029;
+  border-radius: 6px;
+}
+.card-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 6px;
+  width: 86px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.card-tile .artwork-frame {
+  padding: 3px;
+  box-shadow:
+    0 3px 0 #b8b1a5,
+    0 4px 6px #2529222b;
+  transition:
+    transform var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 2px;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.card-meta small:first-child {
+  font-weight: 700;
+}
+.play-surface .card-meta {
+  color: #f0f5e9;
+}
+.card-interactive {
+  cursor: pointer;
+}
+.card-interactive:active .artwork-frame {
+  transform: translateY(1px);
+}
+.card-interactive.card-selected .artwork-frame {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 3px var(--pine),
+    0 5px 0 #b8b1a5,
+    0 8px 14px #25292236;
+}
+.card-target .artwork-frame {
+  box-shadow:
+    0 0 0 3px var(--ochre),
+    0 4px 0 #b8b1a5,
+    0 5px 10px #25292236;
+}
+.card-choice {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  border-radius: 3px;
+  padding: 3px 2px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.15;
+  color: #583b16;
+  background: var(--ochre);
+}
+.selected-label {
+  color: white;
+  background: var(--pine);
+  transform: translateY(-5px);
+}
+.card-arrival .artwork-frame {
+  box-shadow:
+    0 0 0 2px #8db99a,
+    0 3px 0 #b8b1a5;
+}
+.card-target.card-arrival .artwork-frame {
+  box-shadow:
+    0 0 0 3px var(--ochre),
+    0 4px 0 #b8b1a5;
+}
+.play-surface .card-tile,
+.hand-area .card-tile {
+  width: 100%;
+  max-width: 98px;
+}
+.capture-category .card-tile,
+.feedback-group .card-tile {
+  width: 64px;
+  font-size: 11px;
+}
+@media (hover: hover) {
+  .card-interactive:not(.card-selected):hover .artwork-frame {
+    transform: translateY(-4px);
+    box-shadow:
+      0 0 0 2px var(--pine),
+      0 5px 0 #b8b1a5,
+      0 8px 14px #2529222b;
+  }
+  .card-target:not(.card-selected):hover .artwork-frame {
+    box-shadow:
+      0 0 0 3px var(--ochre),
+      0 5px 0 #b8b1a5,
+      0 8px 14px #25292236;
+  }
+}
+@media (max-width: 640px) {
+  .card-tile {
+    font-size: 11px;
+  }
+  .card-tile .artwork-frame {
+    padding: 2px;
+  }
+  .card-choice {
+    font-size: 9px;
+    left: 2px;
+    right: 2px;
+  }
+  .capture-category .card-tile,
+  .feedback-group .card-tile {
+    width: 58px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-tile .artwork-frame {
+    transition: none;
+  }
+  .card-interactive .artwork-frame,
+  .card-interactive.card-selected .artwork-frame,
+  .card-interactive:not(.card-selected):hover .artwork-frame,
+  .selected-label {
+    transform: none;
+  }
+}

@@ -17,13 +17,25 @@ export function ArtworkProvider({
   return <ArtworkContext.Provider value={manifest}>{children}</ArtworkContext.Provider>;
 }
 
-function ArtworkImage({ id, label, fallback }: { id: string; label: string; fallback: ReactNode }) {
+type ArtworkSide = { side: "front"; id: string; label: string } | { side: "back" };
+
+export function HwatuArtwork(props: ArtworkSide) {
+  const { side } = props;
+  const id = props.side === "front" ? props.id : CARD_BACK_ID;
+  const label = props.side === "front" ? props.label : "";
+  const fallback =
+    props.side === "front" ? <strong>{label || "Hwatu"}</strong> : <strong>HWATU</strong>;
   const available = useContext(ArtworkContext);
   const src = artworkUrl(id, available);
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src !== null && src !== failed;
   return (
-    <span className="artwork-frame" data-artwork={showImage ? "image" : "fallback"}>
+    <span
+      className="artwork-frame"
+      data-side={side}
+      data-artwork={showImage ? "image" : "fallback"}
+      aria-hidden={side === "back" ? true : undefined}
+    >
       {showImage ? (
         // Direct local static exports are already optimized. No remote loaders or SVG inlining.
         <img
@@ -31,7 +43,7 @@ function ArtworkImage({ id, label, fallback }: { id: string; label: string; fall
           alt={label}
           width={CARD_ARTWORK_ASPECT.width}
           height={CARD_ARTWORK_ASPECT.height}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           draggable={false}
           onError={() => setFailed(src)}
@@ -44,13 +56,13 @@ function ArtworkImage({ id, label, fallback }: { id: string; label: string; fall
 }
 
 export function CardArtwork({ id, label }: { id: string; label: string }) {
-  return <ArtworkImage id={id} label={label} fallback={<strong>{label}</strong>} />;
+  return <HwatuArtwork side="front" id={id} label={label} />;
 }
 
 export function CardBack() {
   return (
     <span className="stock-back" aria-hidden="true">
-      <ArtworkImage id={CARD_BACK_ID} label="" fallback={<strong>HWATU</strong>} />
+      <HwatuArtwork side="back" />
     </span>
   );
 }

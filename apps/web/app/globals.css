@@ -147,23 +147,6 @@ select:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
 }
-.card-tile {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  width: 106px;
-  min-height: 115px;
-  border-radius: 7px;
-  border: 1px solid #b6c2b4;
-  background: #f8faf5;
-  padding: 9px;
-  font-size: 13px;
-  overflow-wrap: anywhere;
-}
-.card-tile small {
-  color: var(--muted);
-}
 .capture {
   display: flex;
   flex-direction: column;
@@ -210,38 +193,6 @@ footer {
 .pending-card {
   display: grid;
   gap: 6px;
-}
-.card-tile {
-  color: #20342e;
-  font-weight: 400;
-  text-align: left;
-  align-self: stretch;
-}
-.card-interactive {
-  cursor: pointer;
-  border: 2px solid #86ad8e;
-  padding: 8px;
-}
-.card-interactive:hover {
-  border-color: #2a8251;
-  background: #e6f4e9;
-}
-.card-interactive.card-selected {
-  border-color: #147d46;
-  outline: 2px solid #147d46;
-  background: #e3f3e6;
-}
-.card-interactive.card-target {
-  border-color: #f0c46f;
-  background: #fff5df;
-}
-.card-interactive.card-target:hover {
-  background: #ffe6b1;
-}
-.card-choice {
-  font-size: 11px;
-  font-weight: 700;
-  color: #60420d;
 }
 .hand-area {
   display: grid;
@@ -331,15 +282,6 @@ footer {
 }
 .capture-category-heading > strong {
   font-size: 13px;
-}
-.capture-category .card-tile {
-  width: 88px;
-  min-height: 99px;
-  padding: 7px;
-  font-size: 11px;
-}
-.capture-category .card-tile small {
-  font-size: 10px;
 }
 .capture-category .cards {
   gap: 5px;
@@ -431,12 +373,6 @@ footer {
   align-items: start;
   gap: 12px;
 }
-.feedback-group .card-tile {
-  width: 86px;
-  min-height: 94px;
-  padding: 7px;
-  font-size: 11px;
-}
 .feedback-group h4 {
   font-size: 12px;
   color: #526b5b;
@@ -479,12 +415,6 @@ footer {
 .transfer-feedback {
   color: #245241;
   font-weight: 600;
-}
-.card-tile.card-arrival {
-  box-shadow: 0 0 0 2px #65a777;
-}
-.card-target.card-arrival {
-  box-shadow: 0 0 0 2px #f0c46f;
 }
 .card-arrival-animate {
   animation: capture-in 260ms ease-out both;
@@ -539,51 +469,10 @@ footer {
   }
 }
 
-/* All exports share a 3:5 face frame. Metadata and selection stay outside the image. */
-.artwork-frame {
-  display: grid;
-  width: 100%;
-  aspect-ratio: 3 / 5;
-  min-width: 0;
-  position: relative;
-  overflow: hidden;
-  background: #edf1e9;
-  border: 1px solid #b6c2b4;
-  border-radius: 4px;
-}
-.artwork-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  object-fit: contain;
-}
-.artwork-placeholder {
-  display: grid;
-  place-content: center;
-  text-align: center;
-  padding: 4px;
-  font-size: inherit;
-  overflow-wrap: anywhere;
-  color: #20342e;
-}
 .stock-display {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.stock-back {
-  display: block;
-  width: 35px;
-}
-.stock-back .artwork-frame {
-  border-color: #81a78a;
-  background: #173b2c;
-}
-.stock-back .artwork-placeholder {
-  font-size: 7px;
-  color: #d5e1d4;
 }
 
 /* Responsive board: all cards wrap, including a full Matgo hand. */
@@ -632,28 +521,6 @@ main {
   grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
   align-items: stretch;
 }
-.play-surface .card-tile,
-.hand-area .card-tile {
-  width: 100%;
-  max-width: 106px;
-  min-width: 0;
-  min-height: 0;
-  padding: 6px;
-  gap: 5px;
-}
-.card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  line-height: 1.3;
-}
-.card-tile small,
-.muted {
-  color: #526258;
-}
-.selected-label {
-  color: #145c34;
-}
 button,
 input:not([type="checkbox"]),
 select {
@@ -679,10 +546,6 @@ summary:focus-visible,
   outline-color: #f8df74;
   outline-offset: 3px;
 }
-.card-interactive.card-selected:focus-visible {
-  outline: 3px solid #184b85;
-  outline-offset: 3px;
-}
 .actions button {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -693,12 +556,6 @@ summary:focus-visible,
   }
   .capture-scores > .room-heading {
     grid-column: 1 / -1;
-  }
-  .capture-category .card-tile {
-    width: 70px;
-    min-height: 0;
-    padding: 4px;
-    gap: 4px;
   }
 }
 @media (max-width: 640px) {
@@ -733,27 +590,10 @@ summary:focus-visible,
     grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
     gap: 6px;
   }
-  .play-surface .card-tile,
-  .hand-area .card-tile {
-    max-width: 88px;
-    padding: 4px;
-    gap: 3px;
-    font-size: 11px;
-  }
-  .card-choice {
-    font-size: 10px;
-  }
   .capture-player,
   .capture-category,
   .turn-feedback {
     padding: 8px;
-  }
-  .capture-category .card-tile,
-  .feedback-group .card-tile {
-    width: 65px;
-    min-height: 0;
-    padding: 4px;
-    gap: 4px;
   }
   .score-facts div {
     padding: 6px 8px;
@@ -825,9 +665,6 @@ select {
     inset 0 0 0 1px #7da28e55,
     inset 0 3px 12px #142e2922;
   min-height: 220px;
-}
-.artwork-frame {
-  background: #fffdf5;
 }
 .board-prompt {
   border-radius: 8px;

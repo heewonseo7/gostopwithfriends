@@ -7,8 +7,8 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { CARDS, BONUS_CARDS } from "../../../packages/engine/src/cards.ts";
 import { artworkEntries, artworkUrl, CARD_BACK_ID, CARD_ARTWORK_ASPECT } from "../lib/artwork.ts";
 import { readArtworkInventory } from "../lib/artwork-inventory.ts";
-import { ArtworkProvider, CardBack } from "../components/artwork.tsx";
-import { Cards } from "../components/cards.tsx";
+import { ArtworkProvider, CardBack, HwatuArtwork } from "../components/artwork.tsx";
+import { Cards, CardTile } from "../components/cards.tsx";
 
 let directory: string;
 beforeEach(() => {
@@ -162,4 +162,34 @@ it("describes interactive cards with unique visible metadata and non-color selec
   expect(html).toContain(">Selected</span>");
   expect(html).toContain(`aria-label="Capture ${card.name}"`);
   expect(html).toContain(">Capture</span>");
+});
+
+it("renders the shared back without a hidden face or private identity", () => {
+  const html = renderToStaticMarkup(
+    createElement(ArtworkProvider, {
+      manifest: { [card.id]: card.artwork, "card-back": "card-back.svg" },
+      children: createElement(HwatuArtwork, { side: "back" }),
+    }),
+  );
+  expect(html).toContain('data-side="back"');
+  expect(html).toContain('aria-hidden="true"');
+  expect(html).toContain('src="/assets/cards/card-back.svg"');
+  expect(html).not.toContain(card.id);
+  expect(html).not.toContain(card.name);
+  expect(html).not.toContain("data-card-id");
+});
+
+it("renders standalone public cards with a stable front aspect and arrival state", () => {
+  const html = renderToStaticMarkup(
+    createElement(ArtworkProvider, {
+      manifest: { [card.id]: card.artwork },
+      children: createElement(CardTile, { id: card.id, arrived: true, arrivalAnimation: true }),
+    }),
+  );
+  expect(html).toContain('data-side="front"');
+  expect(html).toContain('loading="eager"');
+  expect(html).toContain('data-arrival="true"');
+  expect(html).toContain("card-arrival-animate");
+  expect(html).not.toContain("<button");
+  expect(html).not.toContain("card-back");
 });

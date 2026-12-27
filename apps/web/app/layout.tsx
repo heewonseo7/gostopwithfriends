@@ -1,5 +1,6 @@
 import "../styles/tokens.css";
 import "./globals.css";
+import "../styles/cards.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { join } from "node:path";

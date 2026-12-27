@@ -31,6 +31,63 @@ function CardFace({
   );
 }
 
+export function CardTile({
+  id,
+  testId,
+  onSelect,
+  selected = false,
+  target = false,
+  cupAsPi = false,
+  arrived = false,
+  arrivalAnimation = false,
+}: {
+  id: string;
+  testId?: string | undefined;
+  onSelect?: ((id: string, keyboard: boolean) => void) | undefined;
+  selected?: boolean;
+  target?: boolean;
+  cupAsPi?: boolean;
+  arrived?: boolean;
+  arrivalAnimation?: boolean;
+}) {
+  const descriptionId = useId();
+  const classes = [
+    "card-tile",
+    onSelect && "card-interactive",
+    onSelect && selected && "card-selected",
+    onSelect && target && "card-target",
+    arrived && "card-arrival",
+    arrived && arrivalAnimation && "card-arrival-animate",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const shared = {
+    className: classes,
+    "data-testid": testId,
+    "data-card-id": id,
+    "data-arrival": arrived ? "true" : undefined,
+  };
+
+  return onSelect ? (
+    <button
+      type="button"
+      {...shared}
+      aria-label={`${target ? "Capture" : "Select"} ${cardName(id)}`}
+      aria-pressed={target ? undefined : selected}
+      aria-describedby={descriptionId}
+      onClick={(event) => onSelect(id, event.detail === 0)}
+    >
+      <CardFace id={id} cupAsPi={cupAsPi} descriptionId={descriptionId} />
+      {target && <span className="card-choice">Capture</span>}
+      {selected && !target && <span className="card-choice selected-label">Selected</span>}
+    </button>
+  ) : (
+    <div {...shared}>
+      <CardFace id={id} cupAsPi={cupAsPi} />
+    </div>
+  );
+}
+
 export function Cards({
   ids,
   testId,
@@ -52,51 +109,24 @@ export function Cards({
   arrivals?: ReadonlySet<string>;
   arrivalAnimation?: boolean;
 }) {
-  const groupId = useId();
   return (
     <div className="cards">
       {ids.length === 0 ? (
         <span className="muted">None</span>
       ) : (
-        ids.map((id) => {
-          const enabled = interactive?.has(id) && onSelect;
-          const isSelected = selected === id;
-          const descriptionId = `${groupId}-${id}`;
-          const arrived = arrivals?.has(id);
-          const arrivalClass = arrived
-            ? ` card-arrival${arrivalAnimation ? " card-arrival-animate" : ""}`
-            : "";
-          return enabled ? (
-            <button
-              type="button"
-              className={`card-tile card-interactive${isSelected ? " card-selected" : ""}${target ? " card-target" : ""}${arrivalClass}`}
-              key={id}
-              data-testid={testId}
-              data-card-id={id}
-              data-arrival={arrived ? "true" : undefined}
-              aria-label={`${target ? "Capture" : "Select"} ${cardName(id)}`}
-              aria-pressed={target ? undefined : isSelected}
-              aria-describedby={descriptionId}
-              onClick={(event) => onSelect(id, event.detail === 0)}
-            >
-              <CardFace id={id} cupAsPi={cupAsPi} descriptionId={descriptionId} />
-              {target && <span className="card-choice">Capture</span>}
-              {isSelected && !target && (
-                <span className="card-choice selected-label">Selected</span>
-              )}
-            </button>
-          ) : (
-            <div
-              className={`card-tile${arrivalClass}`}
-              key={id}
-              data-testid={testId}
-              data-card-id={id}
-              data-arrival={arrived ? "true" : undefined}
-            >
-              <CardFace id={id} cupAsPi={cupAsPi} />
-            </div>
-          );
-        })
+        ids.map((id) => (
+          <CardTile
+            key={id}
+            id={id}
+            testId={testId}
+            onSelect={interactive?.has(id) ? onSelect : undefined}
+            selected={selected === id}
+            target={target}
+            cupAsPi={cupAsPi}
+            arrived={arrivals?.has(id) ?? false}
+            arrivalAnimation={arrivalAnimation}
+          />
+        ))
       )}
     </div>
   );

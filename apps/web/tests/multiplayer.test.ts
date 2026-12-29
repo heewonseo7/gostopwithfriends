@@ -335,3 +335,23 @@ it("cancels a queue and resumes an interrupted search only as an idle session", 
   });
   expect(a.state().room?.phase).toBe("lobby");
 });
+
+it.each(["matgo", "gostop"] as const)(
+  "starts %s practice with a verified manifest and no account lookup",
+  async (mode) => {
+    let requested = false;
+    const a = guest(memoryStorage(), async () => {
+      requested = true;
+      return null;
+    });
+    await until(() => a.state().connection === "connected");
+    await a.send({ type: "start_practice", settings: { mode, bonusCards: true, roundLimit: 1 } });
+    await until(() => a.state().room?.view && a.state().pending === null);
+    const { room, retainedManifest } = a.state();
+    expect(requested).toBe(false);
+    expect(room?.botPlayers).toHaveLength(mode === "matgo" ? 1 : 2);
+    expect(room?.manifestHash).toBe(fingerprintStartManifest(retainedManifest!));
+    expect(room?.view?.round).not.toHaveProperty("deck");
+    expect(room?.view?.round.players.every((p) => !("hand" in p))).toBe(true);
+  },
+);

@@ -53,3 +53,21 @@ In one 32-room run before and after this change:
 | All-views p99 ms |  160.1 | 169.0 |
 
 The observed throughput increase was about 28%, but deals varied and tail latency did not universally improve. The event loop approached saturation at 32 and 128 rooms under back-to-back actions. Next performance work should profile the engine and replay path, reduce repeated history/snapshot serialization (possibly revisioned deltas), test realistic player pacing, and measure deployed network latency. Do not weaken authoritative validation for performance.
+
+## Comparing the practice and table changes
+
+The same machine ran the baseline at `aeeedcc` and the updated server. Node 24.24.0 ran the server in a separate process on Linux x64. Each row is a single run with four warmup rooms and fresh shuffles. Both modes used bonus cards. The continuous runs used three rounds per room with no think delay.
+
+| Workload                                      | Clients | Actions | Actions/s | All-views p50 ms | p95 ms | p99 ms |
+| --------------------------------------------- | ------: | ------: | --------: | ---------------: | -----: | -----: |
+| 32 rooms before                               |      80 |    1855 |       556 |             45.8 |   90.8 |  144.1 |
+| 32 rooms after                                |      80 |    1972 |       983 |             22.2 |   72.4 |   97.5 |
+| 128 rooms before                              |     320 |    7563 |       668 |            150.2 |  270.1 |  321.9 |
+| 128 rooms after                               |     320 |    7581 |       828 |            123.7 |  232.1 |  268.5 |
+| 128 rooms after, 1 round, 1 s between actions |     320 |    2429 |        85 |             14.2 |   93.3 |  183.7 |
+
+All 448 matches in these five runs passed proof checks and released room, session and socket state. The paced run used `pnpm multiplayer:benchmark --rooms 128 --rounds 1 --think-ms 1000 --bonuses`. The harness simulates connected clients. It does not exercise the server bot scheduler, remote storage, the public internet or browser rendering.
+
+The controller now tracks the earliest deadline with an indexed heap. A move updates one room in logarithmic time and finding the next timer takes constant time. Pausing or removing a room removes its entry. An independent randomized test compares the index with a full scan. The engine groups cards by month, counts tags once per scoring calculation, and reuses the detached round view when constructing a match view. All state validation, separate hands and proof replay remain enabled.
+
+The 128-room continuous workload still occupied the event loop 99.9% of the time. The paced run used 20.7%. Treat these results as a local comparison only. Repeat against a staging server with realistic round trips, delayed readers, reconnects and long histories before choosing capacity. A production deployment with multiple processes needs room affinity, shared matchmaking and a recovery strategy for in-memory matches.

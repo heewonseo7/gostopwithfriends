@@ -1,3 +1,4 @@
+import { verifyFairMatch } from "../src/fairness.ts";
 import { describe, expect, it } from "vitest";
 import { createRoomController } from "../src/rooms.ts";
 import type { Delivery, RoomControllerOptions } from "../src/rooms.ts";
@@ -184,5 +185,130 @@ describe("public matchmaking", () => {
       reason: "waiting",
     });
     expect(c.nextDeadline()).toBe(200);
+  });
+});
+
+describe("opt-in bot tables", () => {
+  it.each(["matgo", "gostop"] as const)(
+    "plays %s through two rounds with private hands, pauses and a replayable proof",
+    (mode) => {
+      let time = 0;
+      const history: unknown[] = [];
+      const { c, send, open } = fixture({
+        now: () => time,
+        recordResults: (rows) => history.push(rows),
+      });
+      const a = open(),
+        outsider = open();
+      const start = { settings: { mode, roundLimit: 2, bonusCards: true } };
+      const first = snapshot(send(a, "start_practice", start, null, "once"), a);
+      const { roomId } = first;
+      expect(first.botPlayers).toHaveLength(mode === "matgo" ? 1 : 2);
+      expect(first.players).toEqual([first.self, ...first.botPlayers!]);
+      expect(first.contributed).toEqual(first.botPlayers);
+      expect(snapshot(send(a, "start_practice", start, null, "once"), a)).toEqual(first);
+      expect(send(outsider, "join_room", { roomCode: first.roomCode })[0]?.message).toMatchObject({
+        code: "WRONG_PHASE",
+      });
+      expect(send(outsider, "sync", { roomId })[0]?.message).toMatchObject({ code: "NOT_IN_ROOM" });
+      const sealed = snapshot(send(a, "contribute_nonce", { roomId, nonce: "01".repeat(32) }), a);
+      expect(sealed.acknowledged).toEqual(first.botPlayers);
+      let room = snapshot(send(a, "ack_start", { roomId, manifestHash: sealed.manifestHash }), a);
+      let paused = false;
+      for (let i = 0; i < 150 && room.phase !== "finished"; i++) {
+        const { revision, round, legalActions } = room.view!;
+        expect(round).not.toHaveProperty("deck");
+        expect(round.players.every((p) => !("hand" in p))).toBe(true);
+        if (room.phase === "round_over") {
+          expect(room.readyNext).toEqual(room.botPlayers);
+          room = snapshot(send(a, "ready_next", { roomId, revision }), a);
+        } else if (round.currentPlayer === room.self) {
+          room = snapshot(
+            send(a, "play_action", {
+              roomId,
+              revision,
+              action: legalActions.find((x) => x.type === "stop") ?? legalActions[0],
+            }),
+            a,
+          );
+        } else {
+          expect(legalActions).toEqual([]);
+          expect(
+            send(a, "play_action", { roomId, revision, action: { type: "stop" } })[0]?.message,
+          ).toMatchObject({ code: "ILLEGAL_ACTION" });
+          if (!paused) {
+            time += 50;
+            c.disconnectSession(a);
+            expect(c.nextDeadline()).toBeNull();
+            time += 10000;
+            expect(c.expireDeadlines()).toEqual([]);
+            expect(snapshot(c.resumeSession(a), a).view?.revision).toBe(revision);
+            paused = true;
+          }
+          time = c.nextDeadline()! - 1;
+          expect(c.expireDeadlines()).toEqual([]);
+          time++;
+          const events = c.expireDeadlines();
+          expect(events.map((e) => e.sessionId)).toEqual([a]);
+          room = snapshot(events, a);
+          expect(room.view!.revision).toBe(revision + 1);
+        }
+      }
+      expect(room.phase).toBe("finished");
+      const proof = send(a, "get_proof", { roomId })[1]!.message;
+      if (proof.type !== "match_proof") throw new Error("Missing practice proof");
+      expect(verifyFairMatch(proof.proof, sealed.manifest)).toMatchObject({
+        verified: true,
+        anchored: true,
+        rounds: 2,
+      });
+      expect(history).toEqual([]);
+      send(a, "leave_room", { roomId });
+      expect(c.nextDeadline()).toBeNull();
+      expect(c.diagnostics().rooms).toBe(0);
+    },
+  );
+  it("only the host can fill the third seat, and bot results stay out of account history", () => {
+    const history: unknown[] = [];
+    const { send, open } = fixture({ recordResults: (rows) => history.push(rows) });
+    const a = open(),
+      b = open();
+    const { roomCode, roomId } = snapshot(
+      send(a, "create_room", { settings: { ...settings, mode: "gostop" } }, "acct-a"),
+      a,
+    );
+    expect(send(a, "start_with_bot", { roomId })[0]?.message).toMatchObject({
+      code: "WRONG_PHASE",
+    });
+    send(b, "join_room", { roomCode }, "acct-b");
+    expect(send(b, "start_with_bot", { roomId })[0]?.message).toMatchObject({ code: "NOT_HOST" });
+    const deals = send(a, "start_with_bot", { roomId });
+    expect(snapshot(deals, b).botPlayers).toHaveLength(1);
+    send(a, "contribute_nonce", { roomId, nonce: "01".repeat(32) });
+    const { manifestHash } = snapshot(
+      send(b, "contribute_nonce", { roomId, nonce: "02".repeat(32) }),
+      a,
+    );
+    send(a, "ack_start", { roomId, manifestHash });
+    const started = send(b, "ack_start", { roomId, manifestHash });
+    const room = snapshot(started, a);
+    expect(snapshot(started, b).view!.round.hand).not.toEqual(room.view!.round.hand);
+    expect(
+      snapshot(send(a, "forfeit_match", { roomId, revision: room.view!.revision }), b).phase,
+    ).toBe("forfeited");
+    expect(history).toEqual([]);
+  });
+  it("rejects queue conflicts, forged seats and tokens on practice requests", () => {
+    const { open, send } = fixture();
+    const a = open();
+    for (const extra of [{ botPlayers: ["a"] }, { accessToken: "a.b.c" }, { player: "b" }]) {
+      expect(send(a, "start_practice", { settings, ...extra })[0]?.message).toMatchObject({
+        type: "error",
+      });
+    }
+    send(a, "join_queue", { mode: "matgo" });
+    expect(send(a, "start_practice", { settings })[0]?.message).toMatchObject({
+      code: "ALREADY_QUEUED",
+    });
   });
 });

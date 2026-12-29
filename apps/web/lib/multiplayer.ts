@@ -121,6 +121,13 @@ function decode(text: unknown): ServerMessage {
         typeof r.host === "string" &&
         Array.isArray(r.players) &&
         r.players.includes(r.self) &&
+        (r.botPlayers === undefined ||
+          (Array.isArray(r.botPlayers) &&
+            !r.matchmade &&
+            !r.botPlayers.includes(r.self) &&
+            r.botPlayers.every(
+              (id: unknown) => typeof id === "string" && r.players.includes(id),
+            ))) &&
         [
           "lobby",
           "contributing",
@@ -441,6 +448,7 @@ export function createGuestClient(options: Options) {
         if (
           !expectedRoom &&
           pending?.command.type !== "create_room" &&
+          pending?.command.type !== "start_practice" &&
           pending?.command.type !== "join_room" &&
           pending?.command.type !== "join_queue" &&
           !state.queue

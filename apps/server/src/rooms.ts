@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, randomBytes, randomInt } from "node:crypto";
 import { decodeClientMessage, PROTOCOL_VERSION } from "../../../packages/protocol/src/index.ts";
 import type {
   ClientMessage,
@@ -13,6 +13,8 @@ import type {
 } from "../../../packages/protocol/src/index.ts";
 import { createFairMatch, fingerprintStartManifest } from "./fairness.ts";
 import { positiveLimit, TokenBucket } from "./limits.ts";
+import { chooseBotAction } from "../../../packages/bots/src/index.ts";
+import { Deadlines } from "./deadlines.ts";
 import { allocateRoomCode } from "./room-codes.ts";
 import type { MatchResultRow } from "./accounts.ts";
 
@@ -56,6 +58,7 @@ interface Room {
   readonly matchmade: boolean;
   host: string;
   readonly members: string[];
+  bots: string[];
   revision: number;
   retentionDeadline: number | null;
   phase: RoomPhase;
@@ -119,11 +122,14 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   const rooms = new Map<string, Room>();
   const roomIdsByCode = new Map<string, string>();
   const queue = new Map<string, QueueEntry>();
+  const deadlines = new Deadlines<Room | string>();
   function removeRoom(room: Room) {
+    deadlines.set(room, null);
     rooms.delete(room.id);
     roomIdsByCode.delete(room.code);
   }
   const seat = (id: string) => sessions.get(id)!.player;
+  const playersOf = (room: Room) => [...room.members.map(seat), ...room.bots];
   function roomById(id: string): Room {
     const room = rooms.get(id);
     if (!room) return fail("ROOM_NOT_FOUND");
@@ -141,6 +147,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     if (room.phase === "lobby") room.retentionDeadline = now() + lobbyIdleMs;
     else if (terminal(room)) room.retentionDeadline ??= now() + terminalRetentionMs;
     else room.retentionDeadline = null;
+    deadlines.set(room, room.retentionDeadline ?? room.clock?.deadline ?? null);
   }
   function expireRoom(room: Room): Delivery[] {
     if (room.retentionDeadline === null || now() < room.retentionDeadline) return [];
@@ -161,7 +168,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     return deliveries;
   }
   function pendingPlayers(room: Room): string[] {
-    const players = room.members.map(seat);
+    const players = playersOf(room);
     switch (room.phase) {
       case "contributing":
         return players.filter((p) => !room.contributed.has(p));
@@ -176,9 +183,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     }
   }
   function refreshClock(room: Room) {
-    refreshRetention(room);
     if (room.phase === "lobby" || terminal(room)) {
       room.clock = null;
+      refreshRetention(room);
       return;
     }
     const kind = room.phase as DecisionClock["kind"];
@@ -187,7 +194,14 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     const paused = room.members.some((id) => !sessions.get(id)?.connected);
     const time = now();
     if (room.clock?.key !== key) {
-      const duration = kind === "playing" ? turnMs : kind === "round_over" ? readyMs : handshakeMs;
+      const botTurn = kind === "playing" && room.bots.includes(room.fair!.status().currentPlayer);
+      const duration = botTurn
+        ? 850
+        : kind === "playing"
+          ? turnMs
+          : kind === "round_over"
+            ? readyMs
+            : handshakeMs;
       room.clock = { kind, key, remainingMs: duration, deadline: paused ? null : time + duration };
     } else if (paused && room.clock.deadline !== null) {
       room.clock.remainingMs = Math.max(0, room.clock.deadline - time);
@@ -195,6 +209,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     } else if (!paused && room.clock.deadline === null) {
       room.clock.deadline = time + room.clock.remainingMs;
     }
+    refreshRetention(room);
   }
   function clockView(room: Room): DecisionClock | null {
     const clock = room.clock;
@@ -211,6 +226,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function recordTerminal(room: Room) {
     if (
+      room.bots.length > 0 ||
       room.resultRecorded ||
       !options.recordResults ||
       (room.phase !== "finished" && room.phase !== "forfeited")
@@ -249,7 +265,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     }
   }
   function endForfeit(room: Room, forfeited: string[], reason: ForfeitOutcome["reason"]) {
-    const players = room.members.map(seat);
+    const players = playersOf(room);
     const revision = room.fair!.status().revision;
     room.forfeit = {
       reason,
@@ -264,6 +280,23 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function settleDeadline(room: Room): boolean {
     if (!room.clock || room.clock.deadline === null || now() < room.clock.deadline) return false;
+    if (room.phase === "playing" && room.bots.includes(room.fair!.status().currentPlayer)) {
+      try {
+        engineTransition(room, () => {
+          const fair = room.fair!;
+          const { currentPlayer, revision } = fair.status();
+          const action = chooseBotAction(fair.view(currentPlayer).round, randomInt);
+          fair.apply(currentPlayer, revision, action);
+          updatePhase(room);
+        });
+        refreshClock(room);
+        room.revision++;
+      } catch (error) {
+        // engineTransition already closed this room. Other tables must keep ticking.
+        if (!(error instanceof RoomError)) throw error;
+      }
+      return true;
+    }
     if (room.phase === "contributing" || room.phase === "awaiting_start_ack") {
       room.phase = "failed";
       room.failureReason = "handshake_timeout";
@@ -292,7 +325,8 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       clock: clockView(room),
       forfeit: room.forfeit ? structuredClone(room.forfeit) : null,
       host: seat(room.host),
-      players: room.members.map(seat),
+      players: playersOf(room),
+      ...(room.bots.length ? { botPlayers: [...room.bots] } : {}),
       disconnected: room.members.filter((id) => !sessions.get(id)?.connected).map(seat),
       self: player,
       contributed: [...room.contributed],
@@ -329,6 +363,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function removeFromQueue(id: string) {
     if (queue.delete(id)) {
+      deadlines.set(id, null);
       const session = sessions.get(id);
       if (session) session.idleSince = now();
     }
@@ -344,6 +379,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       matchmade,
       host: members[0]!,
       members,
+      bots: [],
       revision: 1,
       retentionDeadline: now() + lobbyIdleMs,
       phase: "lobby",
@@ -359,13 +395,22 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       readyNext: new Set(),
     };
   }
-  function beginMatch(room: Room) {
-    room.fair = createFairMatch(room.id, { ...room.settings, players: room.members.map(seat) });
+  function beginMatch(room: Room, botCount = 0) {
+    const bots = Array.from({ length: botCount }, () => "bot-" + randomUUID());
+    const fair = createFairMatch(room.id, {
+      ...room.settings,
+      players: [...room.members.map(seat), ...bots],
+    });
+    for (const bot of bots) fair.contribute(bot, randomBytes(32).toString("hex"));
+    room.fair = fair;
+    room.bots = bots;
+    for (const bot of bots) room.contributed.add(bot);
     room.phase = "contributing";
     refreshClock(room);
   }
   function registerRoom(room: Room, accounts: (string | null)[]) {
     rooms.set(room.id, room);
+    refreshRetention(room);
     roomIdsByCode.set(room.code, room.id);
     room.members.forEach((id, i) => {
       removeFromQueue(id);
@@ -393,7 +438,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       )
       .slice(0, needed);
     if (waiting.length < needed) {
-      queue.set(sessionId, { mode, accountId, deadline: now() + queueWaitMs });
+      const deadline = now() + queueWaitMs;
+      queue.set(sessionId, { mode, accountId, deadline });
+      deadlines.set(sessionId, deadline);
       session.idleSince = now();
       return [queueState(sessionId, "waiting")];
     }
@@ -419,6 +466,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
   }
   function updatePhase(room: Room) {
     room.phase = room.fair!.status().phase;
+    if (room.phase === "round_over") for (const bot of room.bots) room.readyNext.add(bot);
     recordTerminal(room);
   }
   function engineTransition(room: Room, run: () => void) {
@@ -441,11 +489,13 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       removeFromQueue(sessionId);
       return [queueState(sessionId, "cancelled")];
     }
-    if (message.type === "create_room") {
+    if (message.type === "create_room" || message.type === "start_practice") {
       if (session.roomId) fail("ALREADY_IN_ROOM");
       if (queue.has(sessionId)) fail("ALREADY_QUEUED");
       const room = makeRoom(message.settings, [sessionId], false);
-      registerRoom(room, [accountId]);
+      if (message.type === "start_practice")
+        beginMatch(room, message.settings.mode === "matgo" ? 1 : 2);
+      registerRoom(room, [message.type === "start_practice" ? null : accountId]);
       return broadcast(room);
     }
     if (message.type === "join_room") {
@@ -488,6 +538,12 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (room.host === sessionId) room.host = room.members[0]!;
         break;
       }
+      case "start_with_bot":
+        requireHost(room, sessionId);
+        requirePhase(room, "lobby");
+        if (room.settings.mode !== "gostop" || room.members.length !== 2) fail("WRONG_PHASE");
+        beginMatch(room, 1);
+        break;
       case "start_match":
         requireHost(room, sessionId);
         requirePhase(room, "lobby");
@@ -499,9 +555,10 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (room.contributed.has(player)) fail("DUPLICATE_CONTRIBUTION");
         room.fair!.contribute(player, message.nonce);
         room.contributed.add(player);
-        if (room.contributed.size === room.members.length) {
+        if (room.contributed.size === room.members.length + room.bots.length) {
           room.manifest = room.fair!.seal();
           room.manifestHash = fingerprintStartManifest(room.manifest);
+          for (const bot of room.bots) room.acknowledged.add(bot);
           room.phase = "awaiting_start_ack";
         }
         break;
@@ -510,7 +567,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (message.manifestHash !== room.manifestHash) fail("MANIFEST_MISMATCH");
         if (room.acknowledged.has(player)) return [stateDelivery(room, sessionId)];
         room.acknowledged.add(player);
-        if (room.acknowledged.size === room.members.length)
+        if (room.acknowledged.size === room.members.length + room.bots.length)
           engineTransition(room, () => {
             room.fair!.start();
             updatePhase(room);
@@ -542,7 +599,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
         if (message.revision !== room.fair!.status().revision) fail("STALE_REVISION");
         if (room.readyNext.has(player)) return [stateDelivery(room, sessionId)];
         room.readyNext.add(player);
-        if (room.readyNext.size === room.members.length)
+        if (room.readyNext.size === room.members.length + room.bots.length)
           engineTransition(room, () => {
             room.fair!.advance(message.revision);
             room.readyNext.clear();
@@ -665,32 +722,19 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       return expired;
     },
     nextDeadline(): number | null {
-      let earliest: number | null = null;
-      for (const entry of queue.values())
-        if (earliest === null || entry.deadline < earliest) earliest = entry.deadline;
-      for (const room of rooms.values()) {
-        for (const deadline of [room.clock?.deadline, room.retentionDeadline]) {
-          if (
-            deadline !== null &&
-            deadline !== undefined &&
-            (earliest === null || deadline < earliest)
-          )
-            earliest = deadline;
-        }
-      }
-      return earliest;
+      return deadlines.first()?.at ?? null;
     },
     expireDeadlines(): Delivery[] {
       const deliveries: Delivery[] = [];
-      for (const [id, entry] of queue) {
-        if (now() >= entry.deadline) {
-          removeFromQueue(id);
-          if (sessions.get(id)?.connected) deliveries.push(queueState(id, "timeout"));
-        }
-      }
-      for (const room of rooms.values()) {
-        if (settleDeadline(room)) deliveries.push(...broadcast(room));
-        deliveries.push(...expireRoom(room));
+      const time = now();
+      for (let due = deadlines.first(); due && due.at <= time; due = deadlines.first()) {
+        const key = due.key;
+        deadlines.set(key, null);
+        if (typeof key === "string") {
+          removeFromQueue(key);
+          if (sessions.get(key)?.connected) deliveries.push(queueState(key, "timeout"));
+        } else if (settleDeadline(key)) deliveries.push(...broadcast(key));
+        else deliveries.push(...expireRoom(key));
       }
       return deliveries;
     },

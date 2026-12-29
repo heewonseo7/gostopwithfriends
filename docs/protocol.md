@@ -14,24 +14,34 @@ The current server-side room controller is independent of transport. The WebSock
 
 Lobby members can leave; if the host leaves, the next member becomes host. Empty rooms are removed. A disconnected seat is reserved for a configured grace interval (default 120 seconds). No match progression is allowed while a seat is disconnected. On expiry, a lobby seat is removed and host ownership transfers if needed; a single expired seat during a started match forfeits if all other seats are connected. Handshake expiry or multiple disconnected seats abort without settlement. Finished, forfeited and failed rooms allow members to leave.
 
+## Practice
+
+The server issues separate bot seat IDs in the optional `botPlayers` array of `room_state`. They appear in the committed seat order. The server supplies their nonce, acknowledgement and readiness. These contributions are under the same operator as the server. Human contributions and manifest checks work as usual. Clients cannot submit bot identities or act for a bot.
+
+A bot receives only its current player view, acts once per decision after 850 ms and uses the same engine, revision and replay checks. Its clock pauses during reconnects. There is no dummy network session. The last human leaving or expiring removes the room. Public matchmaking never inserts bots. Practice games never write match results.
+
+Private invite links contain only a six-letter room code in the URL fragment, for example `/#join=ABCDEF`. The browser validates and prefills the code. A player must still choose Join room.
+
 ## Client messages
 
-All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation, joining (which uses `roomCode`), and queue commands. A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
+All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation, practice, joining (which uses `roomCode`), and queue commands. A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
 
-| Type             | Extra fields                                                        |
-| ---------------- | ------------------------------------------------------------------- |
-| create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards; no roomId |
-| join_room        | roomCode: six ASCII letters (no roomId)                             |
-| join_queue       | mode (matgo or gostop); no roomId                                   |
-| leave_queue      | none; no roomId                                                     |
-| leave_room       | none                                                                |
-| start_match      | none                                                                |
-| contribute_nonce | nonce: 64 lowercase hexadecimal characters                          |
-| ack_start        | manifestHash: 64 lowercase hexadecimal characters                   |
-| play_action      | revision, action (engine action)                                    |
-| ready_next       | revision                                                            |
-| sync             | none                                                                |
-| get_proof        | none                                                                |
+| Type             | Extra fields                                                          |
+| ---------------- | --------------------------------------------------------------------- |
+| create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards; no roomId   |
+| start_practice   | settings as for create_room, no roomId or account token               |
+| start_with_bot   | host only, roomId, exactly two human seats in a private Go-Stop lobby |
+| join_room        | roomCode: six ASCII letters (no roomId)                               |
+| join_queue       | mode (matgo or gostop); no roomId                                     |
+| leave_queue      | none; no roomId                                                       |
+| leave_room       | none                                                                  |
+| start_match      | none                                                                  |
+| contribute_nonce | nonce: 64 lowercase hexadecimal characters                            |
+| ack_start        | manifestHash: 64 lowercase hexadecimal characters                     |
+| play_action      | revision, action (engine action)                                      |
+| ready_next       | revision                                                              |
+| sync             | none                                                                  |
+| get_proof        | none                                                                  |
 
 Example:
 

@@ -36,3 +36,9 @@ room while another player is queued. Complete a public match and verify its
 fairness proof using the existing match controls.
 
 Automated coverage: `pnpm exec vitest run apps/server/tests/matchmaking.test.ts apps/server/tests/transport.test.ts apps/web/tests/multiplayer.test.ts packages/protocol/tests/protocol.test.ts`.
+
+## Practice with bots
+
+Choose a mode and **Practice with bots** for a private table. The round limit and bonus setting apply to practice as well as private invitations. In a three-seat private room, the host can also choose **Practice with a bot** after the second person joins. The third seat then belongs to the bot for the entire match. Neither path consumes a public queue entry or saves account statistics.
+
+The server policy uses the acting seat’s visible hand, field, public captures and legal options. It favors points, tries to complete unblocked sets, and can deny a third bird or matching ribbon to a single rival. It stops when eligible. An opponent’s hidden cards and the stock order never enter the policy. See the [protocol](protocol.md) for the timing and fairness model.

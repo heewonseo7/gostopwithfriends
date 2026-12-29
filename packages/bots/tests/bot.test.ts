@@ -91,3 +91,38 @@ test("both bot policies complete matches using only their own player-safe views"
     expect(matchStandings(state).reduce((n, p) => n + p.points, 0)).toBe(0);
   }
 }, 30000);
+
+test("blocks a visible Godori threat without pooling two opponents' captures", () => {
+  const pick = (b: string[], c: string[]) =>
+    choose({
+      ...base,
+      hand: ["hwatu-08-3"],
+      table: ["hwatu-08-1", "hwatu-08-2"],
+      pending: null,
+      players: [
+        base.players[0]!,
+        { id: "B", handCount: 1, captured: b },
+        { id: "C", handCount: 1, captured: c },
+      ],
+      legalActions: ["hwatu-08-1", "hwatu-08-2"].map((target) => ({
+        type: "play_card",
+        card: "hwatu-08-3",
+        target,
+      })),
+    });
+  expect(pick(["hwatu-02-1", "hwatu-04-1"], [])).toMatchObject({ target: "hwatu-08-2" });
+  expect(pick(["hwatu-02-1"], ["hwatu-04-1"])).toMatchObject({ target: "hwatu-08-1" });
+});
+
+test("avoids discarding the last blue ribbon to a rival with two", () => {
+  const hand = ["hwatu-10-2", "hwatu-01-1"];
+  expect(
+    choose({
+      ...base,
+      hand,
+      table: [],
+      players: [base.players[0]!, { ...base.players[1]!, captured: ["hwatu-06-2", "hwatu-09-2"] }],
+      legalActions: hand.map((card) => ({ type: "play_card", card })),
+    }),
+  ).toMatchObject({ card: "hwatu-01-1" });
+});

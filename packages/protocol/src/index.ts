@@ -36,9 +36,10 @@ export type ClientMessage =
       readonly mode: GameMode;
       readonly accessToken?: string;
     })
+  | (Envelope & { readonly type: "start_practice"; readonly settings: RoomSettings })
   | (Envelope & { readonly type: "leave_queue" })
   | (RoomCommand & {
-      readonly type: "leave_room" | "start_match" | "sync" | "get_proof";
+      readonly type: "leave_room" | "start_match" | "start_with_bot" | "sync" | "get_proof";
     })
   | (RoomCommand & { readonly type: "contribute_nonce"; readonly nonce: string })
   | (RoomCommand & { readonly type: "ack_start"; readonly manifestHash: string })
@@ -83,6 +84,7 @@ export interface RoomSnapshot {
   readonly forfeit: ForfeitOutcome | null;
   readonly host: string;
   readonly players: readonly string[];
+  readonly botPlayers?: readonly string[];
   readonly disconnected: readonly string[];
   readonly self: string;
   readonly contributed: readonly string[];
@@ -262,6 +264,10 @@ export function decodeClientMessage(text: string): ClientMessage {
   const requestId = identifier(value.requestId);
   const envelope = { v: PROTOCOL_VERSION, requestId } as const;
   const common = ["v", "requestId", "type"];
+  if (value.type === "start_practice") {
+    exact(value, [...common, "settings"]);
+    return { ...envelope, type: "start_practice", settings: settings(value.settings) };
+  }
   if (value.type === "create_room") {
     return {
       ...envelope,
@@ -291,6 +297,7 @@ export function decodeClientMessage(text: string): ClientMessage {
   switch (value.type) {
     case "leave_room":
     case "start_match":
+    case "start_with_bot":
     case "sync":
     case "get_proof":
       exact(value, base);

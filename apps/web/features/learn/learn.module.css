@@ -549,3 +549,42 @@
     display: grid;
   }
 }
+
+.quickSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+}
+.quickSteps li {
+  counter-increment: step;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #38536b;
+  border-top: 1px solid #bbd1de;
+  padding-top: 13px;
+}
+.quickSteps strong {
+  display: block;
+  color: #20344b;
+  font: 700 23px var(--font-editorial);
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.quickSteps strong::before {
+  content: "0" counter(step);
+  color: var(--red);
+  font: 750 13px var(--font-ui);
+  letter-spacing: 0;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+@media (max-width: 700px) {
+  .quickSteps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}

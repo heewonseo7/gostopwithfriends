@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { LocalPortrait } from "../../components/table-style.tsx";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import type { CSSProperties } from "react";
@@ -5,17 +7,22 @@ import { fanPosition } from "../../lib/table-layout.ts";
 import { HwatuArtwork, SeatPortrait } from "../../components/artwork.tsx";
 import { playerName, signedPoints } from "../../lib/score-display.ts";
 import styles from "./game.module.css";
+import { seatReaction } from "../../lib/table-moments.ts";
+import type { TurnFeedback } from "../../lib/turn-feedback.ts";
 import { SeatCaptures } from "./seat-captures.tsx";
 
 export function PlayerSeat({
   room,
   id,
   arrivals,
+  feedback = null,
 }: {
   room: RoomSnapshot;
   id: string;
+  feedback?: TurnFeedback | null;
   arrivals?: ReadonlySet<string>;
 }) {
+  const localPortrait = useContext(LocalPortrait);
   const view = room.view;
   const player = view?.round.players.find((entry) => entry.id === id);
   const score = view?.round.scores.find((entry) => entry.id === id);
@@ -35,6 +42,7 @@ export function PlayerSeat({
         ? "crane"
         : "deer"
       : ((["blossom", "bird", "maple"] as const)[view.config.players.indexOf(id)] ?? "blossom");
+  const reaction = seatReaction(feedback, id, bot >= 0);
   const disconnected = room.disconnected.includes(id);
   return (
     <article
@@ -49,7 +57,15 @@ export function PlayerSeat({
     >
       <div className={styles.identity}>
         <div className={styles["seat-main"]}>
-          <SeatPortrait motif={motif} />
+          <span
+            key={reaction ? feedback?.id : undefined}
+            className={styles.portrait}
+            data-reaction={reaction?.kind}
+            aria-hidden="true"
+          >
+            <SeatPortrait motif={self && localPortrait ? localPortrait : motif} />
+            {reaction?.label && <span className={styles.reaction}>{reaction.label}</span>}
+          </span>
           <div className={styles["seat-name"]}>
             <strong>
               {self ? "You" : playerName(room, id).split(" · ")[0]}

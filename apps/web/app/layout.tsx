@@ -9,6 +9,7 @@ import { readArtworkInventory } from "../lib/artwork-inventory.ts";
 
 export const metadata: Metadata = {
   title: "Go-Stop",
+  icons: { icon: "/assets/crane.webp" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

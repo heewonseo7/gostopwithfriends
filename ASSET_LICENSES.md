@@ -16,3 +16,9 @@
 This artwork license does not change the license of independently developed
 game code. The website includes this attribution and license link on its artwork credits page. Bonus faces, shared back and site branding are not part
 of the extracted deck.
+
+## Table effects and branding
+
+- The original red crane emblem in `apps/web/public/assets/crane.webp` was generated for this project with OpenAI image generation and exported for web use.
+- The red lattice back in `apps/web/public/assets/cards/card-back.svg` is an original SVG pattern. It is shared by every hidden card.
+- The local `apps/web/public/assets/audio/hwatu.wav` strip contains four card impacts and one sliding sound. Original generated foley from OpenAI Sound was trimmed, high-pass filtered, faded and normalized for the game. It contains no music or speech.

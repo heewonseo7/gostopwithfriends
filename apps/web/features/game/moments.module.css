@@ -1,0 +1,184 @@
+.burst {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  left: 50%;
+  top: -16%;
+  width: max-content;
+  max-width: calc(var(--face) * 2.5);
+  transform: translate(-50%, -50%);
+  --ink-color: #a4291f;
+  --paper: #fff4db;
+  --tilt: -5deg;
+  --entrance: stamp;
+}
+.burst[data-move="ppeok"],
+.burst[data-move="shake"] {
+  --ink-color: #143f68;
+  --paper: #ecfaff;
+  --entrance: shake;
+}
+.burst[data-move="sweep"],
+.burst[data-move="stack_capture"],
+.burst[data-move="ja_ppeok"] {
+  --entrance: sweep;
+  --tilt: 4deg;
+}
+.burst[data-move="ttadak"] {
+  --entrance: twice;
+}
+.burst[data-move="bomb"],
+.burst[data-move="go"] {
+  --ink-color: #fff5dc;
+  --paper: #c43522;
+}
+.ribbon {
+  background: var(--paper);
+  color: var(--ink-color);
+  box-shadow:
+    0 3px 0 #782418,
+    0 8px 11px #04295255;
+  border-radius: 7px;
+  outline: 1px solid currentColor;
+  outline-offset: -4px;
+  display: grid;
+  justify-items: center;
+  padding: 7px 13px 9px;
+  transform: rotate(var(--tilt));
+  text-align: center;
+  line-height: 1.1;
+}
+.ribbon b {
+  font: 900 clamp(18px, 2.2vw, 32px)/1.15 var(--font-korean);
+  letter-spacing: -0.055em;
+}
+.ribbon strong {
+  font-size: clamp(11px, 1.1vw, 15px);
+  font-weight: 760;
+}
+.petals,
+.petals i {
+  position: absolute;
+  inset: 0;
+}
+.petals i::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 14px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #ff877a;
+  border-radius: 85% 0 85% 10%;
+  opacity: 0;
+}
+.petals i:nth-child(odd)::after {
+  background: #fff0c3;
+  width: 7px;
+  height: 11px;
+}
+.petals i:nth-child(3n)::after {
+  background: #fa4638;
+}
+@media (max-width: 700px) {
+  .burst {
+    top: -21%;
+    max-width: 100px;
+  }
+  .ribbon {
+    padding: 6px 9px 7px;
+  }
+  .ribbon b {
+    font-size: 16px;
+  }
+  .ribbon strong {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ribbon {
+    animation: var(--entrance) 0.39s 0.14s cubic-bezier(0.21, 0.81, 0.24, 1.08) backwards;
+  }
+  .burst {
+    animation: clear 1.48s ease both;
+  }
+  .petals i::after {
+    animation: petal 0.69s 0.23s ease-out both;
+  }
+  .petals i:nth-child(even)::after {
+    animation-delay: 0.29s;
+  }
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-18deg) scale(1.85);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(0.85) rotate(var(--tilt));
+  }
+  78% {
+    transform: scale(1.09) rotate(var(--tilt));
+  }
+}
+@keyframes twice {
+  0% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+  35%,
+  82% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.86);
+  }
+  60% {
+    transform: rotate(5deg) scale(1.32);
+  }
+}
+@keyframes shake {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  25%,
+  65% {
+    transform: translateX(-7px) rotate(-9deg);
+  }
+  45%,
+  80% {
+    transform: translateX(6px) rotate(6deg);
+  }
+}
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-65%) rotate(-15deg);
+  }
+  68% {
+    transform: translateX(7%) rotate(8deg);
+  }
+}
+@keyframes clear {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes petal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) rotate(0);
+  }
+  24% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1.6 * var(--face))) rotate(190deg);
+  }
+}

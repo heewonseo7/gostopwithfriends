@@ -5,6 +5,7 @@ import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import { playerName } from "../../lib/score-display.ts";
+import { SoundButton } from "../../components/sound-button.tsx";
 import { GameScreen } from "../game/game-screen.tsx";
 import { MatchOutcome } from "./match-outcome.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
@@ -74,7 +75,8 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
       <div className={view ? "room-summary room-summary-playing" : "panel room-summary"}>
         {view && (
           <div className="table-brand">
-            <span lang="ko">화</span>Go-Stop
+            <span aria-hidden="true" />
+            Go-Stop
           </div>
         )}
         <div className="room-heading">
@@ -96,6 +98,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             <RoomClock clock={room.clock} />
           )}
         </div>
+        {view && <SoundButton sound={session.sound} />}
         <details className="room-details" open={!view}>
           <summary>
             {view && <span className="menu-mark" aria-hidden="true" />}
@@ -135,6 +138,23 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               {room.settings.roundLimit === 1 ? "round" : "rounds"} · Bonus cards{" "}
               {room.settings.bonusCards ? "on" : "off"} · Go or Stop at {stopThreshold} points
             </p>
+            {view && room.phase === "playing" && (
+              <div className="table-help">
+                <strong>How to play</strong>
+                <p>
+                  Match a card in your hand with the same month on the table. The draw pile flips a
+                  second card for you. If there are two matches, tap the one you want.
+                </p>
+                <p>
+                  Collect sets to score. At {stopThreshold} points you can call Stop to win or Go to
+                  play on. After Go, raise your score to choose again.
+                </p>
+                <a href="/learn#scoring" target="_blank" rel="noopener noreferrer">
+                  See scoring examples in a new tab
+                </a>
+                <small>The turn timer keeps running.</small>
+              </div>
+            )}
             {view && state.retainedManifest && (
               <p className="verified">Shuffle commitment checked.</p>
             )}

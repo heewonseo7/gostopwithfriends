@@ -1,6 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { LocalPortrait, TableStylePicker, useTableStyle } from "../table-style.tsx";
+import { SoundButton } from "../sound-button.tsx";
 import Link from "next/link";
 import styles from "./app-shell.module.css";
 import { Button } from "../ui/button.tsx";
@@ -9,15 +11,18 @@ import type { GameSession } from "../../hooks/use-game-session.ts";
 export function AppShell({ session, children }: { session: GameSession; children: ReactNode }) {
   const { state, configurationError, reconnect, newGuest } = session;
   const room = state.room;
+  const tableStyle = useTableStyle();
   return (
-    <main className={room ? "game-shell" : "lobby-shell"} data-connection={state.connection}>
+    <main
+      data-cloth={tableStyle.cloth}
+      className={room ? "game-shell" : "lobby-shell"}
+      data-connection={state.connection}
+    >
       {(!room?.view || state.connection !== "connected") && (
         <header>
           {room && !room.view && (
             <div className={styles["site-brand"]}>
-              <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
-                화
-              </span>
+              <span className={styles["brand-seal"]} aria-hidden="true" />
               <span>
                 Go-Stop
                 <span className={styles["brand-korean"]} lang="ko">
@@ -43,6 +48,8 @@ export function AppShell({ session, children }: { session: GameSession; children
               Account
             </a>
           )}
+          {!room && <TableStylePicker style={tableStyle} />}
+          {!room?.view && <SoundButton sound={session.sound} />}
           {state.connection !== "connected" && !configurationError && (
             <div className={styles.connection} role="status">
               {state.connection === "offline"
@@ -69,7 +76,7 @@ export function AppShell({ session, children }: { session: GameSession; children
           Shuffle verification: {state.handshakeError}
         </p>
       )}
-      {children}
+      <LocalPortrait.Provider value={tableStyle.portrait}>{children}</LocalPortrait.Provider>
       <footer>
         {state.connection !== "connected" && (
           <Button variant="quiet" disabled={!!configurationError} onClick={() => reconnect()}>

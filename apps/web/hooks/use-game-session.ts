@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTableSound } from "./use-table-sound.ts";
 import { browserAccountClient } from "../lib/account.ts";
 import { createGuestClient } from "../lib/multiplayer.ts";
 import type { RoomCommand } from "../lib/multiplayer.ts";
@@ -10,6 +11,7 @@ const serverUrl = process.env.NEXT_PUBLIC_GAME_SERVER_URL || "http://localhost:3
 
 export function useGameSession() {
   const [{ client: state, feedback, dealId }, setPresentation] = useState(initialPresentation);
+  const sound = useTableSound({ client: state, feedback, dealId });
   const [configurationError, setConfigurationError] = useState("");
   const client = useRef<ReturnType<typeof createGuestClient> | null>(null);
   useEffect(() => {
@@ -56,6 +58,7 @@ export function useGameSession() {
     state,
     feedback,
     dealId,
+    sound,
     busy,
     send,
     configurationError,

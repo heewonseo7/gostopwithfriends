@@ -5,7 +5,13 @@ import type { GameSession } from "../../hooks/use-game-session.ts";
 import { CardArtwork } from "../../components/artwork.tsx";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
-import { playerName, resultLabels, signedPoints } from "../../lib/score-display.ts";
+import {
+  captureDisplay,
+  multiplierLabels,
+  playerName,
+  resultLabels,
+  signedPoints,
+} from "../../lib/score-display.ts";
 import styles from "./match-outcome.module.css";
 
 const forfeitLabels = {
@@ -76,10 +82,39 @@ export function MatchOutcome({
     .filter((card) => card.month !== 0)
     .sort((a, b) => Number(b.category === "gwang") - Number(a.category === "gwang"))
     .slice(0, 3);
+  const roundWinner = result?.winners.length === 1 ? result.winners[0] : null;
+  const winnerScore =
+    roundWinner && result?.reason === "stop"
+      ? view?.round.scores.find((item) => item.id === roundWinner)?.score
+      : null;
+  const display = winnerScore ? captureDisplay(captures ?? [], winnerScore) : null;
+  const sources = display
+    ? [
+        ...display.categories
+          .filter((c) => c.points > 0)
+          .map((c) => c.description + " +" + c.points),
+        ...display.combinations.map((c) => c.label.split(" · ")[0] + " +" + c.points),
+      ]
+    : [];
   const standings = [...(view?.standings ?? [])].sort((a, b) => b.points - a.points);
   const ready = room.readyNext.includes(room.self);
   return (
-    <section className={styles.outcome} aria-label="Match result" data-testid="match-outcome">
+    <section
+      className={styles.outcome}
+      aria-label="Match result"
+      data-testid="match-outcome"
+      data-celebrate={!!won && !shared && !!result}
+    >
+      {won && !shared && result && (
+        <div className={styles.petals} aria-hidden="true">
+          {Array.from({ length: 14 }, (_, i) => (
+            <i
+              key={i}
+              style={{ left: 6 + ((i * 71) % 90) + "%", animationDelay: (i % 5) * 0.1 + "s" }}
+            />
+          ))}
+        </div>
+      )}
       {fan.length === 3 && (
         <div className={styles.fan} data-testid="result-fan" aria-hidden="true">
           {fan.map((card) => (
@@ -89,19 +124,64 @@ export function MatchOutcome({
       )}
       <div className={styles.heading} role="status">
         <p className={styles.korean} lang="ko">
-          {failed || forfeited ? "종료" : nextRound ? "한 판 종료" : "게임 종료"}
+          {won && !shared && result
+            ? "승리"
+            : failed || forfeited
+              ? "종료"
+              : nextRound
+                ? "한 판 종료"
+                : "게임 종료"}
         </p>
         <h2>{title}</h2>
-        {description && <p>{description}</p>}
-        {!failed && !!winners?.length && (
-          <p className={styles.winner}>
-            {shared ? "Joint winners" : nextRound ? "Round winner" : "Winner"}:{" "}
-            {winners.map((id) => playerName(room, id)).join(", ")}
-          </p>
-        )}
+        {description && (!sources.length || result?.reason !== "stop") && <p>{description}</p>}
+        {!failed &&
+          !!winners?.length &&
+          (!sources.length || shared || !roundWinner || !winners.includes(roundWinner)) && (
+            <p className={styles.winner}>
+              {shared ? "Joint winners" : nextRound ? "Round winner" : "Winner"}:{" "}
+              {winners.map((id) => playerName(room, id)).join(", ")}
+            </p>
+          )}
         {nextRound && !winners?.length && <p>No round winner.</p>}
         {(forfeited || failed) && !view && <p>No final-round settlement was made.</p>}
       </div>
+      {roundWinner && winnerScore && sources.length > 0 && (
+        <div className={styles.scoreStory} data-testid="score-story">
+          <strong>
+            {room.self === roundWinner ? "You" : playerName(room, roundWinner).split(" · ")[0]}{" "}
+            called Stop at {winnerScore.total} points
+          </strong>
+          <span>{sources.join(" · ")}</span>
+          {result?.liabilities.map((share) => (
+            <div className={styles.payment} key={share.opponent}>
+              <span>
+                {share.payer === room.self ? "You" : playerName(room, share.payer).split(" · ")[0]}{" "}
+                paid
+                {share.payer !== share.opponent
+                  ? " for " +
+                    (share.opponent === room.self
+                      ? "you"
+                      : playerName(room, share.opponent).split(" · ")[0])
+                  : ""}
+              </span>
+              <span>
+                {share.goBonus ? "(" + share.base + " + " + share.goBonus + " Go)" : share.base}
+                {share.multipliers.map((m) => (
+                  <span key={m.reason}>
+                    {" "}
+                    × {m.factor} {multiplierLabels[m.reason]}
+                  </span>
+                ))}
+                {" = "}
+                <b>{share.points} pts</b>
+              </span>
+            </div>
+          ))}
+          {!!result?.sideAwards?.length && (
+            <small>Totals also include the side awards in Round breakdown.</small>
+          )}
+        </div>
+      )}
       {standings.length > 0 && (
         <table className={styles.standings}>
           <caption>{failed || forfeited ? "Completed-round points" : "Match standings"}</caption>

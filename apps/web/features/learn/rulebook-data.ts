@@ -45,22 +45,22 @@ export const turnStages = [
   {
     title: "Start with your hand",
     description:
-      "A March ribbon is in your hand. A March plain card and an August geese card are on the shared field. The next stock card is face down.",
+      "You have a March ribbon. Find the other March card on the table. Both cards show cherry blossoms.",
   },
   {
     title: "Play and match",
     description:
-      "Pair the two March cards. Leave them on the field for the moment. Drawing a third March card would turn this pair into a stack called ppeok.",
+      "Play your March ribbon on the March plain card. Wait to collect them until you see what flips over.",
   },
   {
     title: "Draw and match again",
     description:
-      "You draw the August moon. Your March pair is safe, and the moon matches the August geese. That gives you a second pair.",
+      "The game flips the August moon. It pairs with the August geese, so you now have two pairs.",
   },
   {
     title: "Collect the captured cards",
     description:
-      "Both pairs move into your captures. These cards contribute to your scoring combinations. Not every capture scores points immediately.",
+      "All four cards move to your side. You now have one bright, one animal, one ribbon and one plain card. Keep collecting to score.",
   },
 ] as const;
 

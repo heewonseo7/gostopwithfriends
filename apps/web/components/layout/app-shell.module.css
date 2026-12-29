@@ -8,15 +8,11 @@
   letter-spacing: -0.035em;
 }
 .brand-seal {
-  display: grid;
-  place-items: center;
-  width: 36px;
+  width: 40px;
   height: 40px;
-  border: 2px solid var(--red);
-  border-radius: 7px;
-  background: var(--red);
-  color: #fff6e4;
-  font-size: 22px;
+  border-radius: 21%;
+  background: #ca110a url("/assets/crane.webp") center/contain no-repeat;
+  transform: rotate(-6deg);
 }
 .brand-korean {
   display: block;

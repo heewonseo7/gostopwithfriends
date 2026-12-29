@@ -170,3 +170,126 @@
 .tableReview > :not(summary) + :not(summary) {
   margin-top: 12px;
 }
+
+:global(.room) > .outcome:has(.fan)[data-celebrate] {
+  margin-top: clamp(74px, 11svh, 112px);
+}
+.scoreStory {
+  display: grid;
+  text-align: center;
+  background: #f2e9d8;
+  color: #523428;
+  border-radius: 11px;
+  padding: 11px;
+  gap: 5px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.scoreStory span {
+  font-size: 13px;
+}
+.outcome[data-celebrate="true"] .heading h2 {
+  color: #a62f21;
+  font-size: clamp(36px, 5vw, 51px);
+}
+.outcome[data-celebrate="true"] .korean {
+  background: #bd3426;
+  color: #fff4df;
+  justify-self: center;
+  padding: 4px 8px;
+  border-radius: 5px;
+  transform: rotate(-4deg);
+}
+.petals {
+  position: absolute;
+  pointer-events: none;
+  inset: -65px 0 0;
+  overflow: hidden;
+  border-radius: 16px;
+}
+.petals i {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .petals i {
+    display: block;
+    position: absolute;
+    top: 0;
+    width: 10px;
+    height: 17px;
+    background: #d62c23;
+    border-radius: 90% 10% 90% 8%;
+    animation: fall 1.75s ease-out both;
+  }
+  .petals i:nth-child(even) {
+    background: #ffac9e;
+    width: 8px;
+    height: 12px;
+  }
+  .petals i:nth-child(3n) {
+    background: #ffc569;
+  }
+  .outcome[data-celebrate="true"] .fan :global(.artwork-frame:first-child),
+  .outcome[data-celebrate="true"] .fan :global(.artwork-frame:last-child) {
+    animation: fanout 0.5s 0.12s cubic-bezier(0.19, 0.81, 0.2, 1.22) backwards;
+  }
+}
+@keyframes fanout {
+  from {
+    transform: rotate(0);
+    opacity: 0;
+  }
+}
+@keyframes fall {
+  from {
+    transform: translate(-18px, -20px) rotate(-20deg);
+    opacity: 0;
+  }
+  24% {
+    opacity: 0.94;
+  }
+  55% {
+    transform: translate(9px, 98px) rotate(136deg);
+  }
+  to {
+    transform: translate(-6px, 230px) rotate(293deg);
+    opacity: 0;
+  }
+}
+.payment {
+  border-top: 1px solid #b896734d;
+  padding-top: 6px;
+  margin-top: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px 10px;
+  line-height: 1.35;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.payment > span:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+@media (max-width: 520px), (max-height: 790px) {
+  .outcome {
+    gap: 12px;
+    padding-inline: 18px;
+    padding-bottom: 17px;
+  }
+  .outcome:has(.fan) {
+    padding-top: 48px;
+  }
+  .fan :global(.artwork-frame) {
+    width: 50px;
+  }
+  .fan {
+    top: -53px;
+  }
+  .standings th,
+  .standings td {
+    padding: 7px 5px;
+  }
+}

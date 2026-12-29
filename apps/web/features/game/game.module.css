@@ -19,7 +19,10 @@
   background:
     repeating-linear-gradient(124deg, #d3f4ff08 0 1px, transparent 1px 3px),
     repeating-linear-gradient(56deg, #03224908 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 42%, #3c96d0 0, #2578b9 48%, #0c4a87 89%, #083c73 100%);
+    radial-gradient(
+      ellipse at 50% 42%,
+      var(--cloth-colors, #3c96d0 0, #2578b9 48%, #0c4a87 89%, #083c73 100%)
+    );
   box-shadow:
     inset 0 2px 14px #00234478,
     inset 0 0 0 1px #062e5b80,
@@ -764,32 +767,6 @@
   border-radius: 14px;
   padding: 12px;
 }
-.table-event {
-  pointer-events: none;
-  position: absolute;
-  top: -26px;
-  width: max-content;
-  max-width: 200px;
-  z-index: 5;
-  text-align: center;
-  padding: 6px 12px;
-  border-radius: 9px;
-  background: #fff4df;
-  color: #a12f25;
-  box-shadow: 0 3px 0 #a12f25;
-  font-weight: 800;
-  animation: stamp 210ms ease-out both;
-}
-@keyframes stamp {
-  from {
-    transform: scale(1.2) rotate(-6deg);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) rotate(-3deg);
-    opacity: 1;
-  }
-}
 @media (max-width: 1100px) {
   .opponents {
     padding-inline: 0;
@@ -1128,12 +1105,6 @@
     padding: 8px 12px;
     font-size: 14px;
   }
-  .table-event {
-    font-size: 12px;
-    top: -23px;
-    max-width: 130px;
-    padding: 5px;
-  }
 }
 @media (max-width: 370px) {
   .seat :global(.seat-portrait) {
@@ -1190,13 +1161,102 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .table-event {
-    animation: none;
-  }
   .game-table :global(.card-tile .artwork-frame) {
     transition: none;
   }
   .game-table :global(.card-interactive:not(.card-selected):hover .artwork-frame) {
     transform: none;
+  }
+}
+
+.portrait {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  pointer-events: none;
+}
+.reaction {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 30%;
+  z-index: 6;
+  width: max-content;
+  padding: 4px 9px;
+  font: 800 13px/1.1 var(--font-ui);
+  border-radius: 10px 10px 10px 2px;
+  background: #fff5dd;
+  color: #a73024;
+  transform: rotate(-6deg);
+  box-shadow:
+    0 3px 0 #80261c,
+    0 6px 12px #06244852;
+}
+.portrait[data-reaction="loss"] .reaction {
+  color: #153959;
+  background: #e1f5ff;
+  box-shadow: 0 3px 0 #0a3b61;
+}
+@media (max-width: 700px) {
+  .reaction {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reaction {
+    animation: react 1.19s 0.12s ease-out both;
+  }
+  .portrait[data-reaction="collect"] :global(.seat-portrait) {
+    animation: nod 0.32s 0.32s ease-in-out both;
+  }
+  .portrait[data-reaction="cheer"] :global(.seat-portrait) {
+    animation: cheer 0.56s 0.18s ease-in-out both;
+  }
+  .portrait[data-reaction="loss"] :global(.seat-portrait) {
+    animation: wince 0.47s 0.18s ease-in-out both;
+  }
+}
+@keyframes react {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1.08);
+  }
+  75% {
+    opacity: 1;
+    transform: rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-5px) rotate(-5deg);
+  }
+}
+@keyframes nod {
+  42% {
+    transform: translateY(-3px) rotate(-8deg) scale(1.08);
+  }
+}
+@keyframes cheer {
+  27% {
+    transform: translateY(-6px) rotate(-12deg) scale(1.13);
+  }
+  54% {
+    transform: translateY(1px) rotate(9deg);
+  }
+  76% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+}
+@keyframes wince {
+  20%,
+  60% {
+    transform: translateX(-4px) rotate(-9deg);
+  }
+  40%,
+  80% {
+    transform: translateX(3px) rotate(5deg);
   }
 }

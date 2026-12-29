@@ -6,6 +6,7 @@ import { TurnFeedback } from "../../components/turn-feedback.tsx";
 import { CaptureScores } from "../../components/capture-scores.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
 import { playerName } from "../../lib/score-display.ts";
+import { TableMoment } from "./table-moment.tsx";
 import { PlayerSeat } from "./player-seat.tsx";
 import styles from "./game.module.css";
 import { specialLabels } from "../../lib/turn-feedback.ts";
@@ -53,6 +54,7 @@ export function GameScreen({
               key={id}
               room={room}
               id={id}
+              feedback={feedback}
               arrivals={
                 new Set(feedback?.captures.find((capture) => capture.player === id)?.cards ?? [])
               }
@@ -75,6 +77,7 @@ export function GameScreen({
             <PlayerSeat
               room={room}
               id={room.self}
+              feedback={feedback}
               arrivals={
                 new Set(
                   feedback?.captures.find((capture) => capture.player === room.self)?.cards ?? [],
@@ -83,18 +86,7 @@ export function GameScreen({
             />
           }
           tableArrivals={new Set(feedback?.tableArrivals ?? [])}
-          tableNotice={
-            notices.length > 0 && (
-              <span
-                key={feedback?.id}
-                className={styles["table-event"]}
-                data-testid="table-event"
-                aria-hidden="true"
-              >
-                {notices.join(" · ")}
-              </span>
-            )
-          }
+          tableNotice={<TableMoment event={feedback} />}
           onAction={(action) =>
             send({
               type: "play_action",

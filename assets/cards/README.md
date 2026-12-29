@@ -86,6 +86,6 @@ The filenames below are generated from the engine registry. If using WebP or PNG
 | [ ]  | `hwatu-12-4.svg` | Rain double plain         | pi (2 units) |
 | [ ]  | `bonus-pi-2.svg` | 2-pi bonus                | pi (2 units) |
 | [ ]  | `bonus-pi-3.svg` | 3-pi bonus                | pi (3 units) |
-| [ ]  | `card-back.svg`  | Shared card back          | Back         |
+| [x]  | `card-back.svg`  | Shared card back          | Back         |
 
 Run `pnpm assets:check` from the repository root to track progress. Run `pnpm assets:check --strict` to require all 51 exports. Refresh/restart the development server after adding exports and rebuild before deploying.

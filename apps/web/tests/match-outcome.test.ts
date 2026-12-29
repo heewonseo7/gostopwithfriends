@@ -138,3 +138,35 @@ it("shows a fan of the winner's public captures only at a decisive finish", () =
   expect(render({ view: changed, phase: "forfeited" })).not.toContain('data-testid="result-fan"');
   expect(render()).not.toContain('data-testid="result-fan"');
 });
+
+it("shows the winning categories, bonuses and individual opponent payments", () => {
+  const updated = {
+    ...room.view!,
+    round: {
+      ...room.view!.round,
+      scores: room.view!.round.scores.map((row) =>
+        row.id === "a" ? { ...row, score: { ...row.score, pi: 3, total: 3 } } : row,
+      ),
+      result: {
+        ...result,
+        liabilities: [
+          {
+            opponent: "b",
+            payer: "b",
+            base: 3,
+            goBonus: 1,
+            multipliers: [{ reason: "pi_bak" as const, factor: 2 }],
+            points: 8,
+          },
+        ],
+      },
+    },
+  };
+  const html = render({ view: updated });
+  expect(html).toContain("You called Stop at 3 points");
+  expect(html).toContain("Plain cards +3");
+  expect(html).toContain("Player 2 paid");
+  expect(html).toContain("Pi-bak");
+  expect(html).toContain("8 pts");
+  expect(render({ view: updated, phase: "forfeited" })).not.toContain('data-testid="score-story"');
+});

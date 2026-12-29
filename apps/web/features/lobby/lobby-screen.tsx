@@ -50,9 +50,7 @@ export function LobbyScreen({
           <div className={[styles["hero-card"], styles["hero-card-right"]].join(" ")}>
             <CardArtwork id="hwatu-10-1" label="Maple and deer" />
           </div>
-          <div className={[styles["hero-card"], styles["hero-card-center"]].join(" ")}>
-            <CardArtwork id="hwatu-08-1" label="Grass and moon" />
-          </div>
+          <div className={styles.emblem} />
         </div>
         <span className={styles.korean} lang="ko">
           고스톱

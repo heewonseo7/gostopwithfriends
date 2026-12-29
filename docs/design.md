@@ -19,7 +19,17 @@ Rules references include [Pagat Go Stop](https://www.pagat.com/fishing/gostop.ht
 
 Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions. A draw flips face up, and a capture visits the matching card on its way to the seat. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. The Last play disclosure below the table shows the full confirmed turn.
 
-Original card backs are deferred. The English tutorial and round-result presentation use the existing assets.
+The draw pile and all hidden cards use a single red-on-red lattice SVG. [The World of Playing Cards](https://www.wopc.co.uk/korea/hwatu) shows the traditional red color of Korean Hwatu backs. The crane emblem is used in the lobby, at the table and in the tab icon.
+
+## Sound, reactions and preferences
+
+The local sound file contains five short samples. The browser unlocks Web Audio on a user gesture and schedules effects from the same confirmed events used for motion. The game never waits for a download, audio permission or a sound to finish. Muting, switching tabs or disconnecting silences scheduled samples. Turning sound back on skips old events. Reduced motion leaves sound under separate user control.
+
+A public special triggers one bilingual stamp. Last play lists all overlapping moves. Portraits respond to captures and lost pi, and expressive dialogue belongs to bots. The final scorecard separates the base score, the payments after multipliers, and the cumulative standings.
+
+The Customize dialog saves a local portrait and cloth choice in this browser. These and mute are available to guests. No account identifier, cosmetic selection or audio state is sent to a room.
+
+The English guide begins with matching, collecting and deciding when to stop. New players can follow an illustrated turn and try it immediately. The live room menu keeps the basic rules at hand. Design references include Apple’s [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) and [feedback](https://developer.apple.com/design/human-interface-guidelines/feedback) guidance.
 
 ## Round and match results
 

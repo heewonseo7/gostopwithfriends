@@ -71,7 +71,7 @@ export function GuideHero() {
           How to play <br />
           Go-Stop<span>.</span>
         </h1>
-        <p>Match cards of the same month, collect sets for points, and decide when to stop.</p>
+        <p>Match the months. Collect scoring sets. Call Stop before someone else does.</p>
         <div className={styles.heroActions}>
           <a href="#practice" className={styles.primaryLink}>
             Try a practice turn
@@ -104,9 +104,22 @@ export function QuickRules() {
   return (
     <section id="basics" className={styles.guideSection} aria-label="The basics">
       <SectionHeading
-        title="The deck and the objective"
-        description="The 48 Hwatu cards come in 12 groups of four. Match the month to take cards. Collect brights, animals, ribbons and plain cards to score."
+        title="Start with the month"
+        description="Each month has four cards with a shared plant or scene. Look at the month labels under the cards to spot a pair."
       />
+      <ol className={styles.quickSteps} aria-label="Your first round">
+        <li>
+          <strong>Match</strong>Pick a card that shares a month with a face-up card on the table.
+        </li>
+        <li>
+          <strong>Collect</strong>Wait for the automatic draw. Both cards can make pairs. Watch your
+          captures fill up by type.
+        </li>
+        <li>
+          <strong>Win</strong>Reach {modes.gostop.stopThreshold} points with three players or{" "}
+          {modes.matgo.stopThreshold} with two. Call Stop to win, or Go to risk another turn.
+        </li>
+      </ol>
       <div className={styles.basicsGrid}>
         <div className={styles.family}>
           <div className={styles.familyTitle}>
@@ -114,7 +127,7 @@ export function QuickRules() {
             <span>Cherry blossoms · 4 cards</span>
           </div>
           <CardRow ids={monthFamilies[2]!.cards} labels={["Bright", "Ribbon", "Plain", "Plain"]} />
-          <p>All four count as the same month.</p>
+          <p>A March ribbon can pair with any other March card. The pictures can be different.</p>
         </div>
         <div className={styles.modeFacts}>
           {(["matgo", "gostop"] as const).map((mode) => (
@@ -159,12 +172,12 @@ export function TurnRules() {
   return (
     <section id="turn" className={styles.guideSection} aria-label="How a turn works">
       <SectionHeading
-        title="One turn, three moments"
-        description="Everything starts with a single card from your hand."
+        title="Play one, draw one, collect"
+        description="Play a card from your hand. The game then flips the top card from the draw pile. Each card gets its own chance to match."
       />
       <TurnExample />
       <div className={styles.matchCases}>
-        <h3>What if more than one card matches?</h3>
+        <h3>How many cards on the table match your month?</h3>
         <div className={styles.caseGrid}>
           <div>
             <strong>No match</strong>
@@ -197,7 +210,7 @@ export function ScoringRules() {
     <section id="scoring" className={styles.guideSection} aria-label="Scoring">
       <SectionHeading
         title="Four ways to score"
-        description="Your score comes from the cards you capture, not how many cards you play. Collect across months to build combinations."
+        description="A pair earns you cards. Enough cards of the same kind earn you points, even when they come from different months."
       />
       <div className={styles.scoreGrid}>
         <ScoreExample
@@ -263,8 +276,8 @@ export function DecisionRules() {
   return (
     <section id="go-stop" className={styles.guideSection} aria-label="Go or Stop">
       <SectionHeading
-        title="The big decision: Go or Stop?"
-        description="Once you reach 7 points in Matgo or 3 in Go-Stop, you can end the round or keep playing for more."
+        title="Go or Stop?"
+        description="You get your first choice at 7 points in Matgo or 3 in Go-Stop. The number beside your portrait shows how close you are."
       />
       <div className={styles.decisionGrid}>
         <div className={styles.goChoice}>
@@ -275,7 +288,7 @@ export function DecisionRules() {
             calls each add a point at settlement. From your third call onward, each Go doubles the
             result, including those two points.
           </p>
-          <small>More upside, but another player may win first.</small>
+          <small>Another player can still win the round.</small>
         </div>
         <div className={styles.stopChoice}>
           <span lang="ko">스톱</span>
@@ -288,8 +301,10 @@ export function DecisionRules() {
         </div>
       </div>
       <p className={styles.decisionExample}>
-        Example: 3 brights (3 points) + Godori (5 points) ={" "}
-        <strong>{exampleScore.total} points</strong>. You can call in either mode.
+        <strong>Try a decision.</strong> Three brights without rain and the Godori birds give you{" "}
+        <strong>{exampleScore.total} points</strong>. Stop now to win. If you call Go, you need at
+        least {exampleScore.total + 1} base points to get another choice. The Go bonus only counts
+        when the round ends.
       </p>
       <details className={styles.fold}>
         <summary>Draws, penalties and multipliers</summary>
@@ -331,8 +346,18 @@ const specials = [
   ],
   [
     "Sweep",
-    "쓸",
+    "싹쓸이",
     "Capture the two different-month cards that were on the field and clear it in one ordinary turn.",
+  ],
+  [
+    "Stack capture",
+    "뻑 먹기",
+    "Match a three-card stack with its fourth card. Collect all four and take a pi from each opponent who has one.",
+  ],
+  [
+    "Own stack capture",
+    "자뻑",
+    "If you made the stack yourself, collecting it earns a two-pi reward from each opponent, limited by what they have.",
   ],
   [
     "Shake",

@@ -54,8 +54,8 @@
   font: 700 0.46em/1.25 var(--font-ui);
 }
 .artwork-frame[data-side="back"] {
-  background: #a83c32;
-  border-color: #e6c9a1;
+  background: #b51a16;
+  border-color: #8f241a;
 }
 .artwork-frame[data-side="back"] .artwork-placeholder {
   color: #fff5d8;

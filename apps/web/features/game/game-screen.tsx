@@ -41,6 +41,12 @@ export function GameScreen({
   return (
     <>
       <section className={styles["game-table"]} aria-label="Game table" ref={tableRef}>
+        <div className={styles.stitch} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+        </div>
         <div className={styles.opponents} data-testid="opponent-seats">
           {opponents.map((id) => (
             <PlayerSeat
@@ -99,7 +105,20 @@ export function GameScreen({
           }
         />
       </section>
-      <TurnFeedback room={room} feedback={feedback} />
+      {feedback && (
+        <details className={styles["score-details"]}>
+          <summary>
+            <span aria-live="polite" aria-atomic="true">
+              Last play ·{" "}
+              {feedback.actor === room.self
+                ? "You"
+                : playerName(room, feedback.actor).split(" · ")[0]}
+              {notices.length > 0 && " · " + notices.join(" · ")}
+            </span>
+          </summary>
+          <TurnFeedback room={room} feedback={feedback} />
+        </details>
+      )}
       <details className={styles["score-details"]}>
         <summary>Captured cards &amp; scoring details</summary>
         <CaptureScores room={room} feedback={feedback} />

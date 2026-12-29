@@ -3,16 +3,15 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { TurnFeedback } from "../../lib/turn-feedback.ts";
-import { planCardFlights } from "../../lib/table-motion.ts";
+import { capturedMatch, planCardFlights } from "../../lib/table-motion.ts";
 
 type Spot = { element: HTMLElement; rect: DOMRect };
 type BoardPositions = {
   cards: Map<string, Spot>;
   backs: Map<string, Spot[]>;
   hand: Spot[];
-  field: Spot[];
+  field: Map<string, Spot>;
   stock: Spot | null;
-  center: DOMRect;
 };
 
 function spot(element: HTMLElement | null): Spot | null {
@@ -24,13 +23,13 @@ function spot(element: HTMLElement | null): Spot | null {
 function positions(root: HTMLElement): BoardPositions {
   const cards = new Map<string, Spot>();
   const hand: Spot[] = [];
-  const field: Spot[] = [];
+  const field = new Map<string, Spot>();
   for (const tile of root.querySelectorAll<HTMLElement>("[data-card-id]")) {
     const face = spot(tile.querySelector<HTMLElement>(".artwork-frame"));
     if (!face || !tile.dataset.cardId) continue;
     cards.set(tile.dataset.cardId, face);
     if (tile.dataset.testid === "own-card") hand.push(face);
-    if (tile.dataset.testid === "table-card") field.push(face);
+    if (tile.dataset.testid === "table-card") field.set(tile.dataset.cardId, face);
   }
   const backs = new Map<string, Spot[]>();
   for (const seat of root.querySelectorAll<HTMLElement>("[data-player-id]")) {
@@ -48,14 +47,13 @@ function positions(root: HTMLElement): BoardPositions {
     hand,
     field,
     stock: spot(root.querySelector<HTMLElement>(".stock-back .artwork-frame")),
-    center: (root.querySelector(".play-surface") ?? root).getBoundingClientRect(),
   };
 }
 
-function transform(from: DOMRect, to: DOMRect, scale = true) {
+function transform(from: DOMRect, to: DOMRect) {
   const dx = from.x + from.width / 2 - to.x - to.width / 2;
   const dy = from.y + from.height / 2 - to.y - to.height / 2;
-  return `translate(${dx}px, ${dy}px) scale(${scale ? from.width / to.width : 1}, ${scale ? from.height / to.height : 1})`;
+  return `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
 }
 
 function cloneFace(element: HTMLElement) {
@@ -126,7 +124,7 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   } else ghost.append(front);
   document.body.append(ghost);
 
-  const duration = via ? 365 : kind === "deal" ? 220 : 250;
+  const duration = via ? 435 : kind === "deal" ? 245 : 250;
   // Keep the authoritative destination in the DOM. Cancelled animations never
   // hold up the next legal action, turn clock or network message.
   const hide = target.element.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -135,13 +133,18 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   });
   const frames: Keyframe[] = [
     { transform: transform(source.rect, rect), opacity: 0.96, offset: 0 },
-    ...(via ? [{ transform: transform(via, rect, false), offset: 0.55 }] : []),
+    ...(via
+      ? [
+          { transform: transform(via, rect) + " rotate(-5deg)", offset: 0.41 },
+          { transform: transform(via, rect) + " rotate(-2deg)", offset: 0.56 },
+        ]
+      : []),
     { transform: "translate(0px, 0px) scale(1)", opacity: 1, offset: 1 },
   ];
   const movement = ghost.animate(frames, {
     duration,
     delay,
-    easing: "cubic-bezier(.2,.7,.25,1)",
+    easing: via ? "ease-in-out" : "cubic-bezier(.2,.7,.25,1)",
     fill: "both",
   });
   animations.push(hide, movement);
@@ -233,7 +236,7 @@ export function useTableMotion(
       const destinations = [
         ...current.hand,
         ...[...current.backs.values()].flat(),
-        ...current.field,
+        ...current.field.values(),
       ];
       for (const [index, target] of destinations.entries()) {
         cleanup.current.push(
@@ -249,6 +252,7 @@ export function useTableMotion(
       return;
     }
     if (!feedback || !before) return;
+    const previousField = new Set(before.field.keys());
     for (const flight of planCardFlights(feedback)) {
       const target = current.cards.get(flight.card);
       const source =
@@ -258,12 +262,15 @@ export function useTableMotion(
             ? before.backs.get(flight.actor)?.at(-1)
             : before.cards.get(flight.card);
       if (!target || !source) continue;
+      const match = flight.viaField && capturedMatch(flight.card, previousField, feedback);
+      const via = (match && before.field.get(match)?.rect) || before.stock?.rect;
+
       cleanup.current.push(
         fly({
           source,
           target,
           back: flight.kind === "draw" ? before.stock : null,
-          ...(flight.viaField ? { via: current.center } : {}),
+          ...(flight.viaField && via ? { via } : {}),
           delay: flight.delay,
           kind: flight.kind,
         }),

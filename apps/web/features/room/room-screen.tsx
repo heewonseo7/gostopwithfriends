@@ -72,11 +72,16 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
   return (
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
       <div className={view ? "room-summary room-summary-playing" : "panel room-summary"}>
+        {view && (
+          <div className="table-brand">
+            <span lang="ko">화</span>Go-Stop
+          </div>
+        )}
         <div className="room-heading">
           <h1>
             {room.settings.mode === "matgo" ? "Matgo" : "Go-Stop"} ·{" "}
             {view
-              ? `Round ${view.roundNumber}/${room.settings.roundLimit}`
+              ? `Round ${view.roundNumber} of ${room.settings.roundLimit}`
               : room.phase === "lobby"
                 ? "Private room"
                 : room.phase === "awaiting_start_ack" || room.phase === "contributing"
@@ -93,6 +98,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         </div>
         <details className="room-details" open={!view}>
           <summary>
+            {view && <span className="menu-mark" aria-hidden="true" />}
             {practice
               ? "Practice details"
               : room.matchmade
@@ -206,7 +212,12 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         )}
       </div>
       {(ended || roundEnded) && <MatchOutcome room={room} busy={busy} send={send} />}
-      {(ended || roundEnded) && view && <RoundSettlement room={room} />}
+      {(ended || roundEnded) && view && (view.round.result || view.history.length > 0) && (
+        <details className={styles.settlement}>
+          <summary>Round breakdown</summary>
+          <RoundSettlement room={room} />
+        </details>
+      )}
       {view &&
         (ended || roundEnded ? (
           <details className={styles.tableReview}>

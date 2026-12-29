@@ -118,3 +118,23 @@ describe("match outcome", () => {
   });
   it("does not render an outcome during play", () => expect(render({ phase: "playing" })).toBe(""));
 });
+
+it("shows a fan of the winner's public captures only at a decisive finish", () => {
+  const visible = ["hwatu-03-1", "hwatu-08-1", "hwatu-01-1"];
+  const changed = {
+    ...room.view!,
+    round: {
+      ...room.view!.round,
+      players: room.view!.round.players.map((player) => ({
+        ...player,
+        captured: player.id === "a" ? visible : [],
+      })),
+    },
+  };
+  expect(render({ view: changed })).toContain('data-testid="result-fan"');
+  expect(render({ view: { ...changed, winners: ["b"] } })).not.toContain(
+    'data-testid="result-fan"',
+  );
+  expect(render({ view: changed, phase: "forfeited" })).not.toContain('data-testid="result-fan"');
+  expect(render()).not.toContain('data-testid="result-fan"');
+});

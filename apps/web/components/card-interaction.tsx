@@ -8,6 +8,7 @@ import { boardControls, boardInteractionKey, boardLocked } from "../lib/board-co
 import { Cards, cardName } from "./cards.tsx";
 import { getCard } from "../../../packages/engine/src/cards.ts";
 import { playerName } from "../lib/score-display.ts";
+import { layOutField, type MonthPile } from "../lib/table-layout.ts";
 import { CardBack } from "./artwork.tsx";
 
 function actionLabel(action: RoundAction): string {
@@ -47,6 +48,15 @@ export function CardInteraction(props: BoardProps) {
   const hadFocus = useRef(false);
   const headingId = useId();
   const key = boardInteractionKey(room, busy);
+  const deal = JSON.stringify([room.roomId, room.view?.roundNumber]);
+  const previous = useRef<{ deal: string; field: MonthPile[] } | null>(null);
+  const field = layOutField(
+    room.view?.round.table ?? [],
+    previous.current?.deal === deal ? previous.current.field : [],
+  );
+  useLayoutEffect(() => {
+    previous.current = { deal, field };
+  }, [deal, field]);
   useEffect(() => {
     const clearOutside = (event: Event) => {
       if (event.target instanceof Node && !region.current?.contains(event.target)) {
@@ -86,6 +96,7 @@ export function CardInteraction(props: BoardProps) {
       </h3>
       <BoardControls
         key={key}
+        field={field}
         {...props}
         focusBoard={() => heading.current?.focus({ preventScroll: true })}
       />
@@ -100,8 +111,9 @@ function BoardControls({
   tableArrivals,
   handHeader,
   tableNotice,
+  field,
   focusBoard,
-}: BoardProps & { focusBoard: () => void }) {
+}: BoardProps & { field: MonthPile[]; focusBoard: () => void }) {
   const [selected, setSelected] = useState<string | null>(null);
   const { selectable, tableActions, selectedActions, globalActions } = boardControls(
     room,
@@ -173,6 +185,7 @@ function BoardControls({
       type="button"
       key={JSON.stringify(action)}
       data-testid="legal-action"
+      data-move={action.type}
       onClick={() => submit(action)}
     >
       {actionLabel(action)}
@@ -199,7 +212,7 @@ function BoardControls({
           {tableNotice}
           <span className="stock-display">
             {view.round.deckCount > 0 && <CardBack />}
-            <span className="stock-count">{view.round.deckCount} in deck</span>
+            <span className="stock-count">{view.round.deckCount} left</span>
           </span>
         </div>
         {pendingCard && (
@@ -208,18 +221,24 @@ function BoardControls({
             <Cards ids={[pendingCard]} testId="pending-card" />
           </div>
         )}
-        <Cards
-          ids={[...view.round.table].sort(byMonth)}
-          suggested={highlighted}
-          testId="table-card"
-          arrivals={tableArrivals ?? new Set()}
-          interactive={new Set(tableActions.keys())}
-          target
-          onSelect={(id) => {
-            const action = tableActions.get(id);
-            if (action) submit(action);
-          }}
-        />
+        <div className="field-piles" data-wide={field.some((pile) => pile.slot >= 8)}>
+          {field.map(({ month, cards, slot }) => (
+            <div key={month} className="field-pile" data-slot={slot} data-size={cards.length}>
+              <Cards
+                ids={cards}
+                suggested={highlighted}
+                testId="table-card"
+                arrivals={tableArrivals ?? new Set()}
+                interactive={new Set(tableActions.keys())}
+                target
+                onSelect={(id) => {
+                  const action = tableActions.get(id);
+                  if (action) submit(action);
+                }}
+              />
+            </div>
+          ))}
+        </div>
       </section>
       <section className="hand-area" aria-label="Your hand" aria-describedby={promptId}>
         {handHeader}
@@ -235,19 +254,21 @@ function BoardControls({
           }}
         />
       </section>
-      {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (
-        <div className="decision-area">
-          <div className="actions">
-            {selectedActions.map(actionButton)}
-            {globalActions.map(actionButton)}
-            {selected && !locked && (
-              <button type="button" className="secondary" onClick={cancel}>
-                Cancel
-              </button>
-            )}
+      <div className="turn-controls">
+        {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (
+          <div className="decision-area">
+            <div className="actions">
+              {selectedActions.map(actionButton)}
+              {globalActions.map(actionButton)}
+              {selected && !locked && (
+                <button type="button" className="secondary" onClick={cancel}>
+                  Cancel
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

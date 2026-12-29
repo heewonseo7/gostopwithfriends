@@ -2,6 +2,8 @@
 
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
+import { CardArtwork } from "../../components/artwork.tsx";
+import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
 import { playerName, resultLabels, signedPoints } from "../../lib/score-display.ts";
 import styles from "./match-outcome.module.css";
@@ -63,10 +65,28 @@ export function MatchOutcome({
         ? resultLabels[result.reason]
         : null;
 
+  // The fan belongs to this round. In a longer match its winner can differ
+  // from the overall winner. Never substitute a hand or unrevealed cards.
+  const captures =
+    result?.winners.length === 1 && winners?.includes(result.winners[0]!)
+      ? view?.round.players.find((player) => player.id === result.winners[0])?.captured
+      : undefined;
+  const fan = (captures ?? [])
+    .map(getCard)
+    .filter((card) => card.month !== 0)
+    .sort((a, b) => Number(b.category === "gwang") - Number(a.category === "gwang"))
+    .slice(0, 3);
   const standings = [...(view?.standings ?? [])].sort((a, b) => b.points - a.points);
   const ready = room.readyNext.includes(room.self);
   return (
     <section className={styles.outcome} aria-label="Match result" data-testid="match-outcome">
+      {fan.length === 3 && (
+        <div className={styles.fan} data-testid="result-fan" aria-hidden="true">
+          {fan.map((card) => (
+            <CardArtwork key={card.id} id={card.id} label={card.name} />
+          ))}
+        </div>
+      )}
       <div className={styles.heading} role="status">
         <p className={styles.korean} lang="ko">
           {failed || forfeited ? "종료" : nextRound ? "한 판 종료" : "게임 종료"}

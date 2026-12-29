@@ -18,6 +18,28 @@ export function ArtworkProvider({
   return <ArtworkContext.Provider value={manifest}>{children}</ArtworkContext.Provider>;
 }
 
+// Public table portraits are fixed crops of the deck, independent of a deal.
+const portraits = {
+  crane: "hwatu-01-1",
+  deer: "hwatu-10-1",
+  blossom: "hwatu-03-1",
+  bird: "hwatu-02-1",
+  maple: "hwatu-10-3",
+};
+export function SeatPortrait({ motif }: { motif: keyof typeof portraits }) {
+  const src = artworkUrl(portraits[motif], useContext(ArtworkContext));
+  return (
+    <span
+      className="seat-portrait"
+      data-motif={motif}
+      aria-hidden="true"
+      style={src ? { backgroundImage: `url("${src}")` } : undefined}
+    >
+      {!src && "화"}
+    </span>
+  );
+}
+
 type ArtworkSide = { side: "front"; id: string; label: string } | { side: "back" };
 
 export function HwatuArtwork(props: ArtworkSide) {

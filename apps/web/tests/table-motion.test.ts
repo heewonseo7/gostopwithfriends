@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planCardFlights } from "../lib/table-motion.ts";
+import { capturedMatch, planCardFlights } from "../lib/table-motion.ts";
 import type { TurnFeedback } from "../lib/turn-feedback.ts";
 
 const event: TurnFeedback = {
@@ -61,4 +61,11 @@ describe("confirmed card flight planning", () => {
       planCardFlights({ ...event, action: "go", played: [], drawn: null, captures: [] }),
     ).toEqual([]);
   });
+});
+
+it("animates through the chosen member of a pair, never a different month or an unclaimed card", () => {
+  const field = new Set(["hwatu-01-3", "hwatu-01-2", "hwatu-02-3"]);
+  expect(capturedMatch("hwatu-01-1", field, event)).toBe("hwatu-01-2");
+  expect(capturedMatch("hwatu-02-1", field, event)).toBeUndefined();
+  expect(capturedMatch("hwatu-01-1", new Set(["hwatu-01-3"]), event)).toBeUndefined();
 });

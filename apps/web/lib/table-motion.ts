@@ -1,3 +1,4 @@
+import { getCard } from "../../../packages/engine/src/cards.ts";
 import type { TurnFeedback } from "./turn-feedback.ts";
 
 export type CardFlight = {
@@ -52,4 +53,17 @@ export function planCardFlights(feedback: TurnFeedback): CardFlight[] {
     }
   }
   return [...flights.values()];
+}
+
+// Only land on a face that was on the felt and is part of this capture.
+// Two cards in the same month may be visible, but only one was chosen.
+export function capturedMatch(
+  card: string,
+  priorField: ReadonlySet<string>,
+  feedback: TurnFeedback,
+) {
+  const capture = feedback.captures.find(({ cards }) => cards.includes(card));
+  return capture?.cards.find(
+    (id) => priorField.has(id) && getCard(id).month === getCard(card).month,
+  );
 }

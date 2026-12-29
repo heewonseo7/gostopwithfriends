@@ -4,18 +4,20 @@ The web client uses a distinct, English-first billiard-blue tabletop with classi
 
 ## Table layout
 
-- A shared face-up field and face-down stock remain centrally located. Matgo starts with 10 cards per hand and 8 field cards; three-player Go-Stop starts with 7 per hand and 6 field cards.
-- The local hand stays below its public captured-card tray. Opponents occupy seats above the field, rotated relative to the local seat.
+- The stock anchors the center of the felt. Field cards of the same month stay together. Piles keep their places as cards are collected. New months fill vacant spaces from the center out.
+- The local hand fans out below the field. Opponents sit across the table with their cards face down. Each seat has a portrait cut from a fixed Hwatu face, chosen independently of the deal.
 - Every seat shows all public captures, grouped into gwang (광), yeol (열끗), tti (띠) and pi (피). Counts come from the server, including the cup allocation and weighted pi. Opponent hands remain concealed.
-- On narrow screens, condensed two-column opponent capture trays keep every card visible without horizontal scrolling.
+- On narrow screens, the score and captures sit side by side above the local hand. A full ten-card Matgo hand wraps to two rows.
 - Capture arrivals use cosmetic, reduced-motion-aware transitions derived only from adjacent confirmed server revisions. Controls and scores never wait for animation.
 - The expandable scoring panel retains full-size cards, scoring combinations and explanations.
 
-Reference for gameplay conventions: [Pagat Go Stop rules](https://www.pagat.com/fishing/gostop.html) and [Pmang Matgo help](https://helpdesk.pmang.com/faq/searchFaq.do?fsCategoryId=PF006001002&orderCol=ranking&orderType=ASC). Layout and design are our own; these are rules references rather than templates.
+[Hangame’s game guide](https://mgostop.hangame.com/guide/combine/03_02_contents.html) and [game modes](https://mgostop.hangame.com/guide/combine/04_05_game_mode.html) show how a central stock and captures at each seat make a busy table easier to follow. [Pmang New Matgo](https://play.google.com/store/apps/details?id=com.neowiz.games.newmatgo&hl=ko) gives the largest cards to the local player. We use these conventions with our own blue cloth, Korean category marks and the project's existing card art.
+
+Rules references include [Pagat Go Stop](https://www.pagat.com/fishing/gostop.html) and [Pmang Matgo help](https://helpdesk.pmang.com/faq/searchFaq.do?fsCategoryId=PF006001002&orderCol=ranking&orderType=ASC).
 
 ## Card motion
 
-Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions; stock draws have a back-to-front flip. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. Full confirmed-turn details remain available below the table.
+Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions. A draw flips face up, and a capture visits the matching card on its way to the seat. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. The Last play disclosure below the table shows the full confirmed turn.
 
 Original card backs are deferred. The English tutorial and round-result presentation use the existing assets.
 
@@ -28,7 +30,7 @@ failures do not show an unsettled round or invent scores when the server
 withholds the game view. Readiness waits on every seat,
 including recovery from a disconnected seat. The final table, settlement
 breakdown, previous rounds and completed-match fairness proof remain available.
-No settlement or winner is inferred from cards on the client.
+The result can show up to three of the winner’s public captures when the round winner matches the displayed winner. No settlement or winner is inferred from cards on the client.
 
 ## December 27 interface and rulebook pass
 
@@ -69,6 +71,6 @@ reduced-motion preferences. The displayed cards are a teaching subset of the fie
 
 Separate public matchmaking, invitations and practice so a guest knows who will be at the table. [Trickster Cards](https://www.trickstercards.com/home/help/play-practice-join.html) provides a useful comparison for these entry points. The room link prefills the code and leaves joining to the recipient.
 
-The field and hand sort by month. A highlight previews a visible pair after selection. Only targets returned by the game server accept clicks. Each seat shows its base score against its next Go or Stop threshold, including the increase after a Go. The capture trays fan horizontally to protect hand space. Full scoring details remain below the table.
+The hand sorts by month. Field piles keep their positions for the deal. A highlight previews a visible pair after selection. Only targets returned by the game server accept clicks. Each seat shows its base score against its next Go or Stop threshold, including the increase after a Go. The capture trays fan horizontally to protect hand space. Full scoring details remain below the table.
 
 The live table and turn lesson animate transforms and opacity following the [web.dev animation guide](https://web.dev/articles/animations-guide). Pointer or keyboard input cancels cosmetic flights. Scroll and resize measurements coalesce within an animation frame. Reduced-motion mode skips flight measurements. Check the smallest phone layout against [WCAG target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) when changing card spacing.

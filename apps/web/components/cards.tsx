@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { fanPosition } from "../lib/table-layout.ts";
 import { useId } from "react";
 import { getCard, isCardId } from "../../../packages/engine/src/cards.ts";
 import { CardArtwork } from "./artwork.tsx";
@@ -48,7 +50,9 @@ export function CardTile({
   suggested = false,
   arrived = false,
   arrivalAnimation = false,
+  position,
 }: {
+  position?: CSSProperties | undefined;
   id: string;
   testId?: string | undefined;
   onSelect?: ((id: string, keyboard: boolean) => void) | undefined;
@@ -73,6 +77,8 @@ export function CardTile({
     .join(" ");
   const shared = {
     className: classes,
+    style: position,
+    title: cardName(id),
     "data-testid": testId,
     "data-card-id": id,
     "data-arrival": arrived ? "true" : undefined,
@@ -126,9 +132,12 @@ export function Cards({
       {ids.length === 0 ? (
         <span className="muted">None</span>
       ) : (
-        ids.map((id) => (
+        ids.map((id, index) => (
           <CardTile
             key={id}
+            position={
+              testId === "own-card" ? (fanPosition(index, ids.length) as CSSProperties) : undefined
+            }
             id={id}
             testId={testId}
             onSelect={interactive?.has(id) ? onSelect : undefined}

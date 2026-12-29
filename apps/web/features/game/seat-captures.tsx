@@ -31,13 +31,18 @@ export function SeatCaptures({
           className={styles["capture-pile"]}
           aria-label={category.description + " · " + category.label}
           data-category={category.key}
+          title={category.label + " · " + category.description}
         >
           <div className={styles["pile-label"]}>
             <span className={styles["pile-english"]}>{pileNames[category.key]}</span>
-            <span lang="ko">{category.label.split(" · ")[1]}</span>
             <span>{category.count}</span>
           </div>
           <div className={styles["pile-cards"]}>
+            {!category.cards.length && (
+              <span className={styles.imprint} lang="ko" aria-hidden="true">
+                {category.label.split(" · ")[1]}
+              </span>
+            )}
             {category.cards.map((card) => (
               <span
                 key={card}

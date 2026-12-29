@@ -11,47 +11,49 @@ export function AppShell({ session, children }: { session: GameSession; children
   const room = state.room;
   return (
     <main className={room ? "game-shell" : "lobby-shell"} data-connection={state.connection}>
-      <header>
-        {room && (
-          <div className={styles["site-brand"]}>
-            <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
-              화
-            </span>
-            <span>
-              Go-Stop
-              <span className={styles["brand-korean"]} lang="ko">
-                고스톱
+      {(!room?.view || state.connection !== "connected") && (
+        <header>
+          {room && !room.view && (
+            <div className={styles["site-brand"]}>
+              <span className={styles["brand-seal"]} lang="ko" aria-hidden="true">
+                화
               </span>
-            </span>
-          </div>
-        )}
-        {!room && (
-          <Link className={styles["learn-link"]} href="/learn">
-            How to play
-          </Link>
-        )}
-        {!room && (
-          <a
-            className={styles["account-link"]}
-            href="#account"
-            onClick={() => {
-              const drawer = document.getElementById("account");
-              if (drawer instanceof HTMLDetailsElement) drawer.open = true;
-            }}
-          >
-            Account
-          </a>
-        )}
-        {state.connection !== "connected" && !configurationError && (
-          <div className={styles.connection} role="status">
-            {state.connection === "offline"
-              ? "Connection lost"
-              : state.connection === "recovering"
-                ? "Reconnecting…"
-                : "Connecting…"}
-          </div>
-        )}
-      </header>
+              <span>
+                Go-Stop
+                <span className={styles["brand-korean"]} lang="ko">
+                  고스톱
+                </span>
+              </span>
+            </div>
+          )}
+          {!room && (
+            <Link className={styles["learn-link"]} href="/learn">
+              How to play
+            </Link>
+          )}
+          {!room && (
+            <a
+              className={styles["account-link"]}
+              href="#account"
+              onClick={() => {
+                const drawer = document.getElementById("account");
+                if (drawer instanceof HTMLDetailsElement) drawer.open = true;
+              }}
+            >
+              Account
+            </a>
+          )}
+          {state.connection !== "connected" && !configurationError && (
+            <div className={styles.connection} role="status">
+              {state.connection === "offline"
+                ? "Connection lost"
+                : state.connection === "recovering"
+                  ? "Reconnecting…"
+                  : "Connecting…"}
+            </div>
+          )}
+        </header>
+      )}
       {configurationError && (
         <p role="alert" className="notice">
           {configurationError}

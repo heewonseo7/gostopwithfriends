@@ -86,3 +86,39 @@ export function captureDisplay(ids: readonly CardId[], score: ScoreBreakdown) {
       .map((key) => ({ key, label: combinationLabels[key], points: score[key] })),
   };
 }
+
+// Keep the highest-value scoring group together. Named sets win ties.
+// This uses only public captures and the server's score, including its cup choice.
+export function scoringGroups(ids: readonly CardId[], score: ScoreBreakdown) {
+  const display = captureDisplay(ids, score);
+  const sets = display.combinations.map(({ key, label, points }) => ({
+    label: label.split(" · ")[0]!,
+    points,
+    cards: ids.filter((id) => getCard(id).tags.includes(key)),
+  }));
+  const categories = display.categories
+    .filter((c) => c.points > 0)
+    .map((c) => ({
+      label: c.description,
+      points: c.points,
+      cards: c.cards,
+    }));
+  return [...sets, ...categories].sort((a, b) => b.points - a.points);
+}
+
+export function explainMultiplier(
+  reason: Multiplier["reason"],
+  mode: RoomSnapshot["settings"]["mode"],
+) {
+  const reasons = {
+    go: "Each Go after the second doubles the score.",
+    pi_bak: `Fewer than ${mode === "matgo" ? 8 : 5} pi units against a plain-card score.`,
+    gwang_bak: "No brights against a scoring set of brights.",
+    meong_dda: "The winner collected at least seven animals.",
+    go_bak: "The losing player called Go.",
+    nagari: "The previous round ended in a draw.",
+    shake: "Each Shake by the winner doubles the score.",
+    bomb: "Each Bomb by the winner doubles the score.",
+  };
+  return reasons[reason];
+}

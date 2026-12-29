@@ -19,7 +19,7 @@
     0 20px 45px #001e4675;
 }
 .outcome:has(.fan) {
-  margin-top: clamp(63px, 10svh, 110px);
+  --room-section-gap: clamp(86px, 11svh, 112px);
   padding-top: 60px;
 }
 .fan {
@@ -102,10 +102,12 @@
 .standings td {
   text-align: right;
   padding: 9px 8px;
+  white-space: nowrap;
   border-bottom: 1px solid var(--line);
 }
 .standings th:first-child {
   text-align: left;
+  white-space: normal;
 }
 .standings thead {
   color: var(--muted);
@@ -114,8 +116,9 @@
   background: #e0edf3;
 }
 .winnerMark {
-  font-size: 11px;
-  color: var(--muted);
+  font-size: 13px;
+  color: #285a46;
+  margin-left: 6px;
 }
 .actions {
   display: grid;
@@ -171,22 +174,50 @@
   margin-top: 12px;
 }
 
-:global(.room) > .outcome:has(.fan)[data-celebrate] {
-  margin-top: clamp(74px, 11svh, 112px);
-}
 .scoreStory {
   display: grid;
-  text-align: center;
-  background: #f2e9d8;
+  text-align: left;
+  background: #f5eddf;
   color: #523428;
   border-radius: 11px;
-  padding: 11px;
+  padding: 12px 14px;
   gap: 5px;
   font-size: 14px;
   line-height: 1.45;
 }
-.scoreStory span {
-  font-size: 13px;
+.scoreStory > strong {
+  font-size: 16px;
+}
+.roundLabel {
+  color: var(--red-hover);
+  font-weight: 750;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2px;
+}
+.sources li {
+  border-radius: 6px;
+  background: #fffaf0;
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+}
+.reasons {
+  border-top: 1px solid #b896734d;
+  padding-top: 7px;
+  display: grid;
+  gap: 5px;
+}
+.reasons b {
+  color: var(--red-hover);
+  margin-right: 3px;
+}
+.payment b {
+  white-space: nowrap;
 }
 .outcome[data-celebrate="true"] .heading h2 {
   color: #a62f21;
@@ -280,7 +311,8 @@
     padding-bottom: 17px;
   }
   .outcome:has(.fan) {
-    padding-top: 48px;
+    --room-section-gap: 72px;
+    padding-top: 46px;
   }
   .fan :global(.artwork-frame) {
     width: 50px;
@@ -291,5 +323,57 @@
   .standings th,
   .standings td {
     padding: 7px 5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .standings th,
+  .standings td {
+    padding: 6px 3px;
+  }
+  .outcome {
+    padding-inline: 14px;
+  }
+  .scoreStory {
+    padding: 10px;
+  }
+  .winnerMark {
+    margin-left: 0;
+    display: block;
+  }
+}
+
+@media (max-width: 380px), (max-height: 700px) {
+  .outcome:has(.fan) {
+    --room-section-gap: 12px;
+    padding-top: 21px;
+    gap: 10px;
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+  .outcome:has(.fan) > :is(.scoreStory, .standings, .actions) {
+    grid-column: 1 / -1;
+  }
+  .fan {
+    position: static;
+    align-self: center;
+    padding-top: 6px;
+  }
+  .fan :global(.artwork-frame) {
+    width: 28px;
+    flex: none;
+  }
+  .fan :global(.artwork-frame:nth-child(2)) {
+    margin-inline: -5px;
+    transform: translateY(-6px);
+  }
+  .outcome:has(.fan) .heading {
+    align-self: center;
+    gap: 4px;
+  }
+  .outcome:has(.fan) .heading h2 {
+    font-size: 23px;
+  }
+  .outcome:has(.fan)[data-celebrate="true"] .heading h2 {
+    font-size: 28px;
   }
 }

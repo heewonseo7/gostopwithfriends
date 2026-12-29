@@ -75,15 +75,17 @@
   left: 50%;
   aspect-ratio: 1;
   border-radius: 21%;
-  background: #ca110a url("/assets/crane.webp") center/contain no-repeat;
-  transform: translateX(-50%) rotate(-5deg);
-  filter: drop-shadow(0 3px 0 #8c2419) drop-shadow(0 9px 8px #06325f66);
+  background: var(--crane-seal);
+  transform: translateX(-50%) rotate(-3deg);
+  box-shadow:
+    var(--seal-edge),
+    0 9px 10px #06325f55;
 }
 .hero-art .hero-card-left {
-  transform: translate(-144%, -44%) rotate(-27deg);
+  transform: translate(-152%, -43%) rotate(-24deg);
 }
 .hero-art .hero-card-right {
-  transform: translate(44%, -44%) rotate(26deg);
+  transform: translate(52%, -43%) rotate(24deg);
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-card {

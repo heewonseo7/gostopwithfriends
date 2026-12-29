@@ -6,7 +6,8 @@ import { CardArtwork } from "../../components/artwork.tsx";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
 import {
-  captureDisplay,
+  scoringGroups,
+  explainMultiplier,
   isMatchDraw,
   multiplierLabels,
   playerName,
@@ -89,31 +90,26 @@ export function MatchOutcome({
           ? resultLabels[result.reason]
           : null;
 
-  // The fan belongs to this round. In a longer match its winner can differ
-  // from the overall winner. Never substitute a hand or unrevealed cards.
-  const captures =
-    result?.winners.length === 1 && winners?.includes(result.winners[0]!)
-      ? view?.round.players.find((player) => player.id === result.winners[0])?.captured
-      : undefined;
-  const fan = (captures ?? [])
-    .map(getCard)
-    .filter((card) => card.month !== 0)
-    .sort((a, b) => Number(b.category === "gwang") - Number(a.category === "gwang"))
-    .slice(0, 3);
   const roundWinner = result?.winners.length === 1 ? result.winners[0] : null;
   const winnerScore =
     roundWinner && result?.reason === "stop"
       ? view?.round.scores.find((item) => item.id === roundWinner)?.score
       : null;
-  const display = winnerScore ? captureDisplay(captures ?? [], winnerScore) : null;
-  const sources = display
-    ? [
-        ...display.categories
-          .filter((c) => c.points > 0)
-          .map((c) => c.description + " +" + c.points),
-        ...display.combinations.map((c) => c.label.split(" · ")[0] + " +" + c.points),
-      ]
-    : [];
+  const captures = view?.round.players.find((player) => player.id === roundWinner)?.captured ?? [];
+  const groups = winnerScore ? scoringGroups(captures, winnerScore) : [];
+  // A final round can go to someone other than the match winner.
+  const fan =
+    roundWinner && winners?.includes(roundWinner)
+      ? [...new Set(groups.flatMap((group) => group.cards))]
+          .map(getCard)
+          .filter((card) => card.month !== 0)
+          .slice(0, 3)
+      : [];
+  const showRound = nextRound || (finished && !!result && (view?.roundNumber ?? 1) > 1);
+  const reasons = [
+    ...new Set(result?.liabilities.flatMap((share) => share.multipliers.map((m) => m.reason))),
+  ];
+  const redirected = result?.liabilities.some((share) => share.payer !== share.opponent);
   const standings = [...(view?.standings ?? [])].sort((a, b) => b.points - a.points);
   const ready = room.readyNext.includes(room.self);
   return (
@@ -144,18 +140,20 @@ export function MatchOutcome({
         <p className={styles.korean} lang="ko">
           {won && !shared && result
             ? "승리"
-            : failed || forfeited
-              ? "종료"
-              : nextRound
-                ? "한 판 종료"
-                : "게임 종료"}
+            : drawn || (nextRound && result?.reason === "nagari")
+              ? "무승부"
+              : failed || forfeited
+                ? "종료"
+                : nextRound
+                  ? "한 판 종료"
+                  : "게임 종료"}
         </p>
         <h2>{title}</h2>
-        {description && (!sources.length || result?.reason !== "stop") && <p>{description}</p>}
+        {description && (!groups.length || result?.reason !== "stop") && <p>{description}</p>}
         {!failed &&
           !(finished && soleWinner) &&
           !!winners?.length &&
-          (!sources.length || shared || !roundWinner || !winners.includes(roundWinner)) && (
+          (!groups.length || shared || !roundWinner || !winners.includes(roundWinner)) && (
             <p className={styles.winner}>
               {shared ? "Joint winners" : nextRound ? "Round winner" : "Winner"}:{" "}
               {winners.map((id) => playerName(room, id)).join(", ")}
@@ -164,15 +162,30 @@ export function MatchOutcome({
         {nextRound && result?.reason === "nagari" && (
           <p>The same dealer starts again. The next win pays double.</p>
         )}
-        {(forfeited || failed) && !view && <p>No final-round settlement was made.</p>}
+        {(forfeited || failed) && (
+          <p>
+            {view?.history.length
+              ? "Only completed rounds are shown below."
+              : "No final-round settlement was made."}
+          </p>
+        )}
       </div>
-      {roundWinner && winnerScore && sources.length > 0 && (
+      {roundWinner && winnerScore && groups.length > 0 && (
         <div className={styles.scoreStory} data-testid="score-story">
+          {finished && showRound && (
+            <span className={styles.roundLabel}>Round {view?.roundNumber}</span>
+          )}
           <strong>
             {room.self === roundWinner ? "You" : playerName(room, roundWinner).split(" · ")[0]}{" "}
             called Stop at {winnerScore.total} points
           </strong>
-          <span>{sources.join(" · ")}</span>
+          <ul className={styles.sources} aria-label="Base points">
+            {groups.map((group) => (
+              <li key={group.label}>
+                {group.label} +{group.points}
+              </li>
+            ))}
+          </ul>
           {result?.liabilities.map((share) => (
             <div className={styles.payment} key={share.opponent}>
               <span>
@@ -192,7 +205,7 @@ export function MatchOutcome({
                     {share.multipliers.map((m) => (
                       <span key={m.reason}>
                         {" "}
-                        × {m.factor} {multiplierLabels[m.reason]}
+                        × {m.factor} {multiplierLabels[m.reason].split(" · ")[0]}
                       </span>
                     ))}
                     {" = "}
@@ -202,6 +215,21 @@ export function MatchOutcome({
               </span>
             </div>
           ))}
+          {(reasons.length > 0 || redirected) && (
+            <div className={styles.reasons}>
+              {reasons.map((reason) => (
+                <p key={reason}>
+                  <b>{multiplierLabels[reason].split(" · ")[0]}</b>{" "}
+                  {explainMultiplier(reason, room.settings.mode)}
+                </p>
+              ))}
+              {redirected && (
+                <p>
+                  <b>Go-bak</b> The only losing player who called Go pays both shares.
+                </p>
+              )}
+            </div>
+          )}
           {!!result?.sideAwards?.length && (
             <small>Totals also include the side awards in Round breakdown.</small>
           )}
@@ -213,7 +241,7 @@ export function MatchOutcome({
           <thead>
             <tr>
               <th scope="col">Player</th>
-              {nextRound && <th scope="col">Round</th>}
+              {showRound && <th scope="col">Round</th>}
               <th scope="col">Total</th>
             </tr>
           </thead>
@@ -223,10 +251,12 @@ export function MatchOutcome({
                 <th scope="row">
                   {playerName(room, entry.id)}
                   {!failed && winners?.includes(entry.id) && (
-                    <span className={styles.winnerMark}> · Winner</span>
+                    <span className={styles.winnerMark}>
+                      {nextRound ? "Round winner" : "Winner"}
+                    </span>
                   )}
                 </th>
-                {nextRound && (
+                {showRound && (
                   <td>{signedPoints(result?.points.find((p) => p.id === entry.id)?.delta ?? 0)}</td>
                 )}
                 <td>{signedPoints(entry.points)} pts</td>

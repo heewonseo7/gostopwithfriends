@@ -233,14 +233,6 @@
     0 2px 1px #450f12,
     0 5px 6px #09233e80;
 }
-.opponent-card :global(.artwork-frame .artwork-placeholder) {
-  margin: 1px;
-  border-width: 1px;
-  outline: none;
-}
-.opponent-card :global(.artwork-frame .artwork-placeholder strong::after) {
-  display: none;
-}
 .capture-tray {
   width: clamp(236px, 23vw, 355px);
   display: grid;
@@ -422,17 +414,12 @@
   border-radius: 6px;
   box-shadow:
     1px 2px 0 #5a1615,
-    2px 4px 0 #f3b898,
+    2px 4px 0 #ee4a39,
     3px 6px 0 #8e2521,
-    4px 8px 0 #ea9270,
+    4px 8px 0 #e63b2c,
     5px 10px 0 #75211c,
     7px 13px 0 #571f20,
     8px 17px 12px #032b5299;
-}
-.game-table :global(.stock-back .artwork-placeholder strong::after) {
-  width: calc(var(--face) * 0.46);
-  height: calc(var(--face) * 0.46);
-  font-size: calc(var(--face) * 0.3);
 }
 .game-table :global(.stock-count) {
   position: absolute;

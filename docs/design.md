@@ -19,7 +19,7 @@ Rules references include [Pagat Go Stop](https://www.pagat.com/fishing/gostop.ht
 
 Fresh confirmed opening snapshots trigger a short staggered deal to the visible hand, field and anonymous opponent backs. Confirmed adjacent turns move played cards, draws, captured cards and transfers from their previous rendered positions. A draw flips face up, and a capture visits the matching card on its way to the seat. Special moves and Go/Stop display an in-table notice. The movement overlay is visual only, uses the existing artwork and never gates server updates or legal actions. Reconnects, skipped revisions, reduced motion, keyboard/pointer input, resize and scroll safely cancel flights. The Last play disclosure below the table shows the full confirmed turn.
 
-The draw pile and all hidden cards use a single red-on-red lattice SVG. [The World of Playing Cards](https://www.wopc.co.uk/korea/hwatu) shows the traditional red color of Korean Hwatu backs. The crane emblem is used in the lobby, at the table and in the tab icon.
+The draw pile and all hidden cards use a single red-on-red lattice SVG. [The World of Playing Cards](https://www.wopc.co.uk/korea/hwatu) documents thick red plastic backs on Korean Hwatu. The red layers along the edge of the stock suggest that thickness. The embossed lattice is a design choice. A missing image falls back to the same red motif for every card. The crane emblem is used in the lobby, at the table and in the tab icon.
 
 ## Sound, reactions and preferences
 
@@ -40,7 +40,10 @@ failures do not show an unsettled round or invent scores when the server
 withholds the game view. Readiness waits on every seat,
 including recovery from a disconnected seat. The final table, settlement
 breakdown, previous rounds and completed-match fairness proof remain available.
-The result can show up to three of the winner’s public captures when the round winner matches the displayed winner. No settlement or winner is inferred from cards on the client.
+
+When the round winner also wins the match, the fan features public captures from the highest-scoring group first. On equal points a named trio takes priority. The scorecard shows the server's base score, bonuses, payments and a short explanation of each multiplier. A multi-round finish keeps the round change beside the match total so players can see how someone lost the last round but still won overall. The server decides every outcome.
+
+The scorecard uses left-aligned explanations, grouped point labels and tabular figures. See [Game Accessibility Guidelines on text formatting](https://gameaccessibilityguidelines.com/use-simple-clear-text-formatting/) and [Xbox Accessibility Guideline 101 on readability](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101).
 
 ## December 27 interface and rulebook pass
 

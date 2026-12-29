@@ -16,6 +16,8 @@
   --red-hover: #983326;
   --line: #deddd3;
   --surface: #fffefa;
+  --crane-seal: #ca110a url("/assets/crane.webp") center / cover no-repeat;
+  --seal-edge: inset 0 1px 0 #fff5dc99, 0 2px 0 #801c15, 0 4px 5px #052a5144;
   --card-face: #fffdfa;
   --highlight: #e4f1fc;
   --highlight-ink: #233d58;

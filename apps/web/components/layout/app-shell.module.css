@@ -11,7 +11,8 @@
   width: 40px;
   height: 40px;
   border-radius: 21%;
-  background: #ca110a url("/assets/crane.webp") center/contain no-repeat;
+  background: var(--crane-seal);
+  box-shadow: var(--seal-edge);
   transform: rotate(-6deg);
 }
 .brand-korean {

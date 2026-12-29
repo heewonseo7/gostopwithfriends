@@ -770,7 +770,8 @@ body:has(.room-summary-playing) {
   width: 36px;
   height: 36px;
   border-radius: 21%;
-  background: #ca110a url("/assets/crane.webp") center/contain no-repeat;
+  background: var(--crane-seal);
+  box-shadow: var(--seal-edge);
   transform: rotate(-5deg);
 }
 .room-summary-playing .room-heading {
@@ -852,7 +853,7 @@ body:has(.room-summary-playing) {
   padding-block: 8px;
 }
 .room:has(.room-summary-playing) > :not(.room-summary-playing, [aria-label="Game table"]) {
-  margin-top: 12px;
+  margin-top: var(--room-section-gap, 12px);
 }
 .game-shell .room > button.secondary {
   margin-left: 10px;

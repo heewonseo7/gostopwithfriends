@@ -45,7 +45,7 @@ export function LobbyScreen({
         <div className={styles["hero-art"]} aria-hidden="true">
           <div className={styles["hero-sun"]} />
           <div className={[styles["hero-card"], styles["hero-card-left"]].join(" ")}>
-            <CardArtwork id="hwatu-01-1" label="Pine and crane" />
+            <CardArtwork id="hwatu-03-1" label="Cherry and curtain" />
           </div>
           <div className={[styles["hero-card"], styles["hero-card-right"]].join(" ")}>
             <CardArtwork id="hwatu-10-1" label="Maple and deer" />

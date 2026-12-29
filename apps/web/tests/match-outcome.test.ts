@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import { MatchOutcome } from "../features/room/match-outcome.tsx";
 import { createMatch, getMatchView } from "../../../packages/engine/src/match.ts";
+import { calculateScore, settleStop } from "../../../packages/engine/src/scoring.ts";
 
 const players = ["a", "b", "c"];
 let seed = 6321;
@@ -139,7 +140,7 @@ describe("match outcome", () => {
     expect(draw).toContain("It’s a draw");
     expect(draw).toContain("Nagari");
     expect(draw).not.toContain("Joint winners");
-    expect(draw).not.toContain("· Winner");
+    expect(draw).not.toContain(">Winner<");
     expect(draw).not.toContain("pays double");
     const next = render({ phase: "round_over", view: { ...tied, winners: [] } });
     expect(next).toContain("Round drawn");
@@ -156,6 +157,9 @@ it("shows a fan of the winner's public captures only at a decisive finish", () =
     ...room.view!,
     round: {
       ...room.view!.round,
+      scores: room.view!.round.scores.map((row) =>
+        row.id === "a" ? { ...row, score: calculateScore(visible) } : row,
+      ),
       players: room.view!.round.players.map((player) => ({
         ...player,
         captured: player.id === "a" ? visible : [],
@@ -199,9 +203,67 @@ it("shows the winning categories, bonuses and individual opponent payments", () 
   expect(html).toContain("Plain cards +3");
   expect(html).toContain("Player 2 paid");
   expect(html).toContain("Pi-bak");
+  expect(html).toContain("Fewer than 5 pi units");
   expect(html).toContain("8 pts");
   expect(html).toContain("Player 3 paid");
   expect(html).toContain("<b>3 pts</b>");
   expect(html).not.toContain("3 = ");
   expect(render({ view: updated, phase: "forfeited" })).not.toContain('data-testid="score-story"');
+});
+
+function birdFinish() {
+  const captured = ["hwatu-01-1", "hwatu-03-1", "hwatu-02-1", "hwatu-04-1", "hwatu-08-2"];
+  const score = calculateScore(captured);
+  const declaration = { goCount: 0, lastGoScore: null };
+  const payment = settleStop(
+    "gostop",
+    { id: "a", score, declaration },
+    [
+      { id: "b", score: calculateScore([]), declaration: { goCount: 1, lastGoScore: 3 } },
+      { id: "c", score: calculateScore([]), declaration },
+    ],
+    false,
+  );
+  return {
+    ...room.view!,
+    roundNumber: 2,
+    round: {
+      ...room.view!.round,
+      result: payment,
+      players: room.view!.round.players.map((player) =>
+        player.id === "a" ? { ...player, captured } : player,
+      ),
+      scores: room.view!.round.scores.map((row) => (row.id === "a" ? { ...row, score } : row)),
+    },
+  };
+}
+
+it("fans the actual scoring trio and explains redirected Go-bak payments", () => {
+  const html = render({ view: birdFinish() });
+  expect(html).toContain("Godori +5");
+  expect(html).toContain("Plum and bird");
+  expect(html).toContain("Wisteria and bird");
+  expect(html).toContain("geese");
+  expect(html).not.toContain("Pine and crane");
+  expect(html).toContain("Player 2 paid for Player 3");
+  expect(html).toContain("pays both shares");
+});
+
+it("keeps the final round separate from the match leader and avoids a misleading fan", () => {
+  const final = {
+    ...birdFinish(),
+    winners: ["c"],
+    standings: [
+      { id: "c", points: 15, roundWins: 1 },
+      { id: "a", points: 0, roundWins: 1 },
+      { id: "b", points: -15, roundWins: 0 },
+    ],
+  };
+  const html = render({ view: final });
+  expect(html).toContain("Player 3 won");
+  expect(html).toContain("Round 2");
+  expect(html).toContain("You called Stop at 5 points");
+  expect(html).toContain(">+10</td>");
+  expect(html).toContain("0 pts");
+  expect(html).not.toContain('data-testid="result-fan"');
 });

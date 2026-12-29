@@ -1,6 +1,6 @@
 import { getCard } from "./cards.ts";
 import type { CardId } from "./cards.ts";
-import type { GameMode } from "./rules.ts";
+import type { CupRule, GameMode } from "./rules.ts";
 import type { PlayerId } from "./state.ts";
 import type { ExceptionReason, SideAward } from "./exceptions.ts";
 
@@ -23,7 +23,7 @@ export interface ScoreBreakdown {
   readonly cupAs: "yeol" | "pi" | null;
 }
 
-export function calculateScore(ids: readonly CardId[]): ScoreBreakdown {
+export function calculateScore(ids: readonly CardId[], cupRule: CupRule = "auto"): ScoreBreakdown {
   if (new Set(ids).size !== ids.length) throw new Error("Duplicate captured card");
   const counts = { gwang: 0, yeol: 0, tti: 0, pi: 0 };
   const tags = { godori: 0, hongdan: 0, chodan: 0, cheongdan: 0, cup: 0, rain: 0 };
@@ -42,7 +42,8 @@ export function calculateScore(ids: readonly CardId[]): ScoreBreakdown {
   if (tags.cup) {
     const animalGain = counts.yeol >= 5 ? 1 : 0;
     const plainGain = Math.max(0, counts.pi + 2 - 9) - Math.max(0, counts.pi - 9);
-    cupAs = plainGain > animalGain ? "pi" : "yeol";
+    cupAs =
+      cupRule === "double_pi" || (cupRule === "auto" && plainGain > animalGain) ? "pi" : "yeol";
     if (cupAs === "pi") {
       counts.yeol--;
       counts.pi += 2;

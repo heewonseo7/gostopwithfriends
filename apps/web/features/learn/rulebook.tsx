@@ -220,8 +220,9 @@ export function ScoringRules() {
         </div>
         <p>
           The December rain bright lowers a three-bright set to 2 points. The September cup can
-          count as an animal or 2 pi units. The game picks whichever scores more for you. If the
-          scores tie, the cup counts as an animal.
+          count as an animal or 2 pi units. Auto picks the higher score and counts ties as an
+          animal. In Room &amp; practice, the host can also choose Animal or Double Pi for the
+          entire match.
         </p>
       </details>
     </section>

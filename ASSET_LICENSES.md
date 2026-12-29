@@ -32,3 +32,7 @@ Figtree, Shrikhand, Bagel Fat One and Bungee are served locally through Fontsour
 ## Seasonal artwork
 
 The project owner supplied the original three-panel illustration in `apps/web/public/assets/environments/seasons.png` and the spring game night character reference. The eight portraits, their expression sheets and the seven backgrounds in `apps/web/public/assets/mochi` were generated for this project with OpenAI image generation using the owner's art direction. The Hwatu deck license above applies only to the deck.
+
+## Google sign-in
+
+`apps/web/public/assets/google-sign-in.png` is the unmodified light pill Android + Web button at 3× resolution from [Google's pre-approved sign-in assets](https://developers.google.com/static/identity/images/signin-assets.zip). Google and the Google logo are trademarks of Google LLC. Use this file only for [Sign in with Google](https://developers.google.com/identity/branding-guidelines).

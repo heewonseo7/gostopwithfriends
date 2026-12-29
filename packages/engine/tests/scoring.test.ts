@@ -62,6 +62,20 @@ describe("base scoring", () => {
     expect(animal).toMatchObject({ yeol: 1, cupAs: "yeol", counts: { yeol: 5, pi: 0 } });
     expect(calculateScore([cup]).cupAs).toBe("yeol");
   });
+  test("the host can fix the cup even when the alternative scores more", () => {
+    expect(calculateScore([...pi.slice(0, 9), cup], "animal")).toMatchObject({
+      pi: 0,
+      cupAs: "yeol",
+      counts: { pi: 9, yeol: 1 },
+    });
+    const animals = yeol.filter((id) => id !== cup).slice(0, 4);
+    expect(calculateScore([...animals, cup], "double_pi")).toMatchObject({
+      yeol: 0,
+      cupAs: "pi",
+      counts: { pi: 2, yeol: 4 },
+    });
+    expect(calculateScore(animals, "double_pi").cupAs).toBeNull();
+  });
   test("duplicate cards rejected", () => expect(() => calculateScore([cup, cup])).toThrow());
 });
 
@@ -136,6 +150,17 @@ describe("settlement", () => {
 });
 
 describe("pi rewards", () => {
+  test("the fixed cup rule also controls which cards can pay a Pi reward", () => {
+    const players = [
+      { id: "A", hand: [], captured: [] },
+      { id: "B", hand: [], captured: [cup] },
+    ];
+    const sweep = [{ kind: "sweep", month: null, piReward: 1 } as const];
+    expect(settleRewards(players, "A", sweep, "animal").transfers).toEqual([]);
+    expect(settleRewards(players, "A", sweep, "double_pi").transfers).toEqual([
+      { from: "B", to: "A", cards: [cup], units: 2, reason: "sweep" },
+    ]);
+  });
   test("exact double preferred for own stack, single for one-unit reward", () => {
     const players = [
       { id: "A", hand: [], captured: [] },

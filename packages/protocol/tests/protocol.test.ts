@@ -3,6 +3,21 @@ import { decodeClientMessage, decodeSessionCommand } from "../src/index.ts";
 
 const base = { v: 1, requestId: "r-1", roomId: "room-1" };
 describe("client protocol", () => {
+  it("checks the optional cup rule for rooms and solo practice", () => {
+    for (const type of ["create_room", "start_practice"]) {
+      const message = (cupRule: unknown) =>
+        JSON.stringify({
+          v: 1,
+          requestId: "cup",
+          type,
+          settings: { mode: "matgo", roundLimit: 2, bonusCards: false, cupRule },
+        });
+      for (const rule of ["auto", "animal", "double_pi"])
+        expect(decodeClientMessage(message(rule))).toMatchObject({ settings: { cupRule: rule } });
+      for (const invalid of ["both", "pi", false, null, 1])
+        expect(() => decodeClientMessage(message(invalid))).toThrow();
+    }
+  });
   it("normalizes a legal action and parses settings", () => {
     expect(
       decodeClientMessage(

@@ -189,6 +189,23 @@ describe("public matchmaking", () => {
 });
 
 describe("opt-in bot tables", () => {
+  it("discards solo practice and frees its seat and deadline immediately", () => {
+    const history: unknown[] = [];
+    const { c, send, open } = fixture({ recordResults: (rows) => history.push(rows) });
+    const a = open();
+    const { roomId } = snapshot(send(a, "start_practice", { settings }), a);
+    const sealed = snapshot(send(a, "contribute_nonce", { roomId, nonce: "01".repeat(32) }), a);
+    const started = snapshot(
+      send(a, "ack_start", { roomId, manifestHash: sealed.manifestHash }),
+      a,
+    );
+    expect(started.phase).toBe("playing");
+    expect(send(a, "leave_room", { roomId })[0]?.message.type).toBe("ack");
+    expect(c.diagnostics().rooms).toBe(0);
+    expect(c.nextDeadline()).toBeNull();
+    expect(history).toEqual([]);
+    expect(snapshot(send(a, "start_practice", { settings }), a).roomId).not.toBe(roomId);
+  });
   it.each(["matgo", "gostop"] as const)(
     "plays %s through two rounds with private hands, pauses and a replayable proof",
     (mode) => {
@@ -200,7 +217,8 @@ describe("opt-in bot tables", () => {
       });
       const a = open(),
         outsider = open();
-      const start = { settings: { mode, roundLimit: 2, bonusCards: true } };
+      const cupRule = mode === "matgo" ? "animal" : "double_pi";
+      const start = { settings: { mode, roundLimit: 2, bonusCards: true, cupRule } };
       const first = snapshot(send(a, "start_practice", start, null, "once"), a);
       const { roomId } = first;
       expect(first.botPlayers).toHaveLength(mode === "matgo" ? 1 : 2);
@@ -213,10 +231,12 @@ describe("opt-in bot tables", () => {
       expect(send(outsider, "sync", { roomId })[0]?.message).toMatchObject({ code: "NOT_IN_ROOM" });
       const sealed = snapshot(send(a, "contribute_nonce", { roomId, nonce: "01".repeat(32) }), a);
       expect(sealed.acknowledged).toEqual(first.botPlayers);
+      expect(sealed.manifest?.options.cupRule).toBe(cupRule);
       let room = snapshot(send(a, "ack_start", { roomId, manifestHash: sealed.manifestHash }), a);
       let paused = false;
       for (let i = 0; i < 150 && room.phase !== "finished"; i++) {
         const { revision, round, legalActions } = room.view!;
+        expect(round.cupRule).toBe(cupRule);
         expect(round).not.toHaveProperty("deck");
         expect(round.players.every((p) => !("hand" in p))).toBe(true);
         if (room.phase === "round_over") {
@@ -233,7 +253,7 @@ describe("opt-in bot tables", () => {
           );
         } else {
           expect(legalActions).toEqual([]);
-          expect(c.nextDeadline()).toBe(time + 1_100);
+          expect(c.nextDeadline()).toBe(time + 1_550);
           expect(
             send(a, "play_action", { roomId, revision, action: { type: "stop" } })[0]?.message,
           ).toMatchObject({ code: "ILLEGAL_ACTION" });
@@ -294,6 +314,7 @@ describe("opt-in bot tables", () => {
     const started = send(b, "ack_start", { roomId, manifestHash });
     const room = snapshot(started, a);
     expect(snapshot(started, b).view!.round.hand).not.toEqual(room.view!.round.hand);
+    expect(send(a, "leave_room", { roomId })[0]?.message).toMatchObject({ code: "WRONG_PHASE" });
     expect(
       snapshot(send(a, "forfeit_match", { roomId, revision: room.view!.revision }), b).phase,
     ).toBe("forfeited");

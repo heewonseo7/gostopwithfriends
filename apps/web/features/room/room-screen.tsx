@@ -9,6 +9,7 @@ import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import { WaitingSeats } from "./waiting-seats.tsx";
 import { SoundButton } from "../../components/sound-button.tsx";
 import { GameScreen } from "../game/game-screen.tsx";
+import { MatchExit } from "./match-exit.tsx";
 import { MatchOutcome } from "./match-outcome.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
 import styles from "./match-outcome.module.css";
@@ -109,9 +110,12 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
       <div className={view ? "room-summary room-summary-playing" : "panel room-summary"}>
         {view && (
-          <div className="table-brand">
-            <span aria-hidden="true" />
-            Go-Stop
+          <div className="match-left">
+            <div className="table-brand">
+              <span aria-hidden="true" />
+              Go-Stop
+            </div>
+            {room.phase === "playing" && <MatchExit room={room} busy={busy} send={send} />}
           </div>
         )}
         <div className="room-heading">
@@ -172,7 +176,13 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             <p>
               {room.players.length}/{roomSize} players · {room.settings.roundLimit}{" "}
               {room.settings.roundLimit === 1 ? "round" : "rounds"} · Bonus cards{" "}
-              {room.settings.bonusCards ? "on" : "off"} · Go or Stop at {stopThreshold} points
+              {room.settings.bonusCards ? "on" : "off"} · September cup{" "}
+              {room.settings.cupRule === "animal"
+                ? "as animal"
+                : room.settings.cupRule === "double_pi"
+                  ? "as double Pi"
+                  : "on auto"}{" "}
+              · Go or Stop at {stopThreshold} points
             </p>
             {view && room.phase === "playing" && (
               <div className="table-help">
@@ -257,7 +267,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         )}
         {room.phase === "lobby" && (
           <button
-            className="secondary"
+            className="secondary leave-room"
             disabled={busy}
             onClick={() => send({ type: "leave_room", roomId: room.roomId })}
           >

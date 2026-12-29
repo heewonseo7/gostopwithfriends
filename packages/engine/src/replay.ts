@@ -5,7 +5,7 @@ import type { MatchOptions, MatchState } from "./match.ts";
 import type { ExceptionPreset } from "./exceptions.ts";
 import type { RandomInt } from "./deck.ts";
 import type { RoundAction } from "./round.ts";
-import type { GameMode } from "./rules.ts";
+import { isCupRule, type CupRule, type GameMode } from "./rules.ts";
 
 export const REPLAY_VERSION = "gostop-engine-v1";
 export const MAX_REPLAY_EVENTS = 10000;
@@ -15,6 +15,7 @@ export interface ReplayOptions {
   readonly players: readonly string[];
   readonly roundLimit: number;
   readonly bonusCards: boolean;
+  readonly cupRule?: CupRule;
   readonly exceptionPreset: ExceptionPreset;
   readonly initialDealer?: string;
 }
@@ -53,7 +54,8 @@ export function normalizeReplayOptions(options: MatchOptions): ReplayOptions {
     !Number.isSafeInteger(roundLimit) ||
     roundLimit < 1 ||
     roundLimit > 100 ||
-    typeof bonusCards !== "boolean"
+    typeof bonusCards !== "boolean" ||
+    (options.cupRule !== undefined && !isCupRule(options.cupRule))
   )
     throw new Error("Invalid replay settings");
   const exceptionPreset = options.exceptionPreset ?? defaultExceptionPreset(mode);
@@ -63,6 +65,7 @@ export function normalizeReplayOptions(options: MatchOptions): ReplayOptions {
     players: [...players],
     roundLimit,
     bonusCards,
+    ...(options.cupRule === undefined ? {} : { cupRule: options.cupRule }),
     exceptionPreset,
     ...(initialDealer === undefined ? {} : { initialDealer }),
   };
@@ -151,12 +154,14 @@ export function parseReplayLog(value: unknown): ReplayLog {
     "players",
     "roundLimit",
     "bonusCards",
+    ...(Object.hasOwn(opts, "cupRule") ? ["cupRule"] : []),
     "exceptionPreset",
     ...(Object.hasOwn(opts, "initialDealer") ? ["initialDealer"] : []),
   ]);
   if (
     typeof opts.roundLimit !== "number" ||
     typeof opts.bonusCards !== "boolean" ||
+    (Object.hasOwn(opts, "cupRule") && !isCupRule(opts.cupRule)) ||
     typeof opts.exceptionPreset !== "string" ||
     (Object.hasOwn(opts, "initialDealer") && typeof opts.initialDealer !== "string")
   )

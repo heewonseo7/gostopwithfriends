@@ -1573,3 +1573,66 @@ main.game-shell[data-table-scene][data-cloth="night"] {
     justify-self: start;
   }
 }
+
+.room-summary-playing .match-left {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: clamp(14px, 2vw, 30px);
+  grid-area: 1/1;
+}
+.room[data-phase="lobby"] .room-summary > .leave-room {
+  border: 1px solid #e4d0af;
+  color: #80442f;
+  background: #fff3df;
+  box-shadow: 0 2px #e4caa8;
+  border-radius: 15px;
+}
+.room[data-phase="lobby"] .room-summary > .leave-room:hover {
+  background: #ffe7d4;
+}
+.room[data-phase="lobby"] .room-summary > button:not(.secondary) {
+  border-radius: 15px;
+}
+@media (max-width: 1050px) {
+  .room[data-phase="playing"] .match-left .table-brand {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .game-shell[data-table-scene] .room[data-phase="playing"] .room-summary-playing {
+    grid-template-columns: auto 1fr auto auto;
+    gap: 6px;
+    padding-inline: 9px;
+  }
+  .game-shell[data-table-scene] .room[data-phase="playing"] .room-heading {
+    justify-self: center;
+  }
+  .game-shell[data-table-scene] .room[data-phase="playing"] .sound-button {
+    margin: 0;
+  }
+  .room[data-phase="playing"] .room-summary-playing .clock {
+    white-space: normal;
+  }
+}
+@media (max-width: 380px) {
+  .game-shell .room[data-phase="playing"] .room-summary-playing {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .game-shell .room[data-phase="playing"] .room-summary-playing .room-heading {
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .game-shell .room[data-phase="playing"] .room-summary-playing .clock {
+    padding-left: 4px;
+    min-width: 0;
+    font-size: 11px;
+  }
+  .game-shell .room[data-phase="playing"] .room-summary-playing .clock::before {
+    display: none;
+  }
+  .game-shell .room[data-phase="playing"] .room-summary-playing h1 {
+    font-size: 11px;
+  }
+}

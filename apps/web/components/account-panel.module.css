@@ -1,0 +1,158 @@
+.dialog {
+  margin: auto;
+  width: min(425px, calc(100% - 26px));
+  padding: 24px clamp(18px, 5vw, 32px);
+  max-height: 92svh;
+  overflow: auto;
+  border: 2px solid white;
+  background: #fff9ee;
+  border-radius: 26px;
+  box-shadow:
+    0 4px #e0c8a5,
+    0 14px 48px #06193466;
+  color: #203b5c;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: #041a3b94;
+  backdrop-filter: blur(4px);
+}
+.dialog .friend {
+  margin: -16px auto -3px;
+  width: 84px;
+}
+.dialog .close {
+  position: absolute;
+  right: 15px;
+  top: 16px;
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  width: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1e7d5;
+  color: #344460;
+  padding: 0;
+  box-shadow: none;
+}
+.dialog .close:hover {
+  background: #e9d9bd;
+}
+.dialog .panel {
+  display: grid;
+  gap: 15px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  color: #203b5c;
+  box-shadow: none;
+}
+.dialog .panel h2 {
+  color: inherit;
+  margin: 0;
+  font:
+    400 28px/1.18 "Shrikhand",
+    Georgia,
+    serif;
+  text-align: center;
+}
+.panel label {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  display: grid;
+  gap: 6px;
+}
+.panel input:not([type="checkbox"]) {
+  color: #19344f;
+  background: #fff;
+  border: 1.5px solid #d0c3ad;
+  box-shadow: inset 0 2px #6350310b;
+  min-height: 45px;
+  border-radius: 13px;
+  width: 100%;
+  font-size: 16px;
+}
+.dialog .panel :global(.account-form) {
+  gap: 14px;
+}
+.dialog .panel :global(.account-form .actions) {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+.panel :global(.account-form) button[type="submit"] {
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+  border-radius: 15px;
+  background: #1c5fc2;
+  box-shadow: 0 3px #144289;
+}
+.panel :global(.account-form) button[type="submit"]:hover {
+  background: #144faa;
+}
+.panel :global(.account-form .actions) button[type="button"] {
+  background: transparent;
+  color: #185295;
+  border: 0;
+  min-height: 36px;
+  box-shadow: none;
+}
+.dialog :is(button, input):focus-visible {
+  outline: 3px solid #1d62bc;
+  outline-offset: 3px;
+}
+.panel .google,
+.panel .google:hover,
+.panel .google:active {
+  justify-self: center;
+  width: 198px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent url("/assets/google-sign-in.png") center/contain no-repeat;
+  box-shadow: none;
+  transform: none;
+}
+.panel .google:enabled:hover {
+  box-shadow: 0 2px 5px #19345b33;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #526077;
+  font-size: 13px;
+  font-weight: 600;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  background: #ddcfb9;
+  flex: 1;
+}
+.panel .note,
+.dialog .panel :global(.muted) {
+  font-weight: 500;
+  color: #536578;
+  line-height: 1.45;
+  font-size: 13px;
+}
+@media (max-height: 660px) {
+  .dialog .friend {
+    display: none;
+  }
+  .dialog .panel h2 {
+    font-size: 24px;
+    margin-bottom: 5px;
+  }
+}

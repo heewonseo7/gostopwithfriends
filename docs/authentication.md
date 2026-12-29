@@ -182,3 +182,11 @@ database outage can still lose queued writes; error reporting and a durable
 outbox/recovery mechanism should be part of a production deployment. Do not
 interpret a completed game as a confirmed database write. No wagers or money
 are recorded.
+
+## Google sign-in
+
+Use the [Supabase Google provider guide](https://supabase.com/docs/guides/auth/social-login/auth-google) to configure a Web application OAuth client in the Google Auth Platform. Register the app origins and copy the exact Supabase callback URL into Google's authorized redirect URIs. Enter the client ID and secret only in Supabase Auth under Providers, Google. Enable the provider. Keep the secret out of the game and browser environment.
+
+In Auth URL Configuration, allow the exact app root URL for each environment, including `http://localhost:3000/` during development. The web client uses Supabase PKCE, returns to the same origin, and checks the project's public Auth settings when Account opens. It shows the original Google button only for an enabled provider. An unavailable provider leaves email and guest play available.
+
+Test sign-in, cancellation, username setup and sign-out before release. Configure the separate game server credentials described above for signed-in matchmaking and history.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capturedMatch, planCardFlights } from "../lib/table-motion.ts";
+import { capturedMatch, planCardFlights, tableTiming, pickupAt } from "../lib/table-motion.ts";
 import type { TurnFeedback } from "../lib/turn-feedback.ts";
 
 const event: TurnFeedback = {
@@ -20,17 +20,34 @@ const event: TurnFeedback = {
 };
 
 describe("confirmed card flight planning", () => {
+  it("leaves a beat after the stock flips and releases both halves of a pair together", () => {
+    const bonuses = { ...event, stockBonuses: ["bonus-1", "bonus-2"] };
+    const flights = planCardFlights(bonuses);
+    const flip = flights.find((f) => f.card === event.drawn)!;
+    const pickup = flights.find((f) => f.kind === "capture")!;
+    expect(pickup.delay - flip.delay - tableTiming.landing).toBeGreaterThanOrEqual(150);
+    expect(pickup.delay).toBe(pickupAt(bonuses));
+    expect(pickup.delay + tableTiming.collect).toBeLessThan(1550);
+    expect(pickupAt({ ...event, played: [], drawn: null })).toBeLessThan(tableTiming.landing);
+  });
   it("routes played and drawn cards through the field, with matched field cards moving to capture", () => {
     expect(planCardFlights(event)).toEqual([
       { card: "hwatu-01-1", actor: "a", origin: "hand", kind: "play", viaField: true, delay: 0 },
-      { card: "hwatu-02-1", actor: "a", origin: "stock", kind: "draw", viaField: true, delay: 165 },
+      {
+        card: "hwatu-02-1",
+        actor: "a",
+        origin: "stock",
+        kind: "draw",
+        viaField: true,
+        delay: tableTiming.drawAt,
+      },
       {
         card: "hwatu-01-2",
         actor: "a",
         origin: "previous",
         kind: "capture",
         viaField: false,
-        delay: 305,
+        delay: tableTiming.collectAt,
       },
     ]);
   });
@@ -53,7 +70,7 @@ describe("confirmed card flight planning", () => {
       transfers: [{ from: "b", to: "a", cards: [card], units: 1, reason: "jjok" }],
     });
     expect(flights).toEqual([
-      { card, actor: "a", origin: "previous", kind: "transfer", viaField: false, delay: 305 },
+      { card, actor: "a", origin: "previous", kind: "transfer", viaField: false, delay: 105 },
     ]);
   });
   it("does not replay the card play or stock draw for a decision alone", () => {

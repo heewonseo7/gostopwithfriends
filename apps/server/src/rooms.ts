@@ -79,7 +79,7 @@ export interface Delivery {
 }
 const v = PROTOCOL_VERSION;
 const MAX_RECEIPTS = 256;
-const BOT_DECISION_MS = 1_100;
+const BOT_DECISION_MS = 1_550;
 class RoomError extends Error {
   readonly code: ErrorCode;
   constructor(code: ErrorCode) {
@@ -527,7 +527,9 @@ export function createRoomController(options: RoomControllerOptions = {}) {
       fail("PLAYER_DISCONNECTED");
     switch (message.type) {
       case "leave_room": {
-        if (room.phase !== "lobby" && !terminal(room)) fail("WRONG_PHASE");
+        // Only a single human can end practice without affecting another player.
+        const solo = room.members.length === 1 && room.bots.length > 0;
+        if (!solo && room.phase !== "lobby" && !terminal(room)) fail("WRONG_PHASE");
         room.members.splice(room.members.indexOf(sessionId), 1);
         session.roomId = null;
         session.accountId = null;

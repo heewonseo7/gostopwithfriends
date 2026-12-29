@@ -442,7 +442,7 @@
 :global([data-table-scene]) .standings tbody tr[data-self="true"] {
   background: #e1efff;
 }
-:global([data-table-scene]) .actions button:first-of-type {
+:global([data-table-scene]) .actions > button:first-of-type {
   border: 0;
   font: 800 17px var(--font-ui);
   border-radius: 16px;
@@ -450,10 +450,10 @@
   text-shadow: 0 1px 1px #92210d8a;
   box-shadow: var(--play-edge);
 }
-:global([data-table-scene]) .actions button:first-of-type:not(:disabled):hover {
+:global([data-table-scene]) .actions > button:first-of-type:not(:disabled):hover {
   filter: brightness(1.08);
 }
-:global([data-table-scene]) .actions button:first-of-type:not(:disabled):active {
+:global([data-table-scene]) .actions > button:first-of-type:not(:disabled):active {
   transform: translateY(3px);
   box-shadow: none;
 }

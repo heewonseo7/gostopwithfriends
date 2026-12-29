@@ -159,7 +159,23 @@ export function createAccountClient(config: AccountConfig, fetcher?: typeof fetc
     return stats;
   }
 
-  return { auth: client.auth, load, claim, history, statistics };
+  // Read only public provider availability. Never send a player's token here.
+  async function googleEnabled(signal: AbortSignal) {
+    try {
+      const response = await (fetcher ?? fetch)(config.url + "/auth/v1/settings", {
+        headers: { apikey: config.publicKey },
+        credentials: "omit",
+        redirect: "error",
+        cache: "no-store",
+        signal,
+      });
+      return response.ok && (await response.json())?.external?.google === true;
+    } catch {
+      return false;
+    }
+  }
+
+  return { auth: client.auth, load, claim, history, statistics, googleEnabled };
 }
 
 export type AccountClient = ReturnType<typeof createAccountClient>;

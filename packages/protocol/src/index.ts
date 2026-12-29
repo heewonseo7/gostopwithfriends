@@ -1,4 +1,4 @@
-import { parseRoundAction } from "../../engine/src/index.ts";
+import { parseRoundAction, isCupRule, type CupRule } from "../../engine/src/index.ts";
 import type { GameMode, RoundAction, getMatchView } from "../../engine/src/index.ts";
 import type { Commitment, StartManifest, MatchProof } from "./fairness.ts";
 export * from "./fairness.ts";
@@ -17,6 +17,7 @@ export interface RoomSettings {
   readonly mode: GameMode;
   readonly roundLimit: number;
   readonly bonusCards: boolean;
+  readonly cupRule?: CupRule;
 }
 type Envelope = { readonly v: typeof PROTOCOL_VERSION; readonly requestId: string };
 type RoomCommand = Envelope & { readonly roomId: string };
@@ -198,7 +199,9 @@ function revision(value: unknown): number {
 }
 function settings(raw: unknown): RoomSettings {
   const value = obj(raw);
-  exact(value, ["mode", "roundLimit", "bonusCards"]);
+  const cup = Object.hasOwn(value, "cupRule");
+  exact(value, ["mode", "roundLimit", "bonusCards", ...(cup ? ["cupRule"] : [])]);
+  if (cup && !isCupRule(value.cupRule)) return invalid();
   if (
     (value.mode !== "matgo" && value.mode !== "gostop") ||
     typeof value.roundLimit !== "number" ||
@@ -208,7 +211,12 @@ function settings(raw: unknown): RoomSettings {
     typeof value.bonusCards !== "boolean"
   )
     return invalid();
-  return { mode: value.mode, roundLimit: value.roundLimit, bonusCards: value.bonusCards };
+  return {
+    mode: value.mode,
+    roundLimit: value.roundLimit,
+    bonusCards: value.bonusCards,
+    ...(isCupRule(value.cupRule) ? { cupRule: value.cupRule } : {}),
+  };
 }
 
 function entryToken(value: Record<string, unknown>, common: string[], field: string) {

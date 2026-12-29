@@ -67,6 +67,8 @@ function lobby(busy: boolean, queue: RoomSnapshot["settings"]["mode"] | null = n
           setRounds: () => {},
           bonuses: true,
           setBonuses: () => {},
+          cupRule: "auto",
+          setCupRule: () => {},
           code: "INVITE",
           setCode: () => {},
         },
@@ -94,7 +96,9 @@ describe("frontend screens", () => {
     expect(html).toContain("Seasonal art");
     expect(html).toContain('aria-label="Replay opening deal"');
     expect(html).toContain('aria-describedby="quick-rules"');
-    expect(html).toContain("3 rounds with bonuses");
+    expect(html).toContain("3 rounds · Bonus");
+    expect(html).toContain("September cup");
+    expect(html).toContain("Double Pi");
     expect(lobby(false, "matgo")).not.toContain("data-opening");
   });
 

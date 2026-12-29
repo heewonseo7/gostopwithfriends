@@ -4,7 +4,7 @@ The current server-side room controller is independent of transport. The WebSock
 
 ## Lifecycle
 
-1. Create an invite-only room with mode, round count (1–100) and optional bonus cards.
+1. Create an invite-only room with mode, round count (1–100), optional bonus cards and an optional September cup rule (auto, animal or double_pi).
 2. Other sessions join using a six-letter invite code (case-insensitive). Codes are generated with secure randomness, unique among retained rooms, and released when rooms are deleted. The room UUID remains the stable identifier for gameplay, shuffle commitments and reconnection. Only the host can start, and all seats must be filled.
 3. The server publishes its shuffle commitment before accepting one 256-bit nonce per seat.
 4. Once every nonce is received, the server publishes the sealed manifest and its canonical SHA-256 hash. Each client should verify and retain the commitment, its own nonce and the manifest before acknowledging that exact hash. No cards are dealt until every seat acknowledges.
@@ -18,7 +18,7 @@ Lobby members can leave; if the host leaves, the next member becomes host. Empty
 
 The server issues separate bot seat IDs in the optional `botPlayers` array of `room_state`. They appear in the committed seat order. The server supplies their nonce, acknowledgement and readiness. These contributions are under the same operator as the server. Human contributions and manifest checks work as usual. Clients cannot submit bot identities or act for a bot.
 
-A bot receives only its current player view, acts once per decision after 1,100 ms and uses the same engine, revision and replay checks. Its clock pauses during reconnects. There is no dummy network session. The last human leaving or expiring removes the room. Public matchmaking never inserts bots. Practice games never write match results.
+A bot receives only its current player view, acts once per decision after 1,550 ms and uses the same engine, revision and replay checks. Its clock pauses during reconnects. There is no dummy network session. In solo practice, leave_room ends the session immediately and clears its clock. With another human seated, leaving a live match still requires a forfeit. Public matchmaking never inserts bots. Practice games never write match results.
 
 Private invite links contain only a six-letter room code in the URL fragment, for example `/#join=ABCDEF`. The browser validates and prefills the code. A player must still choose Join room.
 
@@ -26,22 +26,22 @@ Private invite links contain only a six-letter room code in the URL fragment, fo
 
 All messages are text JSON, have `v: 1`, a request ID (1–64 ASCII letters, numbers, underscores or hyphens), and are at most 4096 UTF-8 bytes. Unknown fields are rejected. Room commands require `roomId`, except creation, practice, joining (which uses `roomCode`), and queue commands. A client never supplies identity, scores, board state, deck order, server seed or arbitrary game configuration.
 
-| Type             | Extra fields                                                          |
-| ---------------- | --------------------------------------------------------------------- |
-| create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards; no roomId   |
-| start_practice   | settings as for create_room, no roomId or account token               |
-| start_with_bot   | host only, roomId, exactly two human seats in a private Go-Stop lobby |
-| join_room        | roomCode: six ASCII letters (no roomId)                               |
-| join_queue       | mode (matgo or gostop); no roomId                                     |
-| leave_queue      | none; no roomId                                                       |
-| leave_room       | none                                                                  |
-| start_match      | none                                                                  |
-| contribute_nonce | nonce: 64 lowercase hexadecimal characters                            |
-| ack_start        | manifestHash: 64 lowercase hexadecimal characters                     |
-| play_action      | revision, action (engine action)                                      |
-| ready_next       | revision                                                              |
-| sync             | none                                                                  |
-| get_proof        | none                                                                  |
+| Type             | Extra fields                                                               |
+| ---------------- | -------------------------------------------------------------------------- |
+| create_room      | settings: mode (matgo or gostop), roundLimit, bonusCards, optional cupRule |
+| start_practice   | settings as for create_room, no roomId or account token                    |
+| start_with_bot   | host only, roomId, exactly two human seats in a private Go-Stop lobby      |
+| join_room        | roomCode: six ASCII letters (no roomId)                                    |
+| join_queue       | mode (matgo or gostop); no roomId                                          |
+| leave_queue      | none; no roomId                                                            |
+| leave_room       | none                                                                       |
+| start_match      | none                                                                       |
+| contribute_nonce | nonce: 64 lowercase hexadecimal characters                                 |
+| ack_start        | manifestHash: 64 lowercase hexadecimal characters                          |
+| play_action      | revision, action (engine action)                                           |
+| ready_next       | revision                                                                   |
+| sync             | none                                                                       |
+| get_proof        | none                                                                       |
 
 Example:
 

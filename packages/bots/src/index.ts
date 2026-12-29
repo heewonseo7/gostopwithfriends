@@ -4,7 +4,7 @@ import type { CardId, RandomInt, RoundAction, getRoundView } from "@gostop/engin
 export type BotStrategy = "random" | "greedy";
 export type BotView = Pick<
   ReturnType<typeof getRoundView>,
-  "currentPlayer" | "hand" | "table" | "players" | "legalActions" | "pending"
+  "currentPlayer" | "hand" | "table" | "players" | "legalActions" | "pending" | "cupRule"
 >;
 
 function randomChoice<T>(items: readonly T[], rng: RandomInt): T {
@@ -17,7 +17,7 @@ function randomChoice<T>(items: readonly T[], rng: RandomInt): T {
 // A rival with two cards in a set makes the third an urgent capture and a
 // dangerous discard. Count each rival separately in three-player games.
 function evaluateCards(view: BotView, captured: readonly CardId[]) {
-  const base = calculateScore(captured).total;
+  const base = calculateScore(captured, view.cupRule).total;
   const sets = ["godori", "hongdan", "chodan", "cheongdan"] as const;
   const opponents = view.players.filter((p) => p.id !== view.currentPlayer);
   const setValues = new Map(
@@ -31,7 +31,7 @@ function evaluateCards(view: BotView, captured: readonly CardId[]) {
     }),
   );
   return (cards: readonly CardId[]) => {
-    const projected = calculateScore([...captured, ...cards]).total;
+    const projected = calculateScore([...captured, ...cards], view.cupRule).total;
     return (
       (projected - base) * 8 +
       cards.reduce((sum, id) => {

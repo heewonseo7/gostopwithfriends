@@ -160,3 +160,25 @@ it("loads only the initiating account's paginated history and full statistics", 
     points: -20,
   });
 });
+
+describe("Google provider availability", () => {
+  it.each([true, false, "true", null])("requires a public boolean flag (%s)", async (google) => {
+    const fetcher = vi.fn(async () => json({ external: { google } }));
+    const client = createAccountClient(config, fetcher);
+    expect(await client.googleEnabled(new AbortController().signal)).toBe(google === true);
+    expect(fetcher).toHaveBeenCalledWith(
+      config.url + "/auth/v1/settings",
+      expect.objectContaining({
+        headers: { apikey: config.publicKey },
+        credentials: "omit",
+        redirect: "error",
+      }),
+    );
+  });
+  it("keeps email sign-in available if discovery fails", async () => {
+    const client = createAccountClient(config, async () => {
+      throw new Error("offline");
+    });
+    expect(await client.googleEnabled(new AbortController().signal)).toBe(false);
+  });
+});

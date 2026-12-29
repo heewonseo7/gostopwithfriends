@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "./account-panel.module.css";
 import { Button } from "./ui/button.tsx";
 import { AccountLook } from "./table-style.tsx";
 import { MatchHistory } from "./match-history.tsx";
@@ -18,7 +19,9 @@ type LoadState =
   | { session: Session; kind: "ready"; account: VerifiedAccount }
   | { session: Session; kind: "error" };
 
-export function AccountPanel() {
+export function AccountPanel({ returning = false }: { returning?: boolean } = {}) {
+  const [incomplete, setIncomplete] = useState(returning);
+  const [google, setGoogle] = useState(false);
   const [client, setClient] = useState<AccountClient | null | undefined>(undefined);
   const [setupError, setSetupError] = useState(false);
   const [session, setSession] = useState<Session | null | undefined>(undefined);
@@ -44,6 +47,7 @@ export function AccountPanel() {
         const changedIdentity = currentSession.current?.user.id !== next?.user.id;
         currentSession.current = next;
         setSession(next);
+        if (next) setIncomplete(false);
         if (changedIdentity) {
           setLoaded(null);
           setRegister(false);
@@ -58,6 +62,20 @@ export function AccountPanel() {
       setClient(null);
     }
   }, []);
+
+  useEffect(() => {
+    if (!client || session !== null) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 6000);
+    void client.googleEnabled(controller.signal).then((enabled) => {
+      window.clearTimeout(timeout);
+      if (!controller.signal.aborted) setGoogle(enabled);
+    });
+    return () => {
+      controller.abort();
+      window.clearTimeout(timeout);
+    };
+  }, [client, session]);
 
   useEffect(() => {
     if (!client || !session) return;
@@ -78,6 +96,7 @@ export function AccountPanel() {
   const begin = () => {
     if (running.current) return false;
     running.current = true;
+    setIncomplete(false);
     setBusy(true);
     setError("");
     setMessage("");
@@ -87,6 +106,20 @@ export function AccountPanel() {
     running.current = false;
     setBusy(false);
   };
+
+  async function signInWithGoogle() {
+    if (!client || !google || currentSession.current || !begin()) return;
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: new URL("/", window.location.origin).href },
+      });
+      if (error) throw error;
+    } catch {
+      setError("Couldn’t open Google sign-in. Try again or use email.");
+      end();
+    }
+  }
 
   const authenticate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -175,8 +208,10 @@ export function AccountPanel() {
     loaded && loaded.session === session && loaded.kind === "ready" ? loaded.account : null;
   const failed = loaded && loaded.session === session && loaded.kind === "error";
   return (
-    <section className="panel account-panel" aria-labelledby="account-heading">
-      <h2 id="account-heading">Account</h2>
+    <section className={styles.panel + " panel account-panel"} aria-labelledby="account-heading">
+      <h2 id="account-heading">
+        {session === null && client ? (register ? "Create account" : "Sign in") : "Account"}
+      </h2>
       {client === undefined ? (
         <p role="status">Loading account service…</p>
       ) : client === null ? (
@@ -194,7 +229,23 @@ export function AccountPanel() {
           key={register ? "register" : "login"}
           onSubmit={authenticate}
         >
-          <h3>{register ? "Create account" : "Sign in"}</h3>
+          {incomplete && (
+            <p role="status" className={styles.note}>
+              Sign-in wasn’t completed. Try again or continue as a guest.
+            </p>
+          )}
+          {google && (
+            <>
+              <button
+                type="button"
+                aria-label="Sign in with Google"
+                className={styles.google}
+                disabled={busy}
+                onClick={() => void signInWithGoogle()}
+              />
+              <div className={styles.divider}>or use email</div>
+            </>
+          )}
           <label>
             Email
             <input
@@ -298,8 +349,8 @@ export function AccountPanel() {
         </p>
       )}
       <p className="muted">
-        Sign in before creating or joining a room to save future match results. Guest matches are
-        not added retroactively.
+        Sign in before joining a table to save online results. Practice and guest games stay out of
+        your history.
       </p>
     </section>
   );

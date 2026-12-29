@@ -60,7 +60,7 @@ describe("card sounds", () => {
   it("keeps resync and passive state silent and limits even a full deal", () => {
     expect(tableCues(null, null)).toEqual([]);
     expect(tableCues(null, "deal")).toHaveLength(6);
-    expect(tableCues(null, "deal").every((c) => c.delay < 500)).toBe(true);
+    expect(tableCues(null, "deal").every((c) => c.delay < 800)).toBe(true);
   });
   it("times the hand first, followed by the stock, with no fresh slap on a draw choice", () => {
     const first = tableCues(play, null);
@@ -80,7 +80,9 @@ describe("card sounds", () => {
       },
       null,
     );
-    expect(bomb.filter((c) => c.delay < 300)).toHaveLength(3);
+    expect(
+      bomb.filter((c) => c.delay <= tableTiming.landing + 2 * tableTiming.stagger),
+    ).toHaveLength(3);
     expect(tableCues({ ...pending, action: "stop" }, null)).not.toEqual(
       tableCues({ ...pending, action: "go" }, null),
     );

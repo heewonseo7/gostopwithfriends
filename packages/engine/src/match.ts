@@ -11,7 +11,7 @@ import {
   startScoredRound,
 } from "./round.ts";
 import type { RoundAction, RoundState } from "./round.ts";
-import { DEAL_RULES } from "./rules.ts";
+import { DEAL_RULES, isCupRule, type CupRule } from "./rules.ts";
 import type { GameMode } from "./rules.ts";
 import type { RoundResult } from "./scoring.ts";
 import type { PlayerId } from "./state.ts";
@@ -23,6 +23,7 @@ export interface MatchOptions {
   readonly players: readonly PlayerId[];
   readonly roundLimit?: number;
   readonly bonusCards?: boolean;
+  readonly cupRule?: CupRule;
   readonly exceptionPreset?: ExceptionPreset;
   readonly initialDealer?: PlayerId;
 }
@@ -32,6 +33,7 @@ export interface MatchConfig {
   readonly players: readonly PlayerId[];
   readonly roundLimit: number;
   readonly bonusCards: boolean;
+  readonly cupRule?: CupRule;
   readonly exceptionPreset: ExceptionPreset;
   readonly initialDealer: PlayerId;
 }
@@ -67,6 +69,8 @@ function assertConfig(config: MatchConfig): void {
     throw new Error("Invalid match seats");
   if (!Number.isSafeInteger(config.roundLimit) || config.roundLimit < 1 || config.roundLimit > 100)
     throw new Error("Invalid round limit");
+  if (config.cupRule !== undefined && !isCupRule(config.cupRule))
+    throw new Error("Invalid cup rule");
   if (typeof config.bonusCards !== "boolean") throw new Error("Invalid bonus setting");
   assertExceptionPreset(config.mode, config.exceptionPreset);
 }
@@ -83,6 +87,7 @@ function startDeal(config: MatchConfig, dealer: PlayerId, previousDraw: boolean,
       }),
       previousDraw,
       config.exceptionPreset,
+      config.cupRule,
     );
     if (round.phase !== "redeal_required") return { round, dealAttempts };
   }
@@ -139,6 +144,7 @@ export function createMatch(options: MatchOptions, rng: RandomInt): MatchState {
     initialDealer,
     roundLimit: options.roundLimit ?? 10,
     bonusCards: options.bonusCards ?? false,
+    ...(options.cupRule === undefined ? {} : { cupRule: options.cupRule }),
     exceptionPreset: options.exceptionPreset ?? defaultExceptionPreset(options.mode),
   };
   assertConfig(config);
@@ -251,6 +257,7 @@ export function assertMatchState(state: MatchState): void {
     round.board.mode !== config.mode ||
     Boolean(round.board.bonusCards) !== config.bonusCards ||
     round.exceptionPreset !== config.exceptionPreset ||
+    (round.cupRule ?? "auto") !== (config.cupRule ?? "auto") ||
     JSON.stringify(round.board.players.map((p) => p.id)) !== JSON.stringify(config.players) ||
     round.phase === "redeal_required"
   )

@@ -2,7 +2,7 @@ import { parseRoundAction } from "./actions.ts";
 import { assertExceptionPreset, defaultExceptionPreset, evaluateExceptions } from "./exceptions.ts";
 import type { ExceptionPreset, CompletedTurn, SideAward } from "./exceptions.ts";
 import { inspectOpening } from "./deal.ts";
-import { DEAL_RULES } from "./rules.ts";
+import { DEAL_RULES, isCupRule, type CupRule } from "./rules.ts";
 import { calculateScore, pointsFromLiabilities, settleStop } from "./scoring.ts";
 import type { Declaration, RoundResult, ScoreBreakdown } from "./scoring.ts";
 import { settleRewards } from "./rewards.ts";
@@ -30,6 +30,7 @@ export interface RoundState {
   }[];
   readonly previousDraw: boolean;
   readonly exceptionPreset: ExceptionPreset;
+  readonly cupRule?: CupRule;
   readonly completedTurns: readonly CompletedTurn[];
   readonly result: RoundResult | null;
   readonly lastTransfers: readonly PiTransfer[];
@@ -58,6 +59,7 @@ export function startScoredRound(
   opening: OpeningState,
   previousDraw = false,
   exceptionPreset = defaultExceptionPreset(opening.mode),
+  cupRule: CupRule = "auto",
 ): RoundState {
   assertExceptionPreset(opening.mode, exceptionPreset);
   const board = startRound(opening);
@@ -69,6 +71,7 @@ export function startScoredRound(
     declarations: opening.players.map((p) => ({ id: p.id, goCount: 0, lastGoScore: null })),
     previousDraw,
     exceptionPreset,
+    ...(cupRule === "auto" ? {} : { cupRule }),
     completedTurns: [],
     result,
     lastTransfers: [],
@@ -86,7 +89,7 @@ export function roundScores(state: RoundState): {
 }[] {
   return state.board.players.map((p) => ({
     id: p.id,
-    score: calculateScore(p.captured),
+    score: calculateScore(p.captured, state.cupRule),
     declaration: { ...state.declarations.find((d) => d.id === p.id)! },
     shakeCount: state.board.abilities.find((a) => a.id === p.id)!.shakenMonths.length,
     bombCount: state.board.abilities.find((a) => a.id === p.id)!.bombedMonths.length,
@@ -220,7 +223,7 @@ export function applyRoundAction(
     const board = applyTurnAction(state.board, player, action);
     next = { ...state, board, lastTransfers: [] };
     if (board.phase === "turn_complete") {
-      const settled = settleRewards(board.players, player, board.lastTurn!.specials);
+      const settled = settleRewards(board.players, player, board.lastTurn!.specials, state.cupRule);
       next = {
         ...next,
         board: { ...board, players: settled.players },
@@ -257,6 +260,7 @@ export function assertRoundState(state: RoundState): void {
     throw new Error("Unknown round phase");
   const ids = state.board.players.map((p) => p.id);
   assertExceptionPreset(state.board.mode, state.exceptionPreset);
+  if (state.cupRule !== undefined && !isCupRule(state.cupRule)) throw new Error("Invalid cup rule");
   const completed = state.board.turn + Number(state.board.phase === "turn_complete");
   const dealerIndex = ids.indexOf(state.board.dealer);
   if (
@@ -379,6 +383,7 @@ export function getRoundView(state: RoundState, player: PlayerId) {
     scores: roundScores(state),
     previousDraw: state.previousDraw,
     exceptionPreset: state.exceptionPreset,
+    ...(state.cupRule ? { cupRule: state.cupRule } : {}),
     exceptions: exceptionStatus(state),
     result: state.result ? structuredClone(state.result) : null,
     lastTransfers: structuredClone(state.lastTransfers),

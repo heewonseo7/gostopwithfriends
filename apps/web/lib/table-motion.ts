@@ -3,15 +3,29 @@ import type { TurnFeedback } from "./turn-feedback.ts";
 
 // Shared timing in milliseconds for the card motion and its matching sounds.
 export const tableTiming = {
-  deal: 295,
-  dealStep: 12,
-  move: 300,
-  capture: 525,
-  stagger: 42,
-  drawAt: 165,
-  collectAt: 305,
-  landing: 210,
+  deal: 365,
+  dealStep: 17,
+  move: 375,
+  landing: 285,
+  stagger: 52,
+  drawAt: 295,
+  collectAt: 755,
+  collect: 310,
 } as const;
+
+// A pending draw choice has already landed. A new play needs time to
+// reveal the stock and any bonus cards before picking up the pair.
+export function pickupAt(event: TurnFeedback) {
+  if (event.drawn || event.stockBonuses.length)
+    return tableTiming.collectAt + event.stockBonuses.length * tableTiming.stagger;
+  if (event.played.length || event.claimed.length)
+    return (
+      tableTiming.landing +
+      150 +
+      (event.played.length + event.claimed.length - 1) * tableTiming.stagger
+    );
+  return 105;
+}
 
 export type CardFlight = {
   card: string;
@@ -60,7 +74,7 @@ export function planCardFlights(feedback: TurnFeedback): CardFlight[] {
         origin: "previous",
         kind: transferCards.has(card) ? "transfer" : "capture",
         viaField: false,
-        delay: tableTiming.collectAt,
+        delay: pickupAt(feedback),
       });
     }
   }

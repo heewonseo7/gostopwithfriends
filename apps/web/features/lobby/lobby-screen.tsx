@@ -1,10 +1,10 @@
 "use client";
 
+import { isCupRule, type CupRule } from "../../../../packages/engine/src/rules.ts";
 import { useState, useEffect } from "react";
 import { normalizeRoomCode, ROOM_CODE_LENGTH } from "../../../../packages/protocol/src/index.ts";
 import type { RoomSettings } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
-import { AccountPanel } from "../../components/account-panel.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import { OpeningDeal, useOpeningDeal } from "./opening-deal.tsx";
 import styles from "./lobby.module.css";
@@ -12,6 +12,7 @@ import styles from "./lobby.module.css";
 export function useLobbyForm() {
   const [mode, setMode] = useState<RoomSettings["mode"]>("matgo");
   const [rounds, setRounds] = useState(1);
+  const [cupRule, setCupRule] = useState<CupRule>("auto");
   const [bonuses, setBonuses] = useState(false);
   const [code, setCode] = useState("");
   useEffect(() => {
@@ -25,7 +26,18 @@ export function useLobbyForm() {
     window.addEventListener("hashchange", readInvite);
     return () => window.removeEventListener("hashchange", readInvite);
   }, []);
-  return { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode };
+  return {
+    mode,
+    setMode,
+    rounds,
+    setRounds,
+    bonuses,
+    setBonuses,
+    cupRule,
+    setCupRule,
+    code,
+    setCode,
+  };
 }
 
 export function LobbyScreen({
@@ -37,7 +49,18 @@ export function LobbyScreen({
   form: ReturnType<typeof useLobbyForm>;
   queue: RoomSettings["mode"] | null;
 }) {
-  const { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode } = form;
+  const {
+    mode,
+    setMode,
+    rounds,
+    setRounds,
+    bonuses,
+    setBonuses,
+    cupRule,
+    setCupRule,
+    code,
+    setCode,
+  } = form;
   const inviteCode = normalizeRoomCode(code);
   const { opening, replay } = useOpeningDeal(!!queue);
   return (
@@ -70,7 +93,12 @@ export function LobbyScreen({
                   (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "practice"
                     ? "start_practice"
                     : "create_room",
-                settings: { mode, roundLimit: rounds, bonusCards: bonuses },
+                settings: {
+                  mode,
+                  roundLimit: rounds,
+                  bonusCards: bonuses,
+                  ...(cupRule === "auto" ? {} : { cupRule }),
+                },
               });
             }}
           >
@@ -110,7 +138,7 @@ export function LobbyScreen({
               Quick play
             </Button>
             <p id="quick-rules" className={styles.quickHint}>
-              One round online, no bonus cards
+              One round · Auto cup · No bonus cards
             </p>
             <div className={styles.choices}>
               <Button type="submit" variant="secondary" fullWidth disabled={busy}>
@@ -120,7 +148,12 @@ export function LobbyScreen({
                 Practice with bots
               </Button>
             </div>
-            <details className={styles.settings}>
+            <details
+              className={styles.settings}
+              onToggle={({ currentTarget }) => {
+                if (currentTarget.open) currentTarget.scrollIntoView({ block: "nearest" });
+              }}
+            >
               <summary>
                 <span>Room &amp; practice</span>
                 <span>
@@ -129,7 +162,8 @@ export function LobbyScreen({
                     : rounds >= 2 && rounds <= 100
                       ? rounds + " rounds"
                       : "Set rounds"}
-                  {bonuses ? " with bonuses" : ""}
+                  {bonuses ? " · Bonus" : ""}
+                  {cupRule === "auto" ? null : cupRule === "animal" ? " · Animal" : " · 2\u00a0Pi"}
                 </span>
                 <span className={styles.edit}>Edit</span>
                 <span className={styles.close}>Done</span>
@@ -158,6 +192,33 @@ export function LobbyScreen({
                   />
                   Bonus cards
                 </label>
+                <fieldset className={styles.cup} aria-describedby="cup-hint">
+                  <legend>September cup</legend>
+                  <div>
+                    {(["auto", "animal", "double_pi"] as const).map((rule) => (
+                      <label key={rule}>
+                        <input
+                          type="radio"
+                          name="cup"
+                          value={rule}
+                          checked={cupRule === rule}
+                          onChange={(event) => {
+                            if (isCupRule(event.currentTarget.value))
+                              setCupRule(event.currentTarget.value);
+                          }}
+                        />
+                        {rule === "auto" ? "Auto" : rule === "animal" ? "Animal" : "Double Pi"}
+                      </label>
+                    ))}
+                  </div>
+                  <p id="cup-hint">
+                    {cupRule === "auto"
+                      ? "Take the higher score. Ties count as an animal."
+                      : cupRule === "animal"
+                        ? "Always count the cup as one animal."
+                        : "Always count the cup as two Pi."}
+                  </p>
+                </fieldset>
               </div>
             </details>
           </form>
@@ -193,10 +254,6 @@ export function LobbyScreen({
           <p className={styles.privacy}>Players can review every hand after the match.</p>
         </section>
       )}
-      <details className={styles["account-drawer"]} id="account">
-        <summary>Close account</summary>
-        <AccountPanel />
-      </details>
     </div>
   );
 }

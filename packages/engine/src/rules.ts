@@ -1,5 +1,11 @@
 export type GameMode = "matgo" | "gostop";
 
+export type CupRule = "auto" | "animal" | "double_pi";
+
+export function isCupRule(value: unknown): value is CupRule {
+  return value === "auto" || value === "animal" || value === "double_pi";
+}
+
 export interface DealRules {
   readonly playerCount: 2 | 3;
   readonly handPackets: readonly [number, number];

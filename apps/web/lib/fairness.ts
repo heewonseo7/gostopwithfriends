@@ -47,6 +47,7 @@ export function validateCommitment(room: RoomSnapshot): Commitment {
     options.mode !== room.settings.mode ||
     options.roundLimit !== room.settings.roundLimit ||
     options.bonusCards !== room.settings.bonusCards ||
+    (options.cupRule ?? "auto") !== (room.settings.cupRule ?? "auto") ||
     options.initialDealer !== undefined ||
     options.exceptionPreset !==
       (room.settings.mode === "matgo" ? "hangame_matgo" : "traditional") ||

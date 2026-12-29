@@ -131,18 +131,6 @@ export function GameScreen({
         <CaptureScores room={room} feedback={feedback} />
       </details>
       {room.phase === "playing" && <RoundSettlement room={room} />}
-      {room.phase === "playing" && (
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={() => {
-            if (window.confirm("Forfeit this match?"))
-              send({ type: "forfeit_match", roomId: room.roomId, revision: view.revision });
-          }}
-        >
-          Forfeit match
-        </button>
-      )}
     </>
   );
 }

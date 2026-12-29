@@ -1,4 +1,4 @@
-import { tableTiming } from "./table-motion.ts";
+import { pickupAt, tableTiming } from "./table-motion.ts";
 import type { TurnFeedback } from "./turn-feedback.ts";
 
 // One local PCM strip. Each hit includes its natural decay and a small gap.
@@ -22,7 +22,7 @@ export function tableCues(feedback: TurnFeedback | null, dealId: string | null):
       { sample: "slide", delay: 0, level: 0.22, rate: 1.05 },
       ...Array.from({ length: 5 }, (_, i): Cue => ({
         sample: i % 2 ? "flick" : "tap",
-        delay: 190 + i * 72,
+        delay: tableTiming.deal - 72 + i * 98,
         level: 0.22,
         rate: 1.05 + i * 0.06,
       })),
@@ -63,14 +63,14 @@ export function tableCues(feedback: TurnFeedback | null, dealId: string | null):
   if (captured)
     cues.push({
       sample: "slide",
-      delay: count || feedback.drawn ? 415 : tableTiming.landing,
+      delay: pickupAt(feedback),
       level: 0.17,
       rate: 1.45,
     });
   if (feedback.specials.length)
     cues.push({
       sample: "tap",
-      delay: tableTiming.capture,
+      delay: pickupAt(feedback) + tableTiming.collect - 38,
       level: 0.47,
       rate: feedback.specials.some((s) => s.kind === "ppeok") ? 0.69 : 1.24,
     });

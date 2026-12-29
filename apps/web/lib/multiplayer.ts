@@ -8,6 +8,7 @@ import type {
   StartManifest,
 } from "../../../packages/protocol/src/index.ts";
 import { canonical, createContribution, validateManifest } from "./fairness.ts";
+import { isCupRule } from "../../../packages/engine/src/rules.ts";
 import { isCardId } from "../../../packages/engine/src/cards.ts";
 import type { FairnessRecord } from "./fairness.ts";
 
@@ -146,6 +147,7 @@ function decode(text: unknown): ServerMessage {
         ["matgo", "gostop"].includes(r.settings.mode) &&
         Number.isSafeInteger(r.settings.roundLimit) &&
         typeof r.settings.bonusCards === "boolean" &&
+        (r.settings.cupRule === undefined || isCupRule(r.settings.cupRule)) &&
         (r.view === null ||
           (r.view &&
             Number.isSafeInteger(r.view.revision) &&
@@ -154,6 +156,7 @@ function decode(text: unknown): ServerMessage {
             Array.isArray(r.view.standings) &&
             Array.isArray(r.view.winners) &&
             Array.isArray(r.view.config?.players) &&
+            (r.view.config.cupRule ?? "auto") === (r.settings.cupRule ?? "auto") &&
             Array.isArray(r.view.history) &&
             r.view.history.every(
               (entry: { result?: unknown }) => entry && resultShape(entry.result),

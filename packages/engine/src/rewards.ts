@@ -1,5 +1,6 @@
 import { getCard } from "./cards.ts";
 import type { CardId } from "./cards.ts";
+import type { CupRule } from "./rules.ts";
 import { calculateScore } from "./scoring.ts";
 import type { PlayerId, PlayerState } from "./state.ts";
 import type { SpecialCapture } from "./turn.ts";
@@ -16,6 +17,7 @@ export function settleRewards(
   players: readonly PlayerState[],
   recipient: PlayerId,
   specials: readonly SpecialCapture[],
+  cupRule: CupRule = "auto",
 ): { players: PlayerState[]; transfers: PiTransfer[] } {
   const updated = players.map((p) => ({ ...p, captured: [...p.captured] }));
   const receiver = updated.find((p) => p.id === recipient);
@@ -25,7 +27,7 @@ export function settleRewards(
     if (!special.piReward) continue;
     for (const opponent of updated) {
       if (opponent.id === recipient) continue;
-      const cupAs = calculateScore(opponent.captured).cupAs;
+      const cupAs = calculateScore(opponent.captured, cupRule).cupAs;
       const available = opponent.captured
         .map((id) => ({
           id,

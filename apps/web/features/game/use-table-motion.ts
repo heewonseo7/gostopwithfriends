@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { TurnFeedback } from "../../lib/turn-feedback.ts";
-import { capturedMatch, planCardFlights, tableTiming } from "../../lib/table-motion.ts";
+import { capturedMatch, planCardFlights, tableTiming, pickupAt } from "../../lib/table-motion.ts";
 
 type Spot = { element: HTMLElement; rect: DOMRect };
 type BoardPositions = {
@@ -50,10 +50,22 @@ function positions(root: HTMLElement): BoardPositions {
   };
 }
 
-function transform(from: DOMRect, to: DOMRect) {
-  const dx = from.x + from.width / 2 - to.x - to.width / 2;
-  const dy = from.y + from.height / 2 - to.y - to.height / 2;
-  return `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+// All poses share the target's center, so a full-sized card can settle
+// on the field, then travel as a pair into a much smaller scoring pile.
+function pose(
+  from: DOMRect,
+  to: DOMRect,
+  target: DOMRect,
+  t: number,
+  lift = 0,
+  angle = 0,
+  size = 1,
+) {
+  const mix = (a: number, b: number) => a + (b - a) * t;
+  const x = mix(from.x + from.width / 2, to.x + to.width / 2) - target.x - target.width / 2;
+  const y =
+    mix(from.y + from.height / 2, to.y + to.height / 2) - target.y - target.height / 2 - lift;
+  return `translate(${x}px,${y}px) rotate(${angle}deg) scale(${(size * mix(from.width, to.width)) / target.width},${(size * mix(from.height, to.height)) / target.height})`;
 }
 
 function cloneFace(element: HTMLElement) {
@@ -75,11 +87,20 @@ type FlightOptions = {
   via?: DOMRect;
   delay: number;
   kind: string;
+  pickup?: number;
 };
 
 // A short-lived, input-transparent visual clone. The real target keeps its
 // layout, semantics and legal actions, and is restored even on interruption.
-function fly({ source, target, back, via, delay, kind }: FlightOptions): () => void {
+function fly({
+  source,
+  target,
+  back,
+  via,
+  delay,
+  kind,
+  pickup = tableTiming.collectAt,
+}: FlightOptions): () => void {
   const ghost = document.createElement("div");
   ghost.className = "motion-ghost";
   ghost.dataset.motionKind = kind;
@@ -95,6 +116,7 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
     left: `${rect.x}px`,
     top: `${rect.y}px`,
     transformOrigin: "center",
+    perspective: "850px",
   });
   const front = cloneFace(target.element);
   const flip = !!back && target.element.dataset.side === "front";
@@ -124,39 +146,75 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   } else ghost.append(front);
   document.body.append(ghost);
 
+  const dealing = kind === "deal";
+  const gathering = kind === "capture" || kind === "transfer";
   const duration = via
-    ? tableTiming.capture
-    : kind === "deal"
+    ? pickup - delay + tableTiming.collect
+    : dealing
       ? tableTiming.deal
-      : tableTiming.move;
+      : gathering
+        ? tableTiming.collect
+        : tableTiming.move;
   // Keep the authoritative destination in the DOM. Cancelled animations never
   // hold up the next legal action, turn clock or network message.
   const hide = target.element.animate([{ opacity: 0 }, { opacity: 0 }], {
     duration: duration + delay,
     fill: "both",
   });
+  const from = source.rect;
+  const landing = via ?? rect;
+  const tilt = landing.x > from.x ? 1 : -1;
+  const lift = Math.min(
+    32,
+    Math.max(9, Math.hypot(landing.x - from.x, landing.y - from.y) * 0.085),
+  );
+  const impact = dealing || gathering ? 0.8 : tableTiming.landing / duration;
+  const shadow = "drop-shadow(0 2px 2px #08193c45)";
   const frames: Keyframe[] = [
-    { transform: transform(source.rect, rect), opacity: 0.96, offset: 0 },
-    ...(via
-      ? [
-          { transform: transform(via, rect) + " rotate(-5deg)", offset: 0.41 },
-          { transform: transform(via, rect) + " rotate(-2deg)", offset: 0.56 },
-        ]
-      : []),
-    { transform: "translate(0px, 0px) scale(1)", opacity: 1, offset: 1 },
+    { offset: 0, transform: pose(from, landing, rect, 0), filter: shadow, easing: "ease-out" },
+    {
+      offset: impact * 0.49,
+      transform: pose(from, landing, rect, 0.59, lift, tilt * (gathering ? 3 : 7), 1.055),
+      filter: "drop-shadow(0 11px 7px #07163152)",
+      easing: "cubic-bezier(.42,0,.65,.64)",
+    },
+    {
+      offset: impact,
+      transform: pose(from, landing, rect, 1, 0, via ? -5 : 0, 0.975),
+      filter: shadow,
+      easing: "ease-out",
+    },
   ];
-  const movement = ghost.animate(frames, {
-    duration,
-    delay,
-    easing: via ? "ease-in-out" : "cubic-bezier(.2,.7,.25,1)",
-    fill: "both",
-  });
+  if (via) {
+    const release = (pickup - delay) / duration;
+    frames.push(
+      {
+        offset: Math.min(impact + 65 / duration, release),
+        transform: pose(via, rect, rect, 0, 2, -4, 1.015),
+        filter: shadow,
+      },
+      {
+        offset: release,
+        transform: pose(via, rect, rect, 0, 0, -4),
+        filter: shadow,
+        easing: "ease-in-out",
+      },
+      {
+        offset: release + (1 - release) * 0.54,
+        transform: pose(via, rect, rect, 0.57, 15, 4 * tilt),
+        filter: "drop-shadow(0 7px 4px #07163142)",
+        easing: "ease-out",
+      },
+    );
+  }
+  frames.push({ offset: 1, transform: pose(rect, rect, rect, 1), filter: shadow });
+  const movement = ghost.animate(frames, { duration, delay, fill: "both" });
   animations.push(hide, movement);
   if (flipper) {
     animations.push(
       flipper.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], {
-        delay: delay + 65,
-        duration: 200,
+        delay: delay + 35,
+        duration: tableTiming.landing - 55,
         fill: "both",
         easing: "ease-in-out",
       }),
@@ -276,7 +334,8 @@ export function useTableMotion(
         fly({
           source,
           target,
-          back: flight.kind === "draw" ? before.stock : null,
+          back: source.element.dataset.side === "back" ? source : null,
+          pickup: pickupAt(feedback),
           ...(flight.viaField && via ? { via } : {}),
           delay: flight.delay,
           kind: flight.kind,

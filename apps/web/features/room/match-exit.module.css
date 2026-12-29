@@ -1,0 +1,111 @@
+.exit,
+.between {
+  background: linear-gradient(#fffdf7, #fff1d9);
+  color: #744026;
+  border: 1px solid #fff8e7;
+  line-height: 1;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 0 16px;
+  border-radius: 30px;
+  min-height: 40px;
+  box-shadow:
+    0 2px #dfc7a2,
+    0 5px 10px #08285330;
+  white-space: nowrap;
+}
+.exit[aria-haspopup],
+.between[aria-haspopup] {
+  color: #a83d29;
+}
+.exit:hover,
+.between:hover {
+  background: white;
+  color: #8e3022;
+}
+.exit:active,
+.between:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.between {
+  background: #f7ead9;
+  box-shadow: none;
+  border-radius: 15px;
+  min-height: 44px;
+}
+.confirm {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  width: min(380px, calc(100% - 32px));
+  max-height: 92svh;
+  overflow: auto;
+  color: #203b5c;
+  background: #fff9ed;
+  border: 2px solid white;
+  border-radius: 26px;
+  box-shadow:
+    0 4px #e0c8a5,
+    0 14px 48px #06193466;
+  padding: 25px;
+  text-align: center;
+}
+.confirm::backdrop {
+  background: #04193992;
+  backdrop-filter: blur(3px);
+}
+.friend {
+  width: 96px;
+  margin: -15px auto 3px;
+}
+.confirm h2 {
+  font: 850 25px/1.2 var(--font-ui);
+  letter-spacing: -0.03em;
+}
+.confirm p {
+  margin: 10px 0 20px;
+  line-height: 1.45;
+  font: 550 15px/1.45 var(--font-ui);
+  color: #455b74;
+}
+.confirm button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 15px;
+  border: 0;
+  font: 800 16px var(--font-ui);
+  background: #1b60c1;
+  color: white;
+  box-shadow: 0 3px #0f3f89;
+}
+.confirm .forfeit {
+  margin-top: 13px;
+  background: #ffeadf;
+  color: #a33725;
+  box-shadow: 0 2px #efcdb8;
+}
+.confirm button:hover {
+  filter: brightness(0.95);
+}
+.confirm button:focus-visible,
+.between:focus-visible {
+  outline: 3px solid #124387;
+  outline-offset: 4px;
+}
+@media (max-width: 700px) {
+  .exit {
+    min-height: 38px;
+    font-size: 13px;
+    padding-inline: 12px;
+  }
+  .exit span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .exit {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}

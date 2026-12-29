@@ -1,5 +1,6 @@
 "use client";
 
+import { MatchExit } from "./match-exit.tsx";
 import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
@@ -292,17 +293,7 @@ export function MatchOutcome({
             >
               {ready ? "Waiting for others…" : "Ready for next round"}
             </Button>
-            <Button
-              variant="quiet"
-              fullWidth
-              disabled={busy}
-              onClick={() => {
-                if (window.confirm("Forfeit this match?"))
-                  send({ type: "forfeit_match", roomId: room.roomId, revision: view.revision });
-              }}
-            >
-              Forfeit match
-            </Button>
+            <MatchExit room={room} busy={busy} send={send} betweenRounds />
           </>
         ) : (
           <Button

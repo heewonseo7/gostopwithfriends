@@ -9,7 +9,7 @@ export function CompanionArt({
 }: {
   id: Companion;
   expression?: Expression;
-  size?: "seat" | "hero" | "sample";
+  size?: "seat" | "player" | "hero" | "sample";
 }) {
   const sample = size === "sample";
   const src =
@@ -29,7 +29,15 @@ export function CompanionArt({
         src={src}
         width={1254}
         height={1254}
-        sizes={size === "hero" ? "(max-width: 680px) 120vw, 840px" : sample ? "60px" : "192px"}
+        sizes={
+          size === "hero"
+            ? "(max-width: 680px) 120vw, 840px"
+            : size === "player"
+              ? "420px"
+              : sample
+                ? "60px"
+                : "192px"
+        }
         loading={size === "hero" ? "eager" : "lazy"}
         fetchPriority={size === "hero" ? "high" : "auto"}
         style={{

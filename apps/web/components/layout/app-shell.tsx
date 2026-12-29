@@ -2,7 +2,13 @@
 
 import type { ReactNode } from "react";
 import { LocalSeat, TableStylePicker, useTableStyle } from "../table-style.tsx";
-import { Scenery, seasonColors, SeasonalMat, SceneChooser } from "../seasonal-mat.tsx";
+import {
+  Scenery,
+  seasonColors,
+  SeasonalMat,
+  SceneChooser,
+  TableScenery,
+} from "../seasonal-mat.tsx";
 import { SoundButton } from "../sound-button.tsx";
 import Link from "next/link";
 import styles from "./app-shell.module.css";
@@ -15,9 +21,11 @@ export function AppShell({ session, children }: { session: GameSession; children
   const tableStyle = useTableStyle();
   const { season, motion, choose } = tableStyle;
   const scene = season !== "classic" ? { season, motion, choose } : null;
+  const atTable = !!(scene && room?.view);
   return (
     <main
       data-cloth={tableStyle.cloth}
+      data-table-scene={atTable ? scene?.season : undefined}
       data-season={!room ? scene?.season : undefined}
       style={!room && scene ? seasonColors(scene.season) : undefined}
       className={room ? "game-shell" : "lobby-shell"}
@@ -103,6 +111,7 @@ export function AppShell({ session, children }: { session: GameSession; children
         }}
       >
         <Scenery.Provider value={scene}>
+          {atTable && scene && <TableScenery scene={scene} />}
           {!room && scene && <SeasonalMat waiting={!!state.queue} />}
           {children}
         </Scenery.Provider>

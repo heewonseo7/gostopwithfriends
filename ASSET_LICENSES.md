@@ -20,7 +20,7 @@ of the extracted deck.
 ## Table effects and branding
 
 - The original red crane emblem in `apps/web/public/assets/crane.webp` was generated for this project with OpenAI image generation and exported for web use.
-- The red lattice back in `apps/web/public/assets/cards/card-back.svg` is an original SVG pattern. It is shared by every hidden card.
+- The red lattice back in `apps/web/public/assets/cards/card-back.svg` and the plum blossom back in `apps/web/public/assets/mochi/plum-back.svg` are original SVG patterns. Each table uses the same design for the stock and every concealed card.
 - The local `apps/web/public/assets/audio/hwatu.wav` strip contains four card impacts and one sliding sound. Original generated foley from OpenAI Sound was trimmed, high-pass filtered, faded and normalized for the game. It contains no music or speech.
 
 ## Lobby characters and fonts

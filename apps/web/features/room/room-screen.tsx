@@ -1,7 +1,8 @@
 "use client";
 
 import { useRoomSeats } from "../../hooks/use-room-seats.ts";
-import { useEffect, useState } from "react";
+import { Scenery } from "../../components/seasonal-mat.tsx";
+import { useContext, useEffect, useRef, useState } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
@@ -29,7 +30,13 @@ function RoomClock({ clock }: { clock: RoomSnapshot["clock"] }) {
     return () => window.clearInterval(interval);
   }, [clock]);
   return clock ? (
-    <span className="clock" role="timer" aria-live="off" aria-label="Turn time remaining">
+    <span
+      className="clock"
+      data-urgent={(clock.running && remaining <= 8000) || undefined}
+      role="timer"
+      aria-live="off"
+      aria-label="Turn time remaining"
+    >
       {Math.ceil(remaining / 1000)}s{clock.running ? "" : " (paused)"}
     </span>
   ) : null;
@@ -58,6 +65,32 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
   const ended = terminal.includes(room.phase);
   const roundEnded = room.phase === "round_over";
   const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
+  const details = useRef<HTMLDetailsElement>(null);
+  const scene = useContext(Scenery);
+  const floatingMenu = !!(view && scene);
+  useEffect(() => {
+    const menu = details.current;
+    if (!floatingMenu || !menu) return;
+    const dismiss = (event: Event) => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target))
+        menu.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [floatingMenu]);
+
   async function copyInvite(link: boolean) {
     const value = link
       ? new URL("/#join=" + room.roomCode, window.location.origin).href
@@ -102,7 +135,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         </div>
         {view && <SoundButton sound={session.sound} />}
         {room.phase === "lobby" && <WaitingSeats room={room} />}
-        <details className="room-details" open={!view}>
+        <details ref={details} className="room-details" open={!view}>
           <summary>
             {view && <span className="menu-mark" aria-hidden="true" />}
             {practice

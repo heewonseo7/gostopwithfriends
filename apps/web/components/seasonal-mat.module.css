@@ -289,3 +289,41 @@
 .friend:has([data-companion="summer"]) {
   --feet: 19%;
 }
+
+/* The playing surface fills the screen beneath the same stitched rim. */
+.board {
+  --arc: clamp(26px, 4.4vw, 70px);
+  z-index: -1;
+}
+.board .art img {
+  object-position: center 24%;
+}
+.board[data-season="summer"] .art img,
+.board[data-season="jeju"] .art img {
+  object-position: center 43%;
+}
+.board[data-season="market"] .art img,
+.board[data-season="autumn"] .art img {
+  object-position: center 10%;
+}
+.board .table {
+  background: var(--felt-weave), radial-gradient(ellipse 65% 104% at 50% 0%, var(--match-felt));
+}
+.board .table::before {
+  inset: clamp(6px, 0.7vw, 12px) 0 0;
+  border-top-width: 2px;
+}
+.board .patch {
+  width: clamp(35px, 5.4vw, 115px);
+  top: calc(var(--arc) * 0.32);
+}
+@media (max-width: 760px) {
+  .board .art img {
+    object-position: center 20%;
+  }
+}
+@media (max-width: 1100px) {
+  .board .patch {
+    display: none;
+  }
+}

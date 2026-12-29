@@ -1343,3 +1343,233 @@ main.lobby-shell[data-season] {
     font-size: 11px;
   }
 }
+
+/* Match chrome over the illustrated courtyard. */
+main.game-shell[data-table-scene] {
+  --rim: clamp(125px, 18svh, 196px);
+  --match-head: clamp(54px, 7.45svh, 76px);
+  --match-felt: #216ddd, #1759bb 50%, #123e92;
+  --chip-ink: #203b5c;
+  --play-fill: linear-gradient(#ff734f, #e03924);
+  --play-edge: inset 0 2px #ffb27b, 0 4px #a63127, 0 7px 12px #0d254839;
+  --chip-bg: linear-gradient(#fffcf1, #fff1d7);
+  --chip-edge: 0 2px #dbc5a2, 0 5px 10px #08285330;
+  --soft-ink: #09285870;
+  --match-rail: #123978;
+  isolation: isolate;
+  position: relative;
+  padding: 0 0 18px;
+  max-width: none;
+  background: var(--match-rail);
+}
+main.game-shell[data-table-scene][data-cloth="pine"] {
+  --match-felt: #238774, #116955 52%, #0c4a44;
+  --soft-ink: #00342e78;
+  --match-rail: #0b3e39;
+}
+main.game-shell[data-table-scene][data-cloth="plum"] {
+  --match-felt: #9d5074, #773355 52%, #4a224a;
+  --soft-ink: #36122a77;
+  --match-rail: #462340;
+}
+main.game-shell[data-table-scene][data-cloth="night"] {
+  --match-felt: #39578b, #283e70 52%, #1c264f;
+  --soft-ink: #0c183580;
+  --match-rail: #19203d;
+}
+.game-shell[data-table-scene]::before {
+  display: none;
+}
+.game-shell[data-table-scene] .room {
+  max-width: 1600px;
+  margin: auto;
+}
+.game-shell[data-table-scene] .room-summary-playing {
+  min-height: var(--match-head);
+  position: relative;
+  padding: 0 clamp(10px, 2.4vw, 40px);
+  display: grid;
+  grid-template-columns: 1fr auto minmax(0, 1fr) auto;
+  grid-template-rows: auto;
+  color: var(--chip-ink);
+  z-index: 8;
+}
+[data-table-scene] .room-summary-playing .table-brand {
+  grid-area: 1/1;
+  display: flex;
+  color: #fffae6;
+  text-shadow:
+    0 2px #ec7042,
+    0 3px #ac3122,
+    0 4px 6px #36142b6b;
+  -webkit-text-stroke: 2px #b93c27;
+  paint-order: stroke fill;
+  font:
+    400 clamp(26px, 2.6vw, 39px)/1 "Shrikhand",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  rotate: -2deg;
+  width: max-content;
+  gap: 10px;
+}
+[data-table-scene] .table-brand span {
+  width: 34px;
+  height: 38px;
+}
+[data-table-scene] .room-summary-playing .room-heading,
+[data-table-scene] .room-summary-playing .sound-button,
+[data-table-scene] .room-summary-playing .room-details > summary {
+  margin: 0;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  border: 1px solid #fff9;
+  border-radius: 99px;
+  min-height: 40px;
+  padding: 0 16px;
+  box-shadow: var(--chip-edge);
+}
+[data-table-scene] .room-summary-playing .room-heading {
+  grid-area: 1/1/2/-1;
+  justify-self: center;
+  gap: 14px;
+}
+[data-table-scene] .room-summary-playing h1 {
+  font: 800 15px/1.1 var(--font-ui);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+[data-table-scene] .room-summary-playing .clock {
+  color: #245583;
+  padding-left: 13px;
+  border-left: 1px solid #d4c6ac;
+  min-width: 62px;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 800;
+}
+[data-table-scene] .room-summary-playing .clock[data-urgent] {
+  color: #ba3427;
+}
+[data-table-scene] .room-summary-playing .sound-button {
+  grid-area: 1/3;
+  justify-self: end;
+  margin-right: 10px;
+  padding: 0;
+  width: 40px;
+}
+[data-table-scene] .room-summary-playing .room-details {
+  grid-area: 1/4;
+  width: auto;
+  justify-self: end;
+}
+[data-table-scene] .room-summary-playing .room-details > summary {
+  font-size: 14px;
+  font-weight: 750;
+}
+[data-table-scene] .room-summary-playing .room-details[open] > summary,
+[data-table-scene] .room-summary-playing .room-details > summary:hover,
+[data-table-scene] .room-summary-playing .sound-button:hover {
+  color: #174572;
+  background: #fff;
+}
+[data-table-scene] .room-summary-playing .room-details[open] .room-detail-body {
+  width: min(420px, 94vw);
+  position: absolute;
+  top: calc(100% + 4px);
+  right: clamp(10px, 2.4vw, 40px);
+  max-height: calc(96svh - var(--match-head));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 2px solid #fff;
+  color: #183252;
+  padding: 20px;
+  border-radius: 20px;
+  font-size: 14px;
+  line-height: 1.4;
+  background: #fff9ec;
+  box-shadow: 0 14px 54px #10284666;
+}
+[data-table-scene] .room-summary-playing > p {
+  color: white;
+  background: #123665;
+  padding: 8px;
+  border-radius: 12px;
+  text-align: center;
+}
+[data-table-scene] .room-summary-playing :is(button, summary):focus-visible {
+  outline: 3px solid #124387;
+  outline-offset: 3px;
+}
+[data-table-scene] .room > .secondary {
+  margin-inline: auto;
+  background: #12355c66;
+  border: 1px solid #fff5;
+  font-size: 13px;
+}
+@media (max-width: 900px) {
+  [data-table-scene] .room-summary-playing .room-details > summary {
+    font-size: 0;
+    width: 40px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  [data-table-scene] .room-summary-playing .room-heading {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  [data-table-scene] .room-summary-playing .clock {
+    padding-left: 9px;
+  }
+}
+@media (max-width: 600px) {
+  main.game-shell[data-table-scene] {
+    --match-head: 56px;
+    --rim: clamp(110px, 16.4svh, 152px);
+  }
+  [data-table-scene] .room-summary-playing .table-brand {
+    font-size: 0;
+    gap: 0;
+  }
+  [data-table-scene] .room-summary-playing .table-brand span {
+    width: 30px;
+    height: 32px;
+  }
+  [data-table-scene] .room-summary-playing .room-heading {
+    grid-area: 1/2;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 10px;
+  }
+  [data-table-scene] .room-summary-playing .sound-button {
+    margin-right: 6px;
+  }
+  [data-table-scene] .room-summary-playing .clock {
+    font-size: 12px;
+    min-width: 46px;
+    padding-left: 7px;
+    gap: 4px;
+  }
+  [data-table-scene] .room-summary-playing .clock::before {
+    width: 12px;
+    height: 12px;
+  }
+  [data-table-scene] .room-summary-playing h1 {
+    font-size: 12px;
+  }
+  .game-shell[data-table-scene] .room-summary-playing {
+    grid-template-columns: 1fr auto minmax(48px, 0.92fr) auto;
+  }
+}
+@media (max-width: 374px) {
+  [data-table-scene] .room-summary-playing .table-brand {
+    display: none;
+  }
+  .game-shell[data-table-scene] .room-summary-playing {
+    grid-template-columns: 0 auto 1fr auto;
+  }
+  [data-table-scene] .room-summary-playing .room-heading {
+    justify-self: start;
+  }
+}

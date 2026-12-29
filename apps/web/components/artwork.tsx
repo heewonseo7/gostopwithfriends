@@ -8,6 +8,7 @@ import { CompanionArt } from "./companion.tsx";
 import { isCompanion, type Companion, type Expression } from "../lib/companions.ts";
 import type { ArtworkManifest } from "../lib/artwork.ts";
 
+export const TableArt = createContext(false);
 const ArtworkContext = createContext<ArtworkManifest>({});
 
 export function ArtworkProvider({
@@ -46,11 +47,16 @@ export function SeatPortrait({
   cheer?: boolean;
   expression?: Expression;
 }) {
+  const atTable = useContext(TableArt);
   const manifest = useContext(ArtworkContext);
   if (isCompanion(motif))
     return (
       <span className="seat-portrait" data-motif={motif} aria-hidden="true">
-        <CompanionArt id={motif} expression={expression} size={sample ? "sample" : "seat"} />
+        <CompanionArt
+          id={motif}
+          expression={expression}
+          size={sample ? "sample" : atTable ? "player" : "seat"}
+        />
       </span>
     );
   const src =
@@ -87,7 +93,8 @@ export function HwatuArtwork(props: ArtworkSide) {
       <strong>{label || "Hwatu"}</strong>
     );
   const available = useContext(ArtworkContext);
-  const src = artworkUrl(id, available);
+  const table = useContext(TableArt);
+  const src = side === "back" && table ? "/assets/mochi/plum-back.svg" : artworkUrl(id, available);
   const [failed, setFailed] = useState<string | null>(null);
   const showImage = src !== null && src !== failed;
   return (

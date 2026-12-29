@@ -1,3 +1,4 @@
+import { Scenery } from "../components/seasonal-mat.tsx";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
@@ -184,3 +185,42 @@ it("matches local bot names to the scene without renaming human visitors", () =>
   expect(render("a", [])).toContain('aria-label="Player 1"');
   expect(render("a", [])).toContain('data-companion="summer"');
 });
+
+it.each(["matgo", "gostop"] as const)(
+  "keeps the illustrated %s table's card backs private and respects motion settings",
+  (mode) => {
+    const { room, match } = fixture(mode);
+    const game = createElement(GameScreen, {
+      room,
+      busy: false,
+      send: () => false,
+      feedback: null,
+    });
+    const html = renderToStaticMarkup(
+      createElement(
+        Scenery.Provider,
+        { value: { season: "spring", choose: () => {}, motion: false } },
+        createElement(
+          LocalSeat.Provider,
+          { value: { portrait: "spring", visitors: ["summer", "autumn"], open: () => {} } },
+          game,
+        ),
+      ),
+    );
+    expect(html).toContain('data-illustrated="true"');
+    expect(html).toContain('data-still="true"');
+    expect(html).toContain('data-companion="spring"');
+    const others = room.players.filter((id) => id !== room.self);
+    let count = 1; // The shared stock is face down too.
+    for (const id of others) {
+      const { hand } = getMatchView(match, id).round;
+      count += hand.length;
+      for (const card of hand) expect(html).not.toContain(card);
+    }
+    expect(html.match(/data-side="back"/g)).toHaveLength(count);
+    expect(html.match(/src="\/assets\/mochi\/plum-back.svg"/g)).toHaveLength(count);
+    const classic = renderToStaticMarkup(game);
+    expect(classic).not.toContain("plum-back.svg");
+    expect(classic).not.toContain("data-illustrated");
+  },
+);

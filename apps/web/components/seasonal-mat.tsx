@@ -130,18 +130,10 @@ function Patchwork() {
   );
 }
 
-export function SeasonalMat({ waiting }: { waiting: boolean }) {
-  const scene = useContext(Scenery);
-  const local = useContext(LocalSeat);
-  if (!scene) return null;
+function Backdrop({ scene }: { scene: Scene }) {
   const { season, motion } = scene;
-  const friends = lineup(season, local?.portrait);
   return (
-    <aside
-      className={styles.mat}
-      aria-label={environments[season].title}
-      data-motion={motion || undefined}
-    >
+    <>
       <div key={season} className={styles.art}>
         <Image
           src={landscape(season)}
@@ -167,6 +159,31 @@ export function SeasonalMat({ waiting }: { waiting: boolean }) {
         <Patchwork />
         <Patchwork />
       </div>
+    </>
+  );
+}
+
+export function TableScenery({ scene }: { scene: Scene }) {
+  return (
+    <div className={styles.mat + " " + styles.board} data-season={scene.season} aria-hidden="true">
+      <Backdrop scene={scene} />
+    </div>
+  );
+}
+
+export function SeasonalMat({ waiting }: { waiting: boolean }) {
+  const scene = useContext(Scenery);
+  const local = useContext(LocalSeat);
+  if (!scene) return null;
+  const { season, motion } = scene;
+  const friends = lineup(season, local?.portrait);
+  return (
+    <aside
+      className={styles.mat}
+      aria-label={environments[season].title}
+      data-motion={motion || undefined}
+    >
+      <Backdrop scene={scene} />
       <div key={"friends-" + season} className={styles.friends}>
         {friends.map((id, i) => (
           <Friend key={id} id={id} center={i === 1} waiting={waiting} />

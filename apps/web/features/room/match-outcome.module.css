@@ -383,3 +383,90 @@
   margin-block: -6px;
   filter: drop-shadow(0 3px 2px #4d291c24);
 }
+
+/* Keep the scorecard at the same seam as the players between rounds. */
+:global([data-table-scene]) .outcome {
+  --room-section-gap: calc(var(--rim) - var(--match-head) + 8px);
+  --winner-size: clamp(75px, 12svh, 130px);
+  width: min(calc(100% - 24px), 490px);
+  padding: clamp(18px, 3svh, 30px) clamp(14px, 4vw, 28px);
+  border: 2px solid #fff;
+  border-radius: 26px;
+  outline: 0;
+  color: var(--chip-ink);
+  box-shadow:
+    0 4px #efdbb8,
+    0 12px 28px #06203e45;
+}
+:global([data-table-scene]) .outcome .friend {
+  position: absolute;
+  margin: 0;
+  bottom: calc(100% - 14px);
+  left: 50%;
+  translate: -50%;
+  width: var(--winner-size);
+}
+:global([data-table-scene]) .outcome:has(.fan) {
+  grid-template-columns: 1fr;
+}
+:global([data-table-scene]) .outcome:has(.fan) .friend {
+  left: calc(50% - var(--winner-size) * 0.6);
+}
+:global([data-table-scene]) .outcome .fan {
+  position: absolute;
+  inset: auto 0 calc(100% - 6px);
+  padding: 0;
+}
+:global([data-table-scene]) .outcome:has(.friend) .fan {
+  margin-left: calc(var(--winner-size) * 1.12);
+}
+:global([data-table-scene]) .outcome .fan :global(.artwork-frame) {
+  width: calc(var(--winner-size) * 0.4);
+}
+:global([data-table-scene]) .outcome .fan :global(.artwork-frame:nth-child(2)) {
+  margin-inline: calc(var(--winner-size) * -0.08);
+  transform: translateY(-6px);
+}
+:global([data-table-scene]) .outcome .heading h2 {
+  font:
+    400 clamp(28px, 4.2svh, 46px)/1.13 "Shrikhand",
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+:global([data-table-scene]) .scoreStory {
+  border-radius: 16px;
+  color: #59382b;
+  background: #ffeace;
+}
+:global([data-table-scene]) .standings tbody tr[data-self="true"] {
+  background: #e1efff;
+}
+:global([data-table-scene]) .actions button:first-of-type {
+  border: 0;
+  font: 800 17px var(--font-ui);
+  border-radius: 16px;
+  background: var(--play-fill);
+  text-shadow: 0 1px 1px #92210d8a;
+  box-shadow: var(--play-edge);
+}
+:global([data-table-scene]) .actions button:first-of-type:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+:global([data-table-scene]) .actions button:first-of-type:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+:global([data-table-scene]) :is(.settlement, .proof, .tableReview):not([open]) {
+  width: min(calc(100% - 24px), 490px);
+  background: var(--soft-ink);
+  border-radius: 15px;
+  border: 1px solid #ffffff36;
+}
+.outcome[data-still] .petals {
+  display: none;
+}
+.outcome[data-still] .fan,
+.outcome[data-still][data-celebrate] .fan :global(.artwork-frame:nth-child(n)) {
+  animation: none;
+}

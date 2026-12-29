@@ -104,9 +104,15 @@ The live table and turn lesson animate transforms and opacity following the [web
 
 ## Seasonal companions
 
-The picture button changes the lobby and waiting room backdrop. The default spring trio is Bori, Hodu and Dali. Tap a friend or press Enter on its button to cycle through expressions. The card fan replays the opening. Joining with an invitation, waiting in the queue or requesting reduced motion skips the opening. Turning off scenery motion skips it too. A tap can still change a pose.
+The picture button changes the backdrop in the lobby, waiting room and live match. The default spring trio is Bori, Hodu and Dali. Tap a friend or press Enter on its button to cycle through expressions. The card fan replays the opening. Joining with an invitation, waiting in the queue or requesting reduced motion skips the opening. Turning off scenery motion skips it too. A tap can still change a pose.
 
 Auto follows the middle friend in each scene. A pinned companion moves to the center and can guide the practice lesson. Other illustrated seats follow public seat order on this device. A player’s choice is local to this browser. Reactions use confirmed public events, turn, connection and outcome. They never use a hand, unrevealed stock or an opponent’s pending selection.
+
+### Live table
+
+On an illustrated table the visitors lean over the seam, with public scores, a fan of identical backs and four capture piles. The active seat has a gold nameplate and a turn label. The deck and opponents use the same plum blossom back.
+
+Hover or focus a playable card to preview its month on the field. Select it to highlight the available play, then confirm or choose a target. Escape cancels a selection. Only server-provided actions are interactive. The table reserves space above the hand for decisions on phones. Turning off motion also skips card flights and animated reactions.
 
 ### Artwork handoff
 

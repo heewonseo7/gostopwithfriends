@@ -86,24 +86,26 @@ export function PlayerSeat({
             />
             {reaction?.label && <span className={styles.reaction}>{reaction.label}</span>}
           </span>
-          <div className={styles["seat-name"]}>
-            <strong>
-              {self ? "You" : nameFor(id).split(" · ")[0]}
-              {bot >= 0 && <small>Bot</small>}
-            </strong>
-            <span>
-              {disconnected
-                ? "Disconnected"
-                : active
-                  ? self
-                    ? "Your turn"
-                    : "Playing"
-                  : `${player.handCount} ${player.handCount === 1 ? "card" : "cards"}`}
-            </span>
-          </div>
-          <div className={styles["seat-score"]} title={`Go or Stop at ${threshold} points`}>
-            <strong>{score.score.total}</strong>
-            <span aria-label={`points, next call at ${threshold}`}>/ {threshold}</span>
+          <div className={styles.plaque}>
+            <div className={styles["seat-name"]}>
+              <strong>
+                {self ? "You" : nameFor(id).split(" · ")[0]}
+                {bot >= 0 && <small>Bot</small>}
+              </strong>
+              <span>
+                {disconnected
+                  ? "Disconnected"
+                  : active
+                    ? self
+                      ? "Your turn"
+                      : "Playing"
+                    : `${player.handCount} ${player.handCount === 1 ? "card" : "cards"}`}
+              </span>
+            </div>
+            <div className={styles["seat-score"]} title={`Go or Stop at ${threshold} points`}>
+              <strong>{score.score.total}</strong>
+              <span aria-label={`points, next call at ${threshold}`}>/ {threshold}</span>
+            </div>
           </div>
         </div>
         {(room.settings.roundLimit > 1 || score.declaration.goCount > 0) && (

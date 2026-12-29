@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+import { LocalSeat } from "../components/table-style.tsx";
 import { MatchOutcome } from "../features/room/match-outcome.tsx";
 import { createMatch, getMatchView } from "../../../packages/engine/src/match.ts";
 import { calculateScore, settleStop } from "../../../packages/engine/src/scoring.ts";
@@ -64,6 +65,30 @@ function render(overrides: Partial<RoomSnapshot> = {}, busy = false) {
 }
 
 describe("match outcome", () => {
+  it("celebrates the named winner on the guest's scorecard", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        LocalSeat.Provider,
+        {
+          value: {
+            portrait: "spring",
+            visitors: ["summer", "autumn"],
+            motion: false,
+            open: () => {},
+          },
+        },
+        createElement(MatchOutcome, {
+          room: { ...room, self: "b", botPlayers: ["a"] },
+          busy: false,
+          send: () => false,
+        }),
+      ),
+    );
+    expect(html).toContain("Bori won");
+    expect(html).toContain('data-companion="summer"');
+    expect(html).toContain('data-expression="celebrating"');
+    expect(html).toContain('data-still="true"');
+  });
   it("presents actual winners and sorted cumulative points with a lobby action", () => {
     const html = render();
     expect(html).toContain("You won!");

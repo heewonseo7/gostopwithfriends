@@ -177,6 +177,7 @@ export function useTableMotion(
   room: RoomSnapshot,
   feedback: TurnFeedback | null,
   dealId: string | null,
+  enabled = true,
 ) {
   const root = useRef<HTMLElement>(null);
   const previous = useRef<BoardPositions | null>(null);
@@ -188,6 +189,7 @@ export function useTableMotion(
   };
 
   useEffect(() => {
+    if (!enabled) return;
     let frame: number | undefined;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reposition = () => {
@@ -212,11 +214,12 @@ export function useTableMotion(
         window.removeEventListener(name, reposition, true);
       preference.removeEventListener("change", reposition);
     };
-  }, []);
+  }, [enabled]);
 
   useLayoutEffect(() => {
     if (!root.current) return;
     if (
+      !enabled ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       typeof Element.prototype.animate !== "function"
     ) {
@@ -280,7 +283,7 @@ export function useTableMotion(
         }),
       );
     }
-  }, [room, feedback, dealId]);
+  }, [room, feedback, dealId, enabled]);
 
   return root;
 }

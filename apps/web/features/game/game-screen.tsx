@@ -1,5 +1,8 @@
 "use client";
 
+import { useContext } from "react";
+import { Scenery } from "../../components/seasonal-mat.tsx";
+import { TableArt } from "../../components/artwork.tsx";
 import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
@@ -24,8 +27,10 @@ export function GameScreen({
   room: RoomSnapshot;
   dealId?: string | null;
 }) {
+  const scene = useContext(Scenery);
+  const illustrated = !!scene && room.phase === "playing";
   const { nameFor } = useRoomSeats(room);
-  const tableRef = useTableMotion(room, feedback, dealId);
+  const tableRef = useTableMotion(room, feedback, dealId, scene?.motion ?? true);
   const view = room.view;
   if (!view) return null;
   const seats = view.config.players;
@@ -43,64 +48,72 @@ export function GameScreen({
     : [];
   return (
     <>
-      <section className={styles["game-table"]} aria-label="Game table" ref={tableRef}>
-        <div className={styles.stitch} aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className={styles.opponents} data-testid="opponent-seats">
-          {opponents.map((id) => (
-            <PlayerSeat
-              key={id}
-              room={room}
-              id={id}
-              feedback={feedback}
-              arrivals={
-                new Set(feedback?.captures.find((capture) => capture.player === id)?.cards ?? [])
-              }
-            />
-          ))}
-        </div>
-        {room.phase !== "playing" && (
-          <p className={styles["round-status"]} role="status">
-            {room.phase === "round_over"
-              ? "Round complete"
-              : room.phase === "finished"
-                ? isMatchDraw(view)
-                  ? "Match drawn"
-                  : `${view.winners.map((id) => nameFor(id)).join(", ")} won`
-                : "Match ended"}
-          </p>
-        )}
-        <CardInteraction
-          room={room}
-          busy={busy}
-          handHeader={
-            <PlayerSeat
-              room={room}
-              id={room.self}
-              feedback={feedback}
-              arrivals={
-                new Set(
-                  feedback?.captures.find((capture) => capture.player === room.self)?.cards ?? [],
-                )
-              }
-            />
-          }
-          tableArrivals={new Set(feedback?.tableArrivals ?? [])}
-          tableNotice={<TableMoment event={feedback} />}
-          onAction={(action) =>
-            send({
-              type: "play_action",
-              roomId: room.roomId,
-              revision: view.revision,
-              action,
-            }) ?? false
-          }
-        />
-      </section>
+      <TableArt.Provider value={illustrated}>
+        <section
+          className={styles["game-table"]}
+          data-illustrated={illustrated || undefined}
+          data-still={scene?.motion === false || undefined}
+          aria-label="Game table"
+          ref={tableRef}
+        >
+          <div className={styles.stitch} aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className={styles.opponents} data-testid="opponent-seats">
+            {opponents.map((id) => (
+              <PlayerSeat
+                key={id}
+                room={room}
+                id={id}
+                feedback={feedback}
+                arrivals={
+                  new Set(feedback?.captures.find((capture) => capture.player === id)?.cards ?? [])
+                }
+              />
+            ))}
+          </div>
+          {room.phase !== "playing" && (
+            <p className={styles["round-status"]} role="status">
+              {room.phase === "round_over"
+                ? "Round complete"
+                : room.phase === "finished"
+                  ? isMatchDraw(view)
+                    ? "Match drawn"
+                    : `${view.winners.map((id) => nameFor(id)).join(", ")} won`
+                  : "Match ended"}
+            </p>
+          )}
+          <CardInteraction
+            room={room}
+            busy={busy}
+            handHeader={
+              <PlayerSeat
+                room={room}
+                id={room.self}
+                feedback={feedback}
+                arrivals={
+                  new Set(
+                    feedback?.captures.find((capture) => capture.player === room.self)?.cards ?? [],
+                  )
+                }
+              />
+            }
+            tableArrivals={new Set(feedback?.tableArrivals ?? [])}
+            tableNotice={<TableMoment event={feedback} />}
+            onAction={(action) =>
+              send({
+                type: "play_action",
+                roomId: room.roomId,
+                revision: view.revision,
+                action,
+              }) ?? false
+            }
+          />
+        </section>
+      </TableArt.Provider>
       {feedback && (
         <details className={styles["score-details"]}>
           <summary>

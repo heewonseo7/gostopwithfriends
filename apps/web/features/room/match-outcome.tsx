@@ -36,8 +36,7 @@ export function MatchOutcome({
   busy,
   send,
 }: Pick<GameSession, "busy" | "send"> & { room: RoomSnapshot }) {
-  const { nameFor, portraitFor } = useRoomSeats(room);
-  const selfPortrait = portraitFor(room.self);
+  const { nameFor, portraitFor, motion } = useRoomSeats(room);
   const view = room.view;
   const nextRound = room.phase === "round_over";
   const finished = room.phase === "finished";
@@ -57,6 +56,7 @@ export function MatchOutcome({
   const won = winners?.includes(room.self);
   const shared = (winners?.length ?? 0) > 1;
   const soleWinner = winners?.length === 1 ? winners[0] : null;
+  const portrait = portraitFor(soleWinner ?? room.self);
   const matchTitle = drawn
     ? "It’s a draw"
     : !soleWinner
@@ -121,6 +121,7 @@ export function MatchOutcome({
       className={styles.outcome}
       aria-label="Match result"
       data-testid="match-outcome"
+      data-still={motion === false || undefined}
       data-celebrate={!!won && !shared && !!result}
     >
       {won && !shared && result && (
@@ -141,11 +142,12 @@ export function MatchOutcome({
         </div>
       )}
       <div className={styles.heading} role="status">
-        {isCompanion(selfPortrait) && !failed && (
+        {isCompanion(portrait) && !failed && (
           <span className={styles.friend}>
             <CompanionArt
-              id={selfPortrait}
-              expression={won ? "celebrating" : winners?.length ? "sad" : "surprised"}
+              id={portrait}
+              size="player"
+              expression={soleWinner || won ? "celebrating" : winners?.length ? "sad" : "surprised"}
             />
           </span>
         )}

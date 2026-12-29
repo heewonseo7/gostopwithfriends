@@ -1,7 +1,7 @@
 "use client";
 
 import { useRoomSeats } from "../hooks/use-room-seats.ts";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
@@ -15,7 +15,7 @@ import {
 import { Cards, cardName } from "./cards.tsx";
 import { getCard } from "../../../packages/engine/src/cards.ts";
 import { layOutField, type MonthPile } from "../lib/table-layout.ts";
-import { CardBack } from "./artwork.tsx";
+import { CardBack, TableArt } from "./artwork.tsx";
 
 function actionLabel(action: RoundAction): string {
   switch (action.type) {
@@ -35,6 +35,20 @@ function actionLabel(action: RoundAction): string {
       return "Go";
     case "stop":
       return "Stop";
+  }
+}
+
+// Keep the action bar compact, with the card identity available to screen readers.
+function shortLabel(action: RoundAction): string {
+  switch (action.type) {
+    case "play_card":
+      return "Play card";
+    case "claim_bonus":
+      return "Claim bonus";
+    case "shake":
+      return "Shake";
+    default:
+      return actionLabel(action);
   }
 }
 
@@ -124,6 +138,16 @@ function BoardControls({
   // Invalidate just the selection. Remounting the whole field on a pending
   // request would restart the previous move's stamp and portrait reaction.
   const [selection, setSelection] = useState<{ key: string; card: string } | null>(null);
+  const illustrated = useContext(TableArt);
+  const [preview, setPreview] = useState<{ key: string; card: string } | null>(null);
+  function previewCard(target: EventTarget | null) {
+    if (!illustrated) return;
+    const card =
+      target instanceof Element
+        ? target.closest<HTMLButtonElement>('button[data-testid="own-card"]')?.dataset.cardId
+        : null;
+    setPreview(card ? { key: interactionKey, card } : null);
+  }
   const selected = selection?.key === interactionKey ? selection.card : null;
   if (selection && selection.key !== interactionKey) setSelection(null);
   const { selectable, tableActions, selectedActions, globalActions } = boardControls(
@@ -152,6 +176,11 @@ function BoardControls({
   if (selected && selectedActions.some((a) => a.type === "play_card"))
     for (const card of view.round.table)
       if (getCard(card).month === getCard(selected).month) highlighted.add(card);
+  const hint =
+    preview?.key === interactionKey && !selected && selectable.has(preview.card)
+      ? preview.card
+      : null;
+  const hintMonth = hint ? getCard(hint).month : null;
   const byMonth = (a: string, b: string) => getCard(a).month - getCard(b).month;
   const submit = (action: RoundAction) => {
     if (!locked && onAction(action)) {
@@ -168,12 +197,15 @@ function BoardControls({
     prompt =
       highlighted.size === 3
         ? "This card takes the whole stack."
-        : `Match with ${cardName([...highlighted][0]!)}.`;
+        : illustrated
+          ? "You found a pair."
+          : `Match with ${cardName([...highlighted][0]!)}.`;
   else if (selected)
     prompt = selectedActions.some((a) => a.type === "claim_bonus")
       ? "Claim the bonus and draw a replacement."
       : "No match yet. The draw could pair it.";
-  else if (selectable.size) prompt = "Select a card from your hand.";
+  else if (selectable.size)
+    prompt = illustrated ? "Pick a card to play." : "Select a card from your hand.";
   else if (globalActions.some((action) => action.type === "stop"))
     prompt = globalActions.some((action) => action.type === "go")
       ? "Choose Go or Stop."
@@ -200,9 +232,14 @@ function BoardControls({
       key={JSON.stringify(action)}
       data-testid="legal-action"
       data-move={action.type}
+      aria-label={
+        illustrated && "card" in action
+          ? shortLabel(action) + " · " + cardName(action.card)
+          : undefined
+      }
       onClick={() => submit(action)}
     >
-      {actionLabel(action)}
+      {illustrated ? shortLabel(action) : actionLabel(action)}
     </button>
   );
 
@@ -234,9 +271,6 @@ function BoardControls({
         }
       }}
     >
-      <p className="board-prompt" id={promptId} role="status" aria-live="polite" aria-atomic="true">
-        {prompt}
-      </p>
       <section className="play-surface" aria-label="Table cards" aria-describedby={promptId}>
         <div className="room-heading table-stock">
           <h4>Shared field</h4>
@@ -254,7 +288,13 @@ function BoardControls({
         )}
         <div className="field-piles" data-wide={field.some((pile) => pile.slot >= 8)}>
           {field.map(({ month, cards, slot }) => (
-            <div key={month} className="field-pile" data-slot={slot} data-size={cards.length}>
+            <div
+              key={month}
+              data-preview={hintMonth === month || undefined}
+              className="field-pile"
+              data-slot={slot}
+              data-size={cards.length}
+            >
               <Cards
                 ids={cards}
                 suggested={highlighted}
@@ -271,7 +311,17 @@ function BoardControls({
           ))}
         </div>
       </section>
-      <section className="hand-area" aria-label="Your hand" aria-describedby={promptId}>
+      <section
+        className="hand-area"
+        aria-label="Your hand"
+        aria-describedby={promptId}
+        onPointerOver={(event) => {
+          if (event.pointerType === "mouse") previewCard(event.target);
+        }}
+        onPointerLeave={() => setPreview(null)}
+        onFocus={(event) => previewCard(event.target)}
+        onBlur={() => setPreview(null)}
+      >
         {handHeader}
         <h4>Your hand</h4>
         {view.round.hand.length > 0 && (
@@ -287,20 +337,36 @@ function BoardControls({
           />
         )}
       </section>
-      <div className="turn-controls">
-        {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (
-          <div className="decision-area">
-            <div className="actions">
-              {selectedActions.map(actionButton)}
-              {globalActions.map(actionButton)}
-              {selected && !locked && (
-                <button type="button" className="secondary" onClick={cancel}>
-                  Cancel
-                </button>
-              )}
+      <div
+        className="turn-strip"
+        data-call={globalActions.some((a) => a.type === "stop") || undefined}
+        data-ready={!!selectable.size || undefined}
+      >
+        <p
+          className="board-prompt"
+          id={promptId}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {prompt}
+        </p>
+
+        <div className="turn-controls">
+          {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (
+            <div className="decision-area">
+              <div className="actions">
+                {selectedActions.map(actionButton)}
+                {globalActions.map(actionButton)}
+                {selected && !locked && (
+                  <button type="button" className="secondary" onClick={cancel}>
+                    Cancel
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );

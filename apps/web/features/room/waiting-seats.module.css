@@ -1,3 +1,23 @@
+.setting {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff8ea;
+}
+.sky {
+  object-fit: cover;
+  object-position: center 16%;
+  z-index: -1;
+}
+.setting:has(.sky) .table {
+  padding-top: 18px;
+  --edge: calc(var(--size) + 13px);
+}
+.setting:has(.sky) .placeholder::before {
+  background: #fffae9de;
+  border-color: #8a5a36;
+}
 .table {
   --size: clamp(53px, 15vw, 78px);
   --edge: calc(var(--size) - 5px);
@@ -11,7 +31,7 @@
   margin: 0;
   border-radius: 13px;
   overflow: hidden;
-  background: #fff8ea;
+  background: transparent;
   color: #fff9ec;
   text-align: center;
 }
@@ -22,8 +42,8 @@
   z-index: -1;
   inset: var(--edge) -12% -30%;
   border-radius: 50% 50% 0 0 / 15px 15px 0 0;
-  background: var(--felt-weave), #185997;
-  box-shadow: 0 -3px #3079b5;
+  background: var(--playing-surface, #185997);
+  box-shadow: inset 0 3px 3px #ffffff47;
 }
 .table::after {
   top: calc(var(--edge) + 5px);
@@ -57,11 +77,7 @@
   width: 100%;
   transform-origin: bottom center;
 }
-.visitor > svg {
-  width: calc(var(--size) * 1.27);
-  margin-bottom: -5px;
-}
-.visitor img {
+.visitor > img {
   width: calc(var(--size) * 0.9);
   height: auto;
   margin-bottom: -2px;
@@ -114,4 +130,11 @@
   75% {
     transform: rotate(3deg);
   }
+}
+.visitor :global(.seat-portrait):has([data-companion]) {
+  width: calc(var(--size) * 1.21);
+  margin-bottom: calc(var(--size) * -0.22);
+  box-shadow: none;
+  background: none;
+  filter: drop-shadow(0 2px 2px #00194440);
 }

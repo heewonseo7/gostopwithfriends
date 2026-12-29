@@ -1,10 +1,10 @@
 "use client";
 
+import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import { useEffect, useState } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
-import { playerName } from "../../lib/score-display.ts";
 import { WaitingSeats } from "./waiting-seats.tsx";
 import { SoundButton } from "../../components/sound-button.tsx";
 import { GameScreen } from "../game/game-screen.tsx";
@@ -47,6 +47,7 @@ function downloadJson(name: string, body: unknown) {
 }
 
 export function RoomScreen({ room, session }: { room: RoomSnapshot; session: GameSession }) {
+  const { nameFor } = useRoomSeats(room);
   const { state, busy, send, feedback, dealId } = session;
   const { playerCount: roomSize, stopThreshold } = DEAL_RULES[room.settings.mode];
   const view = room.view;
@@ -165,7 +166,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               <ul className="players">
                 {room.players.map((id) => (
                   <li key={id}>
-                    {playerName(room, id)}
+                    {nameFor(id)}
                     {!practice && !room.matchmade && id === room.host ? " · Host" : ""}
                     {room.botPlayers?.includes(id)
                       ? ""

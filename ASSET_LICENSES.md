@@ -29,6 +29,6 @@ The crane, warbler and fawn in `apps/web/public/assets/characters` are original 
 
 Figtree, Shrikhand, Bagel Fat One and Bungee are served locally through Fontsource under the SIL Open Font License 1.1. See the [font credits and license](apps/web/public/assets/font-licenses.txt).
 
-## Seasonal mats
+## Seasonal artwork
 
-The project owner supplied the three-panel illustration in `apps/web/public/assets/environments/seasons.png`. The lobby, season picker and local seat portraits display regions of that sheet. The Hwatu deck license above applies only to the deck.
+The project owner supplied the original three-panel illustration in `apps/web/public/assets/environments/seasons.png` and the spring game night character reference. The eight portraits, their expression sheets and the seven backgrounds in `apps/web/public/assets/mochi` were generated for this project with OpenAI image generation using the owner's art direction. The Hwatu deck license above applies only to the deck.

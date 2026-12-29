@@ -377,3 +377,9 @@
     font-size: 28px;
   }
 }
+.friend {
+  justify-self: center;
+  width: clamp(52px, 8svh, 78px);
+  margin-block: -6px;
+  filter: drop-shadow(0 3px 2px #4d291c24);
+}

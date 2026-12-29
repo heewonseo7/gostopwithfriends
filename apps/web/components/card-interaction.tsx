@@ -1,5 +1,6 @@
 "use client";
 
+import { useRoomSeats } from "../hooks/use-room-seats.ts";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
@@ -13,7 +14,6 @@ import {
 } from "../lib/board-controls.ts";
 import { Cards, cardName } from "./cards.tsx";
 import { getCard } from "../../../packages/engine/src/cards.ts";
-import { playerName } from "../lib/score-display.ts";
 import { layOutField, type MonthPile } from "../lib/table-layout.ts";
 import { CardBack } from "./artwork.tsx";
 
@@ -141,6 +141,7 @@ function BoardControls({
     const action = board.current?.querySelector<HTMLButtonElement>('[data-testid="legal-action"]');
     (target ?? action)?.focus();
   }, [selected]);
+  const { nameFor } = useRoomSeats(room);
   const view = room.view;
   if (!view) return null;
   const locked = boardLocked(room, busy);
@@ -180,9 +181,9 @@ function BoardControls({
   else if (globalActions.length) prompt = "Choose an available action.";
   else
     prompt = room.botPlayers?.includes(view.round.currentPlayer)
-      ? `${playerName(room, view.round.currentPlayer).split(" · ")[0]} is thinking…`
+      ? `${nameFor(view.round.currentPlayer).split(" · ")[0]} is thinking…`
       : view.round.currentPlayer
-        ? `Waiting for ${playerName(room, view.round.currentPlayer)}.`
+        ? `Waiting for ${nameFor(view.round.currentPlayer)}.`
         : "Waiting for another player.";
 
   const cancel = () => {

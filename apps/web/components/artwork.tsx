@@ -4,9 +4,8 @@ import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { getCard, isBonusCard } from "../../../packages/engine/src/cards.ts";
 import { artworkUrl, CARD_ARTWORK_ASPECT, CARD_BACK_ID } from "../lib/artwork.ts";
-import { TigerCub } from "./tiger-cub.tsx";
-import type { Expression } from "../lib/companions.ts";
-import { seasonPortrait, type Season } from "../lib/seasons.ts";
+import { CompanionArt } from "./companion.tsx";
+import { isCompanion, type Companion, type Expression } from "../lib/companions.ts";
 import type { ArtworkManifest } from "../lib/artwork.ts";
 
 const ArtworkContext = createContext<ArtworkManifest>({});
@@ -40,29 +39,20 @@ export function SeatPortrait({
   motif,
   cheer,
   expression = "idle",
+  sample = false,
 }: {
-  motif: Portrait | Season;
+  motif: Portrait | Companion;
+  sample?: boolean;
   cheer?: boolean;
   expression?: Expression;
 }) {
   const manifest = useContext(ArtworkContext);
-  if (motif === "spring") {
+  if (isCompanion(motif))
     return (
       <span className="seat-portrait" data-motif={motif} aria-hidden="true">
-        <TigerCub place="portrait" face={expression} />
+        <CompanionArt id={motif} expression={expression} size={sample ? "sample" : "seat"} />
       </span>
     );
-  }
-  if (motif === "summer" || motif === "autumn") {
-    return (
-      <span
-        className="seat-portrait"
-        data-motif={motif}
-        style={seasonPortrait(motif)}
-        aria-hidden="true"
-      />
-    );
-  }
   const src =
     motif === "warbler" || motif === "chick" || motif === "fawn"
       ? characters[motif] + (cheer ? "#cheer" : "")

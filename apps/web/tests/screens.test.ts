@@ -85,12 +85,11 @@ describe("frontend screens", () => {
     expect(html).toContain('data-opening="true"');
     expect(html).toContain('data-cloth="blue"');
     expect(html).toContain('data-season="spring"');
-    expect(html).toContain('aria-label="Tiger cub · Cherry blossom courtyard"');
-    expect(html).toContain('aria-label="Play with the tiger cub"');
-    expect(html).toContain('data-expression="idle"');
-    const ids = [...html.matchAll(/<clipPath id="([^"]+)"/g)].map((m) => m[1]);
-    expect(ids.length).toBeGreaterThan(1);
-    expect(new Set(ids).size).toBe(ids.length);
+    expect(html).toContain('aria-label="Cherry blossom courtyard"');
+    for (const name of ["Bori", "Hodu", "Dali"])
+      expect(html).toContain('aria-label="Play with ' + name + '"');
+    expect(html).toContain('aria-label="Change scenery, Spring"');
+    expect(html).toContain('data-expression="happy"');
     expect(html).not.toContain("data-character=");
     expect(html).toContain("Seasonal art");
     expect(html).toContain('aria-label="Replay opening deal"');
@@ -219,9 +218,11 @@ describe("personal table settings", () => {
     expect(readLook("night", "invalid")).toEqual({ cloth: "night", portrait: null });
   });
   it("offers one keyboard-selectable default for each guest preference", () => {
-    const picker = lobby(false).split("<dialog")[1]!.split("</dialog>")[0]!;
+    const picker = lobby(false)
+      .split('aria-labelledby="table-style-title"')[1]!
+      .split("</dialog>")[0]!;
     for (const [name, count] of [
-      ["portrait", 12],
+      ["portrait", 17],
       ["cloth", 4],
       ["volume", 3],
     ] as const) {

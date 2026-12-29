@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LocalSeat, TableStylePicker, useTableStyle } from "../table-style.tsx";
-import { Scenery, seasonColors, SeasonalMat } from "../seasonal-mat.tsx";
+import { Scenery, seasonColors, SeasonalMat, SceneChooser } from "../seasonal-mat.tsx";
 import { SoundButton } from "../sound-button.tsx";
 import Link from "next/link";
 import styles from "./app-shell.module.css";
@@ -14,12 +14,12 @@ export function AppShell({ session, children }: { session: GameSession; children
   const room = state.room;
   const tableStyle = useTableStyle();
   const { season, motion, choose } = tableStyle;
-  const scene = !room && season !== "classic" ? { season, motion, choose } : null;
+  const scene = season !== "classic" ? { season, motion, choose } : null;
   return (
     <main
       data-cloth={tableStyle.cloth}
-      data-season={scene?.season}
-      style={scene ? seasonColors(scene.season) : undefined}
+      data-season={!room ? scene?.season : undefined}
+      style={!room && scene ? seasonColors(scene.season) : undefined}
       className={room ? "game-shell" : "lobby-shell"}
       data-connection={state.connection}
     >
@@ -36,6 +36,7 @@ export function AppShell({ session, children }: { session: GameSession; children
               </span>
             </div>
           )}
+          {!room && scene && <SceneChooser {...scene} />}
           {!room && (
             <Link className={styles["learn-link"]} href="/learn">
               <svg
@@ -94,10 +95,15 @@ export function AppShell({ session, children }: { session: GameSession; children
         </p>
       )}
       <LocalSeat.Provider
-        value={{ portrait: tableStyle.activePortrait, open: tableStyle.open, motion }}
+        value={{
+          portrait: tableStyle.activePortrait,
+          visitors: tableStyle.visitors,
+          open: tableStyle.open,
+          motion,
+        }}
       >
         <Scenery.Provider value={scene}>
-          {scene && <SeasonalMat waiting={!!state.queue} />}
+          {!room && scene && <SeasonalMat waiting={!!state.queue} />}
           {children}
         </Scenery.Provider>
       </LocalSeat.Provider>

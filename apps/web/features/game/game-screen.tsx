@@ -1,11 +1,12 @@
 "use client";
 
+import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { TurnFeedback } from "../../components/turn-feedback.tsx";
 import { CaptureScores } from "../../components/capture-scores.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
-import { isMatchDraw, playerName } from "../../lib/score-display.ts";
+import { isMatchDraw } from "../../lib/score-display.ts";
 import { TableMoment } from "./table-moment.tsx";
 import { PlayerSeat } from "./player-seat.tsx";
 import styles from "./game.module.css";
@@ -23,6 +24,7 @@ export function GameScreen({
   room: RoomSnapshot;
   dealId?: string | null;
 }) {
+  const { nameFor } = useRoomSeats(room);
   const tableRef = useTableMotion(room, feedback, dealId);
   const view = room.view;
   if (!view) return null;
@@ -68,7 +70,7 @@ export function GameScreen({
               : room.phase === "finished"
                 ? isMatchDraw(view)
                   ? "Match drawn"
-                  : `${view.winners.map((id) => playerName(room, id)).join(", ")} won`
+                  : `${view.winners.map((id) => nameFor(id)).join(", ")} won`
                 : "Match ended"}
           </p>
         )}
@@ -104,9 +106,7 @@ export function GameScreen({
           <summary>
             <span aria-live="polite" aria-atomic="true">
               Last play ·{" "}
-              {feedback.actor === room.self
-                ? "You"
-                : playerName(room, feedback.actor).split(" · ")[0]}
+              {feedback.actor === room.self ? "You" : nameFor(feedback.actor).split(" · ")[0]}
               {notices.length > 0 && " · " + notices.join(" · ")}
             </span>
           </summary>

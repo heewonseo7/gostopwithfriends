@@ -104,7 +104,8 @@ describe("public reactions", () => {
         actor: "b",
         transfers: [{ from: "a", to: "b", cards: ["hwatu-01-3"], units: 1, reason: "jjok" }],
       }),
-    ).toBe("sad");
+    ).toBe("annoyed");
+    expect(seatExpression(null, true, false, undefined, true)).toBe("determined");
     expect(seatExpression(null, true, true)).toBe("sleeping");
     expect(seatExpression(null, false, false, "win")).toBe("celebrating");
     expect(seatExpression(null, false, false, "loss")).toBe("sad");

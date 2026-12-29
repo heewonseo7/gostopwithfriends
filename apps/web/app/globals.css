@@ -1224,70 +1224,122 @@ main[data-cloth="blue"] {
   content: "−" / "";
 }
 
-/* Seasonal lobby. Keep all play controls on plain cloth. */
+/* The illustrations end at the seam. Longer forms can extend the felt. */
 main.lobby-shell[data-season] {
-  --scene-width: min(48vw, max(72svh, 430px));
-  --label: #173152;
+  --rim: clamp(195px, calc(59svh - 208px), min(43svh, 490px));
+  --label: #193963;
   --font-logo: "Shrikhand", Georgia, serif;
-  --title-color: #fff5da;
-  --title-shadow: #c43e22;
-  --outline: #16213e;
-  --button-ink: #fffaf0;
-  --button-face: linear-gradient(#e5412c, #c62e1f);
-  --button-edge: #8b2519;
-  --cloth-colors: #195899, var(--rail) 76%;
-  background: var(--playing-surface);
-  padding: 14px clamp(20px, 4vw, 60px) 12px calc(var(--scene-width) + clamp(20px, 4vw, 60px));
-  min-height: max(100svh, 648px);
-}
-.lobby-shell[data-season] > header {
-  max-width: 650px;
+  --title-color: #fff6da;
+  --title-shadow: #e65736;
+  --outline: #872d30;
+  --button-ink: #fffdf4;
+  --button-face: linear-gradient(#ff7851, #ef482c 72%, #e73c27);
+  --button-edge: #ab3024;
+  background: var(--rail);
+  padding: calc(var(--rim) + clamp(26px, 4.6svh, 60px)) 16px 4px;
+  min-height: 100svh;
 }
 .lobby-shell[data-season]::before {
-  left: var(--scene-width);
+  display: none;
 }
-@media (max-width: 839px) {
+.lobby-shell[data-season] > header {
+  position: absolute;
+  top: clamp(12px, 2.6vw, 28px);
+  left: clamp(14px, 2.8vw, 46px);
+  right: clamp(14px, 2.8vw, 46px);
+  width: auto;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+}
+.lobby-shell[data-season] > header > * {
+  pointer-events: auto;
+}
+.lobby-shell[data-season] > header > :is(button, a) {
+  border: 1px solid #fff9;
+  border-radius: 99px;
+  min-height: 42px;
+  padding: 0 16px;
+  background: #fff9ebf5;
+  color: #233b5e;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+  box-shadow:
+    0 2px 0 #dfc9ac,
+    0 4px 10px #061a3926;
+}
+.lobby-shell[data-season] > header > button.sound-button {
+  padding: 0;
+  width: 42px;
+}
+.lobby-shell[data-season] > header > :is(button, a):hover {
+  background: white;
+  color: #184c9a;
+}
+.lobby-shell[data-season] > header > :is(button, a):active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+.lobby-shell[data-season] > header > :is(button, a):focus-visible {
+  outline: 3px solid #133972;
+  outline-offset: 3px;
+}
+.lobby-shell[data-season] > footer,
+.lobby-shell[data-season] .notice {
+  position: relative;
+  z-index: 1;
+}
+.lobby-shell[data-season] > footer {
+  min-height: 40px;
+  gap: 16px;
+}
+.lobby-shell[data-season] > footer :is(button, a, .muted) {
+  color: #f4f7ff;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
   main.lobby-shell[data-season] {
-    --scene-width: min(100vw, 572px);
-    background: var(--rail);
-    min-height: 100svh;
-    padding: calc(var(--scene-width) * 0.704) 18px 8px;
+    --rim: clamp(175px, calc(54svh - 174px), min(72vw, 37svh));
+    padding: calc(var(--rim) + clamp(32px, 9.5vw, 42px)) 15px 4px;
   }
   .lobby-shell[data-season] > header {
     order: 2;
-    z-index: 1;
+    position: static;
     justify-content: center;
-    gap: 22px;
-    margin: 0 auto;
-    max-width: 100%;
-    text-shadow: 0 1px 2px #041c3e66;
+    align-items: center;
+    gap: 20px;
+    min-height: 42px;
+    width: 100%;
+    flex-wrap: wrap;
   }
-  .lobby-shell[data-season] > header a {
+  .lobby-shell[data-season] > header > :is(a, button:not(:first-child):not(.sound-button)) {
+    color: #fffaf1;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
     margin: 0;
+    font-size: 13px;
   }
-  .lobby-shell[data-season] > header button.sound-button {
+  .lobby-shell[data-season] > header > button:first-child,
+  .lobby-shell[data-season] > header > button.sound-button {
     position: absolute;
-    top: 12px;
-    right: calc((100% - var(--scene-width)) / 2 + 12px);
-    background: #0a2647e8;
-    border: 0;
-    height: 41px;
-    width: 41px;
+    top: 14px;
     z-index: 2;
   }
+  .lobby-shell[data-season] > header > button:first-child {
+    left: 14px;
+  }
+  .lobby-shell[data-season] > header > button.sound-button {
+    right: 14px;
+  }
   .lobby-shell[data-season] > footer {
-    position: relative;
     order: 3;
-    min-height: 36px;
-    gap: 13px;
-    text-shadow: 0 1px 3px #071c45;
+    gap: 12px;
+    min-height: 34px;
+  }
+  .lobby-shell[data-season] > footer :is(button, a, .muted) {
     font-size: 11px;
-  }
-  .lobby-shell[data-season] .notice {
-    position: relative;
-    z-index: 1;
-  }
-  .lobby-shell[data-season]::before {
-    display: none;
   }
 }

@@ -56,7 +56,7 @@ describe("illustrated guide", () => {
     }
     expect(html).toContain("March");
     expect(html).toContain("Cherry blossoms");
-    expect(html).toContain('src="/assets/characters/fawn.svg"');
+    expect(html).toContain('data-companion="spring"');
     expect(html).not.toMatch(/[←→↑↓]/);
   });
   it("covers every standard card exactly once by month", () => {

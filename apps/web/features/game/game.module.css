@@ -1222,3 +1222,9 @@
     transform: translateX(3px) rotate(5deg);
   }
 }
+.seat :global(.seat-portrait):has([data-companion]) {
+  background: linear-gradient(150deg, #fff4dd, #ffc9b3);
+}
+.seat [data-companion] {
+  scale: 1.08;
+}

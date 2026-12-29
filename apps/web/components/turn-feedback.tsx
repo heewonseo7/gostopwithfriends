@@ -1,5 +1,5 @@
+import { useRoomSeats } from "../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
-import { playerName } from "../lib/score-display.ts";
 import { specialLabels } from "../lib/turn-feedback.ts";
 import type { TurnFeedback as Feedback } from "../lib/turn-feedback.ts";
 import { Cards } from "./cards.tsx";
@@ -22,6 +22,7 @@ export function TurnFeedback({
   room: RoomSnapshot;
   feedback: Feedback | null;
 }) {
+  const { nameFor } = useRoomSeats(room);
   if (!feedback) return null;
   return (
     <section
@@ -32,10 +33,10 @@ export function TurnFeedback({
       <div key={feedback.id} className="feedback-event" data-feedback-id={feedback.id}>
         <div className="feedback-heading" role="status" aria-live="polite">
           <strong>
-            {playerName(room, feedback.actor)} {actionLabels[feedback.action]}
+            {nameFor(feedback.actor)} {actionLabels[feedback.action]}
             {feedback.goCount !== null ? ` (${feedback.goCount})` : ""}.
           </strong>
-          {feedback.nextPlayer && <span>Next: {playerName(room, feedback.nextPlayer)}</span>}
+          {feedback.nextPlayer && <span>Next: {nameFor(feedback.nextPlayer)}</span>}
         </div>
         {(feedback.played.length > 0 ||
           feedback.drawn ||
@@ -92,14 +93,14 @@ export function TurnFeedback({
             )}
             {feedback.captures.map((capture) => (
               <p key={capture.player} data-testid="capture-feedback">
-                {playerName(room, capture.player)} gained {capture.cards.length} captured card
+                {nameFor(capture.player)} gained {capture.cards.length} captured card
                 {capture.cards.length === 1 ? "" : "s"}.
               </p>
             ))}
             {feedback.transfers.map((transfer, index) => (
               <p className="transfer-feedback" key={index}>
-                {playerName(room, transfer.to)} received {transfer.units} pi from{" "}
-                {playerName(room, transfer.from)} · {specialLabels[transfer.reason]}
+                {nameFor(transfer.to)} received {transfer.units} pi from {nameFor(transfer.from)} ·{" "}
+                {specialLabels[transfer.reason]}
               </p>
             ))}
           </div>

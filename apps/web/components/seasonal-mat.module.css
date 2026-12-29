@@ -1,271 +1,291 @@
 .mat {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: var(--scene-width);
-  isolation: isolate;
-  overflow: hidden;
-  color: ivory;
-  background: var(--felt);
-  box-shadow:
-    3px 0 0 #f3e1b980,
-    8px 0 26px #00112844;
-}
-.art {
+  --arc: clamp(32px, 7vw, 102px);
   position: absolute;
   inset: 0;
-  background: var(--mat) var(--mat-x) 58% / var(--mat-width) 160% no-repeat;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
 }
-.paper {
+.art {
+  background: #a9dffe;
   position: absolute;
   inset: 0 0 auto;
-  height: min(100%, calc(var(--scene-width) * 1.75));
-  background: var(--mat) var(--mat-x) 0 / var(--mat-width) auto no-repeat;
-  mask-image: linear-gradient(black 84%, transparent);
+  height: calc(var(--rim) + var(--arc));
+  overflow: hidden;
 }
-.art::after {
-  pointer-events: none;
+.art img {
+  object-fit: cover;
+  object-position: 50% 23%;
+}
+[data-season="autumn"] .art img,
+[data-season="market"] .art img {
+  object-position: 50% 4%;
+}
+[data-season="summer"] .art img,
+[data-season="jeju"] .art img {
+  object-position: 50% 39%;
+}
+.table {
+  position: absolute;
+  inset: var(--rim) -5% -2px;
+  border-radius: 50% 50% 0 0 / var(--arc) var(--arc) 0 0;
+  background: radial-gradient(ellipse 75% 110% at 50% 0%, var(--felt) 8%, var(--rail) 100%);
+  box-shadow:
+    inset 0 4px 4px #ffffff36,
+    0 -2px 5px #3d233629;
+  overflow: hidden;
+}
+.table::before {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: calc(var(--scene-width) * 0.32);
-  background: var(--mat) var(--mat-x) 100% / var(--mat-width) auto no-repeat;
-  mask-image: linear-gradient(transparent, black 30%);
+  inset: clamp(10px, 1.25vw, 20px) 0 0;
+  border-top: clamp(2px, 0.25vw, 4px) dashed #fffcf4b3;
+  border-radius: inherit;
 }
-.switcher {
+.patch {
   position: absolute;
-  width: 100%;
-  bottom: clamp(50px, 10svh, 132px);
-  display: grid;
-  justify-items: center;
-  gap: 24px;
+  top: calc(var(--arc) * 0.31);
+  left: 3.2%;
+  width: clamp(47px, 12vw, 195px);
+  filter: drop-shadow(0 3px 2px #00184333);
 }
-.place {
+.patch:last-child {
+  left: auto;
+  right: 3.2%;
+  transform: scaleX(-1);
+}
+.friends {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.picker {
   display: flex;
-  gap: clamp(10px, 2vw, 25px);
-  align-items: center;
   justify-content: center;
+  align-items: flex-start;
+  left: 50%;
+  top: var(--rim);
+  width: min(96vw, 84svh, 925px, calc((var(--rim) - 43px) * 3.1));
+  translate: -50% 0;
+  height: 0;
 }
-.picker button {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  width: clamp(74px, calc(var(--scene-width) * 0.182), 116px);
-  border-radius: 14px;
-  background: transparent;
+.friend {
+  --tilt: -4deg;
+  --feet: 21%;
+  flex: 0 0 37%;
+  aspect-ratio: 1;
+  background: none;
   padding: 0;
-  font-size: 15px;
-  font-weight: 650;
-  color: #f0f8ff;
-  text-shadow: 0 1px 4px #00295177;
+  min-height: 0;
+  border: 0;
+  box-shadow: none;
+  margin: 0 -2.8%;
+  border-radius: 48%;
+  position: relative;
+  translate: 0 calc(var(--feet) - 100%);
+  rotate: var(--tilt);
+  transform-origin: center 78%;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 5px 3px #4c2a4129);
 }
-.picker button span {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1.45;
-  border-radius: 10px;
-  background-image: var(--mat);
-  background-size: var(--mat-width) auto;
-  background-repeat: no-repeat;
-  box-shadow:
-    0 0 0 2px #072753a1,
-    0 5px 6px #07326988;
+.friend:nth-child(2) {
+  --tilt: 0deg;
+  --feet: 20%;
+  flex-basis: 41%;
+  z-index: 1;
 }
-.picker button[aria-pressed="true"] {
-  color: #fff4d9;
-  font-weight: 850;
+.friend:last-child {
+  --tilt: 3deg;
 }
-.picker button[aria-pressed="true"] span {
-  box-shadow:
-    0 0 0 4px #fff6df,
-    0 4px 0 4px #08295180;
+.friend::before {
+  content: "";
+  position: absolute;
+  inset: 79% 8% 7%;
+  background: radial-gradient(ellipse, #09124d75, transparent 70%);
 }
-.picker button:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 7px;
+.friend:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -5px;
 }
 .scatter {
   position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--scene-width) * 0.68);
-  pointer-events: none;
-  overflow: hidden;
-  mask-image: linear-gradient(black 75%, transparent);
+  inset: 0;
+  display: none;
 }
-@keyframes unroll {
-  from {
-    transform: translateY(calc(var(--scene-width) * -0.78));
-  }
-  78% {
-    transform: translateY(calc(var(--scene-width) * 0.012));
-  }
+.scatter i {
+  position: absolute;
+  top: -24px;
+  left: 12%;
+  border-radius: 95% 4% 80% 4%;
+  background: linear-gradient(120deg, #fff0f5, #ff90bd);
+  width: clamp(13px, 1.4vw, 25px);
+  height: clamp(10px, 0.9vw, 18px);
+  animation: drift 10s -4s linear infinite;
 }
-@media (prefers-reduced-motion: no-preference) {
-  [data-season]:has([data-opening]) .art[data-motion] .paper,
-  [data-season]:has([data-opening]) .art[data-motion] > svg,
-  [data-season]:has([data-opening]) .art[data-motion] .scatter {
-    animation: unroll 650ms cubic-bezier(0.23, 0.71, 0.35, 1) backwards;
-  }
-  .scatter i {
-    position: absolute;
-    width: clamp(8px, 1.2vw, 16px);
-    aspect-ratio: 1.55;
-    background: var(--accent);
-    border-radius: 90% 0 90% 12%;
-    box-shadow: inset 2px 2px 2px #ffffff6b;
-    top: -15%;
-    left: 15%;
-    animation: drift 11s -5s linear infinite;
-  }
-  .scatter i:nth-child(2) {
-    left: 31%;
-    animation-delay: -0.7s;
-    animation-duration: 12s;
-  }
-  .scatter i:nth-child(3) {
-    left: 54%;
-    animation-delay: -8s;
-    animation-duration: 14s;
-  }
-  .scatter i:nth-child(4) {
-    left: 78%;
-    animation-delay: -3s;
-    animation-duration: 10s;
-  }
-  .scatter i:nth-child(5) {
-    left: 85%;
-    animation-delay: -11s;
-    animation-duration: 13s;
-  }
-  [data-season="summer"] .scatter i {
-    width: 5px;
-    aspect-ratio: 1;
-    border-radius: 100%;
-    top: 77%;
-    background: #ffffcd;
-    box-shadow: 0 0 6px 3px #fff7ac8c;
-    animation-name: firefly;
-  }
-  [data-season="autumn"] .scatter i {
-    border-radius: 0;
-    aspect-ratio: 1;
-    background: #ff8b36;
-    clip-path: polygon(
-      49% 0,
-      60% 32%,
-      84% 11%,
-      76% 48%,
-      100% 43%,
-      69% 68%,
-      85% 79%,
-      53% 79%,
-      49% 100%,
-      45% 79%,
-      12% 80%,
-      28% 66%,
-      0 39%,
-      26% 46%,
-      14% 9%,
-      40% 32%
-    );
-  }
-  .picker button {
-    transition: transform 0.2s ease;
-  }
-  @media (hover: hover) {
-    .picker button:hover {
-      transform: translateY(-3px);
-    }
-  }
+.scatter i:nth-child(2) {
+  left: 24%;
+  animation-delay: -8s;
+}
+.scatter i:nth-child(3) {
+  left: 42%;
+  animation-delay: -1s;
+}
+.scatter i:nth-child(4) {
+  left: 63%;
+  animation-delay: -5s;
+}
+.scatter i:nth-child(5) {
+  left: 78%;
+  animation-delay: -6.5s;
+}
+.scatter i:nth-child(6) {
+  left: 85%;
+  animation-delay: -2s;
+}
+[data-season="autumn"] .scatter i {
+  background: linear-gradient(130deg, #ffb942, #f94f23);
+}
+[data-season="winter"] .scatter i {
+  background: white;
+  border-radius: 100%;
+  width: 8px;
+  height: 8px;
 }
 @keyframes drift {
   0% {
-    transform: translate(0, 0) rotate(15deg);
+    transform: translate(0, 0) rotate(12deg);
   }
-  33% {
-    transform: translate(-24px, calc(var(--scene-width) * 0.29)) rotate(152deg);
+  35% {
+    transform: translate(5vw, calc(var(--rim) * 0.38)) rotate(154deg);
   }
-  66% {
-    transform: translate(22px, calc(var(--scene-width) * 0.53)) rotate(221deg);
+  68% {
+    transform: translate(1vw, calc(var(--rim) * 0.82)) rotate(310deg);
   }
   100% {
-    transform: translate(-14px, calc(var(--scene-width) * 0.82)) rotate(367deg);
+    transform: translate(6vw, calc(var(--rim) + var(--arc) + 50px)) rotate(400deg);
   }
 }
-@keyframes firefly {
-  0%,
-  100% {
+@keyframes greet {
+  0% {
+    transform: translateY(14%) scale(0.85);
     opacity: 0;
-    transform: translateY(10px);
   }
-  32% {
-    opacity: 1;
-    transform: translate(-12px, -12px);
-  }
-  71% {
-    opacity: 0.24;
-    transform: translate(12px, -40px);
+  68% {
+    transform: translateY(-4%) rotate(3deg);
   }
 }
-@media (max-width: 839px) {
-  .mat {
-    left: 50%;
-    transform: translateX(-50%);
-    box-shadow: none;
+@keyframes hop {
+  16% {
+    transform: scale(1.035, 0.94);
   }
-  .mat::after {
-    content: "";
-    position: absolute;
-    inset: calc(var(--scene-width) * 0.68) 0 0;
-    pointer-events: none;
-    background: linear-gradient(transparent, #03264d20 18%, #02245344 80%, #03234c96);
+  55% {
+    transform: translateY(-9%) rotate(-4deg);
   }
-  .art::after {
-    width: 50%;
-    height: calc(var(--scene-width) * 0.16);
-    mask-image: linear-gradient(transparent, black 28%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-season="spring"], [data-season="autumn"], [data-season="winter"]) .scatter {
+    display: block;
   }
-  [data-season="summer"] .art::after,
-  [data-season="autumn"] .art::after {
-    left: auto;
+  .mat[data-motion] .friend {
+    transition: scale 0.24s ease;
   }
-  .picker button span {
-    display: none;
+  .mat[data-motion] .friend:hover {
+    scale: 1.035;
   }
-  .switcher {
-    inset: 12px auto auto 12px;
-    width: fit-content;
+  .mat[data-motion] .friend[data-playing] {
+    animation: hop 0.52s ease;
   }
-  .picker {
-    gap: 2px;
-    padding: 3px;
-    background: #0a2647e8;
-    border-radius: 24px;
-    box-shadow: 0 2px 6px #003c5d30;
+  :global(.lobby-shell):has([data-opening]) .mat[data-motion] .friend {
+    animation: greet 0.62s 0.48s backwards;
   }
-  .picker button {
-    width: auto;
-    min-height: 36px;
-    font-size: 13px;
-    line-height: 1;
-    color: #fff;
-    padding: 9px 12px;
-    border-radius: 20px;
+  :global(.lobby-shell):has([data-opening]) .mat[data-motion] .friend:nth-child(2) {
+    animation-delay: 0.24s;
   }
-  .picker button[aria-pressed="true"] {
-    background: #fff4de;
-    color: #113052;
-    text-shadow: none;
+  :global(.lobby-shell):has([data-opening]) .mat[data-motion] .friend:last-child {
+    animation-delay: 0.64s;
   }
-  .picker button:focus-visible {
-    outline-offset: 1px;
+}
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dialog {
+  padding: clamp(15px, 3vw, 26px);
+  width: min(94vw, 560px);
+  max-height: 92svh;
+  border: none;
+  border-radius: 26px;
+  background: #fff9ea;
+  color: #20375c;
+  box-shadow: 0 18px 75px #0c285078;
+}
+.dialog::backdrop {
+  background: #041e3bb0;
+}
+.dialog h2 {
+  font-size: clamp(21px, 4vw, 28px);
+  letter-spacing: -0.04em;
+  margin-bottom: 18px;
+}
+.places {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.places button {
+  font-weight: 750;
+  font-size: clamp(12px, 2.5vw, 15px);
+  min-width: 0;
+  padding: 0 0 9px;
+  border-radius: 14px;
+  background: #f4e8d4;
+  color: #283852;
+  border: 0;
+  overflow: hidden;
+  line-height: 1.2;
+}
+.places img {
+  display: block;
+  width: 100%;
+  height: clamp(60px, 12vh, 102px);
+  object-fit: cover;
+  object-position: 50% 20%;
+  margin-bottom: 9px;
+}
+.places button[aria-pressed="true"] {
+  background: #2357ac;
+  color: white;
+  outline: 3px solid #2357ac;
+}
+.places button:hover {
+  outline: 3px solid #4581d2;
+}
+.places .close {
+  padding: 12px;
+  background: #213c66;
+  color: white;
+  align-self: center;
+}
+.friend:has([data-companion="autumn"]),
+.friend:has([data-companion="fox"]) {
+  --feet: 15%;
+}
+@media (max-width: 1050px) and (min-width: 761px) {
+  .friends {
+    width: min(90vw, calc((var(--rim) - 75px) * 3.04));
   }
+}
+@media (max-width: 760px) {
+  .friends {
+    width: min(96vw, calc((var(--rim) - 57px) * 3.04));
+  }
+}
+@media (max-height: 480px) {
+  .friends {
+    width: min(96vw, 355px);
+  }
+}
+.friend:has([data-companion="magpie"]) {
+  --feet: 17%;
+}
+.friend:has([data-companion="summer"]) {
+  --feet: 19%;
 }

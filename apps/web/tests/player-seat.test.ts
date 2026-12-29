@@ -165,7 +165,22 @@ it("uses the seasonal illustration only on the local seat", () => {
         createElement(PlayerSeat, { id, room }),
       ),
     );
-    expect(html.includes("seasons.png")).toBe(id === room.self);
+    expect(html.includes('data-companion="autumn"')).toBe(id === room.self);
     expect(html.includes('data-motif="autumn"')).toBe(id === room.self);
   }
+});
+it("matches local bot names to the scene without renaming human visitors", () => {
+  const { room } = fixture("gostop");
+  const render = (id: string, botPlayers: string[]) =>
+    renderToStaticMarkup(
+      createElement(
+        LocalSeat.Provider,
+        { value: { portrait: "spring", visitors: ["summer", "autumn"], open: () => {} } },
+        createElement(PlayerSeat, { id, room: { ...room, botPlayers } }),
+      ),
+    );
+  expect(render("a", ["a", "c"])).toContain('aria-label="Bori · Bot"');
+  expect(render("c", ["a", "c"])).toContain('aria-label="Dali · Bot"');
+  expect(render("a", [])).toContain('aria-label="Player 1"');
+  expect(render("a", [])).toContain('data-companion="summer"');
 });

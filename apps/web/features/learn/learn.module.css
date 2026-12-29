@@ -427,15 +427,17 @@
   font-weight: 640;
   font-size: 15px;
 }
-.feedback img {
+.guide {
+  display: block;
+  width: 62px;
   flex: none;
   rotate: -5deg;
 }
-.feedback img[data-correct="true"] {
+.guide[data-correct="true"] {
   rotate: 5deg;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .feedback img[data-correct="true"] {
+  .guide[data-motion][data-correct="true"] {
     animation: hop 0.4s ease-out;
   }
 }

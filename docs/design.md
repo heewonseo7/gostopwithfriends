@@ -104,12 +104,12 @@ The live table and turn lesson animate transforms and opacity following the [web
 
 ## Seasonal companions
 
-Spring opens with the tiger peeking over the mat. Tap the tiger or focus it and press Enter to play with a petal. The card fan replays the opening. A queued search, invitation link or reduced-motion preference skips the introduction. Turning off scenery motion also skips it while seasonal art is active. A still expression acknowledges a tap even with motion off.
+The picture button changes the lobby and waiting room backdrop. The default spring trio is Bori, Hodu and Dali. Tap a friend or press Enter on its button to cycle through expressions. The card fan replays the opening. Joining with an invitation, waiting in the queue or requesting reduced motion skips the opening. Turning off scenery motion skips it too. A tap can still change a pose.
 
-In Customize, Auto follows the lobby season. Picking any animal or card pins that portrait to this browser. Private rooms show the local portrait alongside illustrated visitors and empty seats. A visitor is a local decoration for a remote seat. Names, connection status and host controls come from the room. The game uses confirmed seat reactions, the public turn and the outcome to select the tiger's expression. It never reads the hand or stock for this purpose.
+Auto follows the middle friend in each scene. A pinned companion moves to the center and can guide the practice lesson. Other illustrated seats follow public seat order on this device. A player’s choice is local to this browser. Reactions use confirmed public events, turn, connection and outcome. They never use a hand, unrevealed stock or an opponent’s pending selection.
 
 ### Artwork handoff
 
-- Keep the original `public/assets/environments/seasons.png` sheet at 1536 × 1024. The three 500-pixel windows and portrait crops are in `apps/web/lib/seasons.ts`. Sprite paths in `components/tiger-cub.tsx` use sheet coordinates. The courtyard begins at x = 4. Each instance owns its clip IDs.
-- For a new illustration, export a 500 × 1024 logical scene at double resolution in WebP. Keep the foreground seam around y = 330, with the center of the felt clear for controls. Export clean scenery behind the character. Separate the edge, head, eyes, paws, torso and tail in registered SVG groups or same-size transparent WebP layers. Keep all expressions aligned to one viewBox. Use lowercase filenames such as `lotus-pond.webp` and `tree-frog.svg`.
-- Add the season name, colors, companion and crop to the catalog. Wire the new portrait into `SeatPortrait` and Customize. Preserve the existing saved keys. Use the expression names from `lib/companions.ts` and neutral art for unsupported poses. Test tab focus, motion disabled, reduced motion, a narrow phone and a private room before shipping.
+- Keep scene PNGs under `apps/web/public/assets/mochi/environments`. The CSS table and stitched edge cover the lower part of each landscape. Keep important details in the upper half.
+- Store each square portrait and transparent 3 × 3 sheet under `apps/web/public/assets/mochi/characters`. The 1254 px sheets have 418 px cells, in the order defined by `lib/companions.ts`. Keep the gutters free and align paws with the cloth. Next Image serves responsive sizes.
+- Register three distinct friends and cloth colors per scene in `lib/seasons.ts`. Keep existing portrait keys stable. Check narrow phones, keyboard navigation, motion settings and a private match before shipping.

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
+import { CompanionArt } from "../../components/companion.tsx";
+import { isCompanion, type Companion } from "../../lib/companions.ts";
 import { characters } from "../../components/artwork.tsx";
 import { useTableStyle } from "../../components/table-style.tsx";
 import { Button } from "../../components/ui/button.tsx";
@@ -50,7 +52,7 @@ function PracticeScore() {
   );
 }
 
-function Practice() {
+function Practice({ guide, motion }: { guide: Companion | null; motion: boolean }) {
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [decision, setDecision] = useState<"go" | "stop" | null>(null);
@@ -123,13 +125,21 @@ function Practice() {
             </div>
           </div>
           <p className={styles.feedback} role="status">
-            <img
-              src={characters.fawn + (correct ? "#cheer" : "")}
-              data-correct={correct}
-              width="62"
-              height="62"
-              alt=""
-            />
+            <span className={styles.guide} data-correct={correct} data-motion={motion || undefined}>
+              {guide ? (
+                <CompanionArt
+                  id={guide}
+                  expression={correct ? "celebrating" : selected ? "thinking" : "idle"}
+                />
+              ) : (
+                <img
+                  src={characters.fawn + (correct ? "#cheer" : "")}
+                  width="62"
+                  height="62"
+                  alt=""
+                />
+              )}
+            </span>
             {selected
               ? correct
                 ? step === 0
@@ -246,7 +256,7 @@ function Chapters() {
 }
 
 export function LearnScreen() {
-  const { cloth } = useTableStyle();
+  const { cloth, activePortrait, motion } = useTableStyle();
   return (
     <main data-cloth={cloth} className={styles.learn} id="guide-title">
       <header className={styles.header}>
@@ -269,7 +279,7 @@ export function LearnScreen() {
           <TurnRules />
           <ScoringRules />
           <DecisionRules />
-          <Practice />
+          <Practice guide={isCompanion(activePortrait) ? activePortrait : null} motion={motion} />
           <AdvancedRules />
         </article>
       </div>

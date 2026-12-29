@@ -1,7 +1,10 @@
 "use client";
 
+import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
+import { CompanionArt } from "../../components/companion.tsx";
+import { isCompanion } from "../../lib/companions.ts";
 import { CardArtwork } from "../../components/artwork.tsx";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
@@ -10,7 +13,6 @@ import {
   explainMultiplier,
   isMatchDraw,
   multiplierLabels,
-  playerName,
   resultLabels,
   signedPoints,
 } from "../../lib/score-display.ts";
@@ -34,6 +36,8 @@ export function MatchOutcome({
   busy,
   send,
 }: Pick<GameSession, "busy" | "send"> & { room: RoomSnapshot }) {
+  const { nameFor, portraitFor } = useRoomSeats(room);
+  const selfPortrait = portraitFor(room.self);
   const view = room.view;
   const nextRound = room.phase === "round_over";
   const finished = room.phase === "finished";
@@ -59,7 +63,7 @@ export function MatchOutcome({
       ? "Match complete"
       : won
         ? "You won!"
-        : playerName(room, soleWinner).split(" · ")[0] + " won";
+        : nameFor(soleWinner).split(" · ")[0] + " won";
   const title = failed
     ? "Match interrupted"
     : forfeited
@@ -82,7 +86,7 @@ export function MatchOutcome({
       : "The game could not continue."
     : forfeited
       ? room.forfeit
-        ? `${forfeitLabels[room.forfeit.reason]} · ${room.forfeit.forfeited.map((id) => playerName(room, id)).join(", ")}`
+        ? `${forfeitLabels[room.forfeit.reason]} · ${room.forfeit.forfeited.map((id) => nameFor(id)).join(", ")}`
         : "The match ended by forfeit."
       : result?.reason === "nagari"
         ? "Nagari · The deck ran out before anyone called Stop."
@@ -137,6 +141,14 @@ export function MatchOutcome({
         </div>
       )}
       <div className={styles.heading} role="status">
+        {isCompanion(selfPortrait) && !failed && (
+          <span className={styles.friend}>
+            <CompanionArt
+              id={selfPortrait}
+              expression={won ? "celebrating" : winners?.length ? "sad" : "surprised"}
+            />
+          </span>
+        )}
         <p className={styles.korean} lang="ko">
           {won && !shared && result
             ? "승리"
@@ -156,7 +168,7 @@ export function MatchOutcome({
           (!groups.length || shared || !roundWinner || !winners.includes(roundWinner)) && (
             <p className={styles.winner}>
               {shared ? "Joint winners" : nextRound ? "Round winner" : "Winner"}:{" "}
-              {winners.map((id) => playerName(room, id)).join(", ")}
+              {winners.map((id) => nameFor(id)).join(", ")}
             </p>
           )}
         {nextRound && result?.reason === "nagari" && (
@@ -176,8 +188,8 @@ export function MatchOutcome({
             <span className={styles.roundLabel}>Round {view?.roundNumber}</span>
           )}
           <strong>
-            {room.self === roundWinner ? "You" : playerName(room, roundWinner).split(" · ")[0]}{" "}
-            called Stop at {winnerScore.total} points
+            {room.self === roundWinner ? "You" : nameFor(roundWinner).split(" · ")[0]} called Stop
+            at {winnerScore.total} points
           </strong>
           <ul className={styles.sources} aria-label="Base points">
             {groups.map((group) => (
@@ -189,13 +201,10 @@ export function MatchOutcome({
           {result?.liabilities.map((share) => (
             <div className={styles.payment} key={share.opponent}>
               <span>
-                {share.payer === room.self ? "You" : playerName(room, share.payer).split(" · ")[0]}{" "}
-                paid
+                {share.payer === room.self ? "You" : nameFor(share.payer).split(" · ")[0]} paid
                 {share.payer !== share.opponent
                   ? " for " +
-                    (share.opponent === room.self
-                      ? "you"
-                      : playerName(room, share.opponent).split(" · ")[0])
+                    (share.opponent === room.self ? "you" : nameFor(share.opponent).split(" · ")[0])
                   : ""}
               </span>
               <span>
@@ -249,7 +258,7 @@ export function MatchOutcome({
             {standings.map((entry) => (
               <tr key={entry.id} data-self={entry.id === room.self}>
                 <th scope="row">
-                  {playerName(room, entry.id)}
+                  {nameFor(entry.id)}
                   {!failed && winners?.includes(entry.id) && (
                     <span className={styles.winnerMark}>
                       {nextRound ? "Round winner" : "Winner"}

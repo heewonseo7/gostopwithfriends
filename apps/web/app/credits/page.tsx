@@ -12,6 +12,11 @@ export default function CreditsPage() {
       </Link>
       <article className="panel">
         <h1>Artwork credits</h1>
+        <h2>Hodu and friends</h2>
+        <p>
+          The eight companions, their expressions and seven landscapes were created for this game
+          with OpenAI image generation, using artwork supplied by the game’s creator.
+        </p>
         <h2>Standard Hwatu deck</h2>
         <p>
           Artwork by Marcus Richert, based on Hanafuda illustrations by Louie Mantia, Jr., with SVG

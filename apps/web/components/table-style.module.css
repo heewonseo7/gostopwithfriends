@@ -296,3 +296,10 @@
   margin: 0;
   accent-color: var(--red);
 }
+.dialog :global(.seat-portrait):has([data-companion]),
+.accountLook :global(.seat-portrait):has([data-companion]) {
+  background: linear-gradient(#ffedcc, #ffd9c4);
+}
+.dialog [data-companion] {
+  scale: 1.08;
+}

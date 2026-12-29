@@ -1,11 +1,10 @@
-import { useContext } from "react";
-import { LocalSeat } from "../../components/table-style.tsx";
+import { useRoomSeats } from "../../hooks/use-room-seats.ts";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import type { CSSProperties } from "react";
 import { fanPosition } from "../../lib/table-layout.ts";
 import { HwatuArtwork, SeatPortrait } from "../../components/artwork.tsx";
-import { playerName, signedPoints } from "../../lib/score-display.ts";
+import { signedPoints } from "../../lib/score-display.ts";
 import styles from "./game.module.css";
 import { seatExpression } from "../../lib/companions.ts";
 import { seatReaction } from "../../lib/table-moments.ts";
@@ -23,7 +22,7 @@ export function PlayerSeat({
   feedback?: TurnFeedback | null;
   arrivals?: ReadonlySet<string>;
 }) {
-  const localPortrait = useContext(LocalSeat)?.portrait;
+  const { nameFor, portraitFor } = useRoomSeats(room);
   const view = room.view;
   const player = view?.round.players.find((entry) => entry.id === id);
   const score = view?.round.scores.find((entry) => entry.id === id);
@@ -31,6 +30,7 @@ export function PlayerSeat({
   if (!view || !player || !score || !standing) return null;
 
   const self = id === room.self;
+  const portrait = portraitFor(id);
   const active = room.phase === "playing" && view.round.currentPlayer === id;
   const threshold = Math.max(
     DEAL_RULES[room.settings.mode].stopThreshold,
@@ -60,7 +60,7 @@ export function PlayerSeat({
         .filter(Boolean)
         .join(" ")}
       aria-current={active ? "true" : undefined}
-      aria-label={playerName(room, id)}
+      aria-label={nameFor(id)}
       data-testid="player-seat"
       data-player-id={id}
       data-self={self ? "true" : undefined}
@@ -74,15 +74,21 @@ export function PlayerSeat({
             aria-hidden="true"
           >
             <SeatPortrait
-              motif={self && localPortrait ? localPortrait : motif}
+              motif={portrait ?? motif}
               cheer={reaction?.kind === "cheer"}
-              expression={seatExpression(reaction, active, disconnected, result)}
+              expression={seatExpression(
+                reaction,
+                active,
+                disconnected,
+                result,
+                score.declaration.goCount > 0,
+              )}
             />
             {reaction?.label && <span className={styles.reaction}>{reaction.label}</span>}
           </span>
           <div className={styles["seat-name"]}>
             <strong>
-              {self ? "You" : playerName(room, id).split(" · ")[0]}
+              {self ? "You" : nameFor(id).split(" · ")[0]}
               {bot >= 0 && <small>Bot</small>}
             </strong>
             <span>

@@ -1,6 +1,7 @@
+import { useRoomSeats } from "../hooks/use-room-seats.ts";
 import type { TurnFeedback } from "../lib/turn-feedback.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
-import { captureDisplay, playerName } from "../lib/score-display.ts";
+import { captureDisplay } from "../lib/score-display.ts";
 import { Cards } from "./cards.tsx";
 
 export function CaptureScores({
@@ -10,6 +11,7 @@ export function CaptureScores({
   room: RoomSnapshot;
   feedback?: TurnFeedback | null;
 }) {
+  const { nameFor } = useRoomSeats(room);
   const round = room.view?.round;
   if (!round) return null;
   return (
@@ -32,7 +34,7 @@ export function CaptureScores({
           >
             <div className="capture-header">
               <div>
-                <h4>{playerName(room, player.id)}</h4>
+                <h4>{nameFor(player.id)}</h4>
                 <span className="muted">
                   {player.handCount} in hand · {player.captured.length} captured
                 </span>

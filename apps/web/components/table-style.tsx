@@ -5,15 +5,14 @@ import { getCard } from "../../../packages/engine/src/cards.ts";
 import { soundLevels, type SoundLevel } from "../lib/table-sound.ts";
 import type { GameSession } from "../hooks/use-game-session.ts";
 import { SeatPortrait, CardArtwork, HwatuArtwork } from "./artwork.tsx";
-import { environments, readSeason, type Season } from "../lib/seasons.ts";
+import { companions, expressions, type Companion } from "../lib/companions.ts";
+import { lineup, readSeason, type Season } from "../lib/seasons.ts";
 import styles from "./table-style.module.css";
 
 const cloths = { pine: "Pine", blue: "Blue", plum: "Plum", night: "Midnight" };
 const defaultCloth = "blue";
 const portraits = {
-  spring: environments.spring.companion,
-  summer: environments.summer.companion,
-  autumn: environments.autumn.companion,
+  ...companions,
   warbler: "February warbler",
   chick: "January crane",
   fawn: "October fawn",
@@ -28,6 +27,7 @@ type Portrait = keyof typeof portraits;
 export const LocalSeat = createContext<{
   portrait: Portrait | null;
   motion?: boolean;
+  visitors?: readonly [Companion, Companion] | undefined;
   open: () => void;
 } | null>(null);
 
@@ -81,10 +81,12 @@ export function useTableStyle() {
       /* This tab still remembers the choice. */
     }
   }
+  const friends = season === "classic" ? null : lineup(season, portrait);
   return {
     cloth,
     portrait,
-    activePortrait: portrait ?? (season === "classic" ? null : season),
+    activePortrait: portrait ?? friends?.[1] ?? null,
+    visitors: friends ? ([friends[0], friends[2]] as const) : undefined,
     change,
     season,
     motion,
@@ -117,9 +119,9 @@ export function TableStylePicker({
 }) {
   const [sample, setSample] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
-  const card = getCard(previewCards[sample]!);
+  const card = getCard(previewCards[sample % previewCards.length]!);
   function tryCard() {
-    setSample((i) => (i + 1) % previewCards.length);
+    setSample((i) => i + 1);
     setUnavailable(sound.enabled && !sound.preview());
   }
   return (
@@ -145,7 +147,7 @@ export function TableStylePicker({
           <span aria-hidden="true" className={styles.seat}>
             <SeatPortrait
               motif={style.activePortrait ?? "warbler"}
-              expression={sample % 2 ? "happy" : "idle"}
+              expression={expressions[sample % expressions.length]!}
             />
             <span>You</span>
           </span>
@@ -165,13 +167,7 @@ export function TableStylePicker({
         <fieldset>
           <legend>
             Your portrait{" "}
-            <span>
-              {style.portrait
-                ? portraits[style.portrait]
-                : style.season === "classic"
-                  ? "Seat default"
-                  : environments[style.season].companion}
-            </span>
+            <span>{style.activePortrait ? portraits[style.activePortrait] : "Seat default"}</span>
           </legend>
           <div className={styles.portraits}>
             <label>
@@ -193,7 +189,7 @@ export function TableStylePicker({
                   checked={style.portrait === face}
                   onChange={() => style.change(style.cloth, face)}
                 />
-                <SeatPortrait motif={face} />
+                <SeatPortrait motif={face} sample />
               </label>
             ))}
           </div>

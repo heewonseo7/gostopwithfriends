@@ -1,26 +1,27 @@
+import { useRoomSeats } from "../hooks/use-room-seats.ts";
 import type { RoundResult } from "../../../packages/engine/src/scoring.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import {
   multiplierLabels,
-  playerName,
   resultLabels,
   sideAwardLabels,
   signedPoints,
 } from "../lib/score-display.ts";
 
 function Settlement({ room, result }: { room: RoomSnapshot; result: RoundResult }) {
+  const { nameFor } = useRoomSeats(room);
   return (
     <div className="settlement-body">
       <p>
         <strong>{resultLabels[result.reason]}</strong>
         {result.winners.length
-          ? ` · Winner(s): ${result.winners.map((id) => playerName(room, id)).join(", ")}`
+          ? ` · Winner(s): ${result.winners.map((id) => nameFor(id)).join(", ")}`
           : ""}
       </p>
       <dl className="settlement-deltas">
         {result.points.map((entry) => (
           <div key={entry.id} data-testid="round-delta">
-            <dt>{playerName(room, entry.id)}</dt>
+            <dt>{nameFor(entry.id)}</dt>
             <dd className={entry.delta > 0 ? "positive" : entry.delta < 0 ? "negative" : ""}>
               {signedPoints(entry.delta)} pts
             </dd>
@@ -33,13 +34,11 @@ function Settlement({ room, result }: { room: RoomSnapshot; result: RoundResult 
           {result.liabilities.map((liability) => (
             <article className="liability" key={liability.opponent}>
               <div className="room-heading">
-                <strong>{playerName(room, liability.opponent)}</strong>
+                <strong>{nameFor(liability.opponent)}</strong>
                 <strong>{liability.points} pts</strong>
               </div>
               {liability.payer !== liability.opponent && (
-                <p className="muted">
-                  Paid by {playerName(room, liability.payer)} (Go-bak liability)
-                </p>
+                <p className="muted">Paid by {nameFor(liability.payer)} (Go-bak liability)</p>
               )}
               <p>
                 Base {liability.base} + Go bonus {liability.goBonus}
@@ -63,7 +62,7 @@ function Settlement({ room, result }: { room: RoomSnapshot; result: RoundResult 
           <ul className="side-awards">
             {result.sideAwards.map((award, index) => (
               <li key={`${award.turn}-${index}`}>
-                {playerName(room, award.recipient)} · {sideAwardLabels[award.reason]} · +
+                {nameFor(award.recipient)} · {sideAwardLabels[award.reason]} · +
                 {award.pointsPerOpponent} per opponent
               </li>
             ))}

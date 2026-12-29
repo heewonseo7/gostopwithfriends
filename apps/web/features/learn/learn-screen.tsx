@@ -1,8 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
+import { characters } from "../../components/artwork.tsx";
+import { useTableStyle } from "../../components/table-style.tsx";
 import { Button } from "../../components/ui/button.tsx";
 import {
   earlierPairs,
@@ -18,7 +20,6 @@ import {
   AdvancedRules,
   DecisionRules,
   FlowerCard,
-  GuideHero,
   QuickRules,
   ScoringRules,
   TurnRules,
@@ -80,13 +81,14 @@ function Practice() {
       </div>
       <div className={styles.practiceIntro} aria-live="polite" aria-atomic="true">
         <h2 id="practice-title">
-          {lesson?.title ?? (done ? "You’re ready to play!" : "Go or Stop?")}
+          {lesson?.title ?? (done ? "That’s one full turn" : "Go or Stop?")}
         </h2>
         {lesson ? (
           <p>{lesson.text}</p>
         ) : done ? (
           <p>
-            Match by month. Score by collecting sets. Call Stop when you want to secure the win.
+            You matched March and August, then chose what to do with eight points. You can play a
+            full round against the bots from the lobby.
           </p>
         ) : (
           <p>
@@ -121,13 +123,22 @@ function Practice() {
             </div>
           </div>
           <p className={styles.feedback} role="status">
+            <img
+              src={characters.fawn + (correct ? "#cheer" : "")}
+              data-correct={correct}
+              width="62"
+              height="62"
+              alt=""
+            />
             {selected
               ? correct
                 ? step === 0
                   ? "A March pair! Leave it on the table until the draw."
                   : "August matches too. Collect all four cards."
                 : `Try again. ${lesson.hint}`
-              : "In a live game, a single match pairs automatically. You choose when two cards match."}
+              : step === 0
+                ? "Look at the flowers, then check the month under each card."
+                : "Look at the hill under the moon. Can you find it on another card?"}
           </p>
           <Button disabled={!correct} onClick={() => move(step + 1)} fullWidth>
             Continue
@@ -178,7 +189,7 @@ function Practice() {
                 risk for a bigger win.
               </>
             ) : (
-              "Try both choices. Go keeps the round going. Stop wins it now."
+              "Pick Go or Stop to see what each choice would cost."
             )}
           </p>
           <Button fullWidth disabled={!decision} onClick={() => move(3)}>
@@ -196,40 +207,76 @@ function Practice() {
 }
 
 const sections = [
-  ["basics", "The deck"],
+  ["basics", "The deal"],
   ["turn", "Your turn"],
   ["scoring", "Scoring"],
   ["go-stop", "Go or Stop"],
-  ["practice", "Practice"],
+  ["practice", "Practice turn"],
   ["special", "Special moves"],
 ] as const;
 
-export function LearnScreen() {
+function Chapters() {
+  const [current, setCurrent] = useState<string>("basics");
+  useEffect(() => {
+    const chapters = sections.map(([id]) => document.getElementById(id));
+    function update() {
+      let visible = "basics";
+      for (const chapter of chapters) {
+        if (chapter && chapter.getBoundingClientRect().top <= 100) visible = chapter.id;
+      }
+      setCurrent(visible);
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
   return (
-    <main className={styles.learn}>
+    <nav className={styles.guideNav} aria-label="Rule guide sections">
+      {sections.map(([id, label]) => (
+        <a key={id} href={"#" + id} aria-current={id === current ? "location" : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export function LearnScreen() {
+  const { cloth } = useTableStyle();
+  return (
+    <main data-cloth={cloth} className={styles.learn} id="guide-title">
       <header className={styles.header}>
-        <Link href="/">← Back to lobby</Link>
-        <Link href="/credits">Artwork credits</Link>
-      </header>
-      <GuideHero />
-      <nav className={styles.guideNav} aria-label="Rule guide sections">
-        {sections.map(([id, label]) => (
-          <a key={id} href={"#" + id}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <QuickRules />
-      <TurnRules />
-      <ScoringRules />
-      <DecisionRules />
-      <Practice />
-      <AdvancedRules />
-      <footer className={styles.footer}>
-        <Link className={styles.primaryLink} href="/">
-          Play Go-Stop
+        <Link href="/" className={styles.brand}>
+          Go-Stop
         </Link>
-        <a href="#guide-title">Back to top ↑</a>
+        <Link href="/">Back to lobby</Link>
+      </header>
+      <div className={styles.book}>
+        <Chapters />
+        <article className={styles.pages}>
+          <h1>How to play Go-Stop</h1>
+          <p className={styles.lead}>
+            You win a round by calling <strong>Stop</strong>. First you need{" "}
+            {modes.gostop.stopThreshold} points in a three-player game, or{" "}
+            {modes.matgo.stopThreshold} in the two-player version, Matgo. You score by collecting
+            sets of flower cards.
+          </p>
+          <QuickRules />
+          <TurnRules />
+          <ScoringRules />
+          <DecisionRules />
+          <Practice />
+          <AdvancedRules />
+        </article>
+      </div>
+      <footer className={styles.footer}>
+        <Link href="/">Back to lobby</Link>
+        <Link href="/credits">Artwork credits</Link>
+        <a href="#guide-title">Back to top</a>
       </footer>
     </main>
   );

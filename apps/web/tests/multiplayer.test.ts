@@ -329,6 +329,7 @@ it("cancels a queue and resumes an interrupted search only as an idle session", 
   await until(() => a.state().connection === "connected");
   expect(a.state().queue).toBeNull();
   expect(a.state().room).toBeNull();
+  expect(a.state().notice).toBeNull();
   await a.send({
     type: "create_room",
     settings: { mode: "matgo", roundLimit: 1, bonusCards: false },

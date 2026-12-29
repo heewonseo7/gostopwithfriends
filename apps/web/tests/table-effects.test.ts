@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TableMoment } from "../features/game/table-moment.tsx";
 import { tableCues, samples, previewSlap, cueGain } from "../lib/table-sound.ts";
+import { planCardFlights, tableTiming } from "../lib/table-motion.ts";
 import { seatReaction, tableMoment } from "../lib/table-moments.ts";
 import { specialLabels, type TurnFeedback } from "../lib/turn-feedback.ts";
 
@@ -63,7 +64,9 @@ describe("card sounds", () => {
   it("times the hand first, followed by the stock, with no fresh slap on a draw choice", () => {
     const first = tableCues(play, null);
     expect(first.map((c) => c.sample)).toEqual(["knock", "flick"]);
-    expect(first[0]!.delay).toBeLessThan(first[1]!.delay);
+    expect(first.map((cue) => cue.delay)).toEqual(
+      planCardFlights(play).map((flight) => flight.delay + tableTiming.landing),
+    );
     expect(tableCues(pending, null).map((c) => c.sample)).toEqual(["slide"]);
   });
   it("uses one hit per bomb card and a distinct Stop cadence", () => {

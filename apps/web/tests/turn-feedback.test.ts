@@ -276,7 +276,7 @@ describe("confirmed-turn feedback", () => {
     expect(html).toContain("feedback-play");
     expect(html).toContain("feedback-draw");
     expect(html).toContain("Jjok · 쪽");
-    expect(html).toContain("1 pi units");
+    expect(html).toContain("Player 1 received 1 pi from Player 2 (you)");
     expect(html).toContain("gained 3 captured cards");
     expect(html).not.toContain(secretCard);
     expect(Object.keys(specialLabels)).toHaveLength(8);

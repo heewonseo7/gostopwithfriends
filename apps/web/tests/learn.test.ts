@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { LearnScreen } from "../features/learn/learn-screen.tsx";
 import { describe, expect, it } from "vitest";
 import { CARD_IDS, getCard } from "../../../packages/engine/src/cards.ts";
 import {
@@ -45,6 +48,17 @@ describe("practice lesson", () => {
 });
 
 describe("illustrated guide", () => {
+  it("links every chapter to its rule or playable example", () => {
+    const html = renderToStaticMarkup(createElement(LearnScreen));
+    for (const section of ["basics", "turn", "scoring", "go-stop", "practice", "special"]) {
+      expect(html).toContain('href="#' + section + '"');
+      expect(html).toContain('id="' + section + '"');
+    }
+    expect(html).toContain("March");
+    expect(html).toContain("Cherry blossoms");
+    expect(html).toContain('src="/assets/characters/fawn.svg"');
+    expect(html).not.toMatch(/[←→↑↓]/);
+  });
   it("covers every standard card exactly once by month", () => {
     expect(monthFamilies).toHaveLength(12);
     expect(monthFamilies.every((month) => month.cards.length === 4)).toBe(true);

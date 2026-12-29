@@ -79,6 +79,7 @@ export interface Delivery {
 }
 const v = PROTOCOL_VERSION;
 const MAX_RECEIPTS = 256;
+const BOT_DECISION_MS = 1_100;
 class RoomError extends Error {
   readonly code: ErrorCode;
   constructor(code: ErrorCode) {
@@ -196,7 +197,7 @@ export function createRoomController(options: RoomControllerOptions = {}) {
     if (room.clock?.key !== key) {
       const botTurn = kind === "playing" && room.bots.includes(room.fair!.status().currentPlayer);
       const duration = botTurn
-        ? 850
+        ? BOT_DECISION_MS
         : kind === "playing"
           ? turnMs
           : kind === "round_over"

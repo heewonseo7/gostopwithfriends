@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="#fff9e9" stroke="#2b1d20" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+  <title>January crane</title>
+  <path fill="#ffaf32" d="M55 111q5 11-6 11H36q-4-3 1-7l9-6m27 2q-5 11 6 11h13q4-3-1-7l-9-6"/>
+  <path fill="#302a30" d="M30 72Q17 68 11 53q-6 3-4 15-5 8 3 17t23 10m65-22q16-4 21 1l-4 5q10 5-2 13-5 8-22 5"/>
+  <path d="M40 66C21 71 11 61 11 52c-7 3-9 19 1 27q11 12 24 9m55-21q27-2 29 13-6-2-11 1l-8 6"/>
+  <path d="M43 64c-7 14-23 23-15 39 7 14 64 18 72-2 5-12-8-24-14-37"/>
+  <path fill="#edd5ae" stroke="none" d="M29 100q32 18 69-2-4 16-34 15-29 0-35-13"/>
+  <path fill="#dd3025" d="M84 72q17-6 24-1l-9 9q6 7 5 15-16-3-23-16M33 66q-6 10 11 15l19 13q4 2 8-2l19-15q10-7 5-13"/>
+  <path d="M24 48C27 17 43 9 63 9c25 0 41 13 42 37 9 15-2 32-40 32-38 0-51-12-41-30Z"/>
+  <path fill="#eb382a" d="M43 14C49 1 78 1 85 14 81 29 47 30 43 14Z"/>
+  <path fill="#2b252b" d="M23 48q2-11 5-17 6 4 5 16-1 9-13 12 0-6 3-11Zm82-2q-1-8-5-15-6 4-5 16 1 9 13 12 0-6-3-13Z"/>
+  <g stroke="none">
+    <ellipse fill="#ff9782" cx="39" cy="58" rx="7" ry="4"/><ellipse fill="#ff9782" cx="90" cy="58" rx="7" ry="4"/>
+    <style>
+      #cheer:not(:target), #cheer:target ~ .eyes { display: none; }
+    </style>
+    <path id="cheer" stroke="#2b1d20" fill="none" stroke-width="4.5" d="M39 50q6-11 12-1m26 0q6-10 12 1"/>
+    <g class="eyes" fill="#281c20"><ellipse cx="45" cy="48" rx="4.2" ry="5.5"/><ellipse cx="83" cy="48" rx="4.2" ry="5.5"/></g>
+  </g>
+  <path fill="#ffb326" stroke-width="3" d="M54 55q10-11 20 0-2 4-10 10-8-6-10-10Z"/>
+  <path stroke-width="2.5" d="M56 56h16"/>
+</svg>

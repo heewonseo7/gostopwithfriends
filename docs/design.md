@@ -1,17 +1,17 @@
 # Design
 
-The web client uses a distinct, English-first billiard-blue tabletop with classic Hwatu artwork and Korean scoring terms.
+The web client uses an English-first tabletop with classic Hwatu artwork and Korean scoring terms.
 
 ## Table layout
 
 - The stock anchors the center of the felt. Field cards of the same month stay together. Piles keep their places as cards are collected. New months fill vacant spaces from the center out.
-- The local hand fans out below the field. Opponents sit across the table with their cards face down. Each seat has a portrait cut from a fixed Hwatu face, chosen independently of the deal.
+- The local hand fans out below the field. Opponents sit across the table with their cards face down. Seat portraits use fixed characters or crops of public card faces, chosen independently of the deal.
 - Every seat shows all public captures, grouped into gwang (광), yeol (열끗), tti (띠) and pi (피). Counts come from the server, including the cup allocation and weighted pi. Opponent hands remain concealed.
 - On narrow screens, the score and captures sit side by side above the local hand. A full ten-card Matgo hand wraps to two rows.
 - Capture arrivals use cosmetic, reduced-motion-aware transitions derived only from adjacent confirmed server revisions. Controls and scores never wait for animation.
 - The expandable scoring panel retains full-size cards, scoring combinations and explanations.
 
-[Hangame’s game guide](https://mgostop.hangame.com/guide/combine/03_02_contents.html) and [game modes](https://mgostop.hangame.com/guide/combine/04_05_game_mode.html) show how a central stock and captures at each seat make a busy table easier to follow. [Pmang New Matgo](https://play.google.com/store/apps/details?id=com.neowiz.games.newmatgo&hl=ko) gives the largest cards to the local player. We use these conventions with our own blue cloth, Korean category marks and the project's existing card art.
+[Hangame’s game guide](https://mgostop.hangame.com/guide/combine/03_02_contents.html) and [game modes](https://mgostop.hangame.com/guide/combine/04_05_game_mode.html) show how a central stock and captures at each seat make a busy table easier to follow. [Pmang New Matgo](https://play.google.com/store/apps/details?id=com.neowiz.games.newmatgo&hl=ko) gives the largest cards to the local player. We use these conventions with our own cloth colors, Korean category marks and the project's existing card art.
 
 Rules references include [Pagat Go Stop](https://www.pagat.com/fishing/gostop.html) and [Pmang Matgo help](https://helpdesk.pmang.com/faq/searchFaq.do?fsCategoryId=PF006001002&orderCol=ranking&orderType=ASC).
 
@@ -27,7 +27,7 @@ The local sound file contains five short samples. The browser unlocks Web Audio 
 
 A public special triggers one bilingual stamp. Last play lists all overlapping moves. Portraits respond to captures and lost pi, and expressive dialogue belongs to bots. The final scorecard separates the base score, the payments after multipliers, and the cumulative standings.
 
-The lobby and the signed-in profile open the same Customize dialog. Guests and accounts on this browser share the settings. The preview uses the table’s cloth, portrait crops and a fixed sequence of public sample cards. Auto leaves the portrait up to seat order. Reset look restores Auto and pool blue while keeping audio preferences. No cosmetic choice or sound setting is sent to a room or saved to an account.
+The lobby and the signed-in profile open the same Customize dialog. Guests and accounts on this browser share the settings. The preview uses the table’s cloth, portrait crops and a fixed sequence of public sample cards. Auto follows the selected season, or seat order in the classic lobby. Reset look restores Auto, Spring, motion and Blue while keeping audio preferences. No cosmetic choice or sound setting is sent to a room or saved to an account.
 
 Full keeps the original mix. Soft scales each cue to 35% gain. The speaker button remembers that level across muting, unmuting and reload. Try a card plays one short capture sound when enabled. The visual example still works with sound off. The preview respects reduced motion. See the [Game Accessibility Guidelines on audio controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) and the W3C patterns for [native radio navigation](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and [modal focus](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
@@ -62,11 +62,15 @@ their artwork or branding:
 - [PlayingCards.io](https://playingcards.io/docs/overview) treats cards
   as physical objects in a shared space, distinct from private hands.
 
-Our application stays on the existing blue felt, with vermilion primary
-actions, cool-white active states and the original Hwatu assets. The
-editorial serif is reserved for lobby and guide titles; controls stay in the
-existing UI font. Lighter dividers replace nested capture boxes, keeping
-the four public categories and all their cards visible.
+The first visit in a tab opens with a short deal and reveals a warbler, crane
+and fawn. Tap or press a key to skip it. Select the fan to replay it.
+Invitations and reduced motion skip the introduction. The original Hwatu
+faces stay intact. The same characters appear at the practice table.
+
+Customize pairs each felt with a wordmark and button palette. Pine and
+Midnight use Shrikhand, Plum uses Bagel Fat One and Blue uses Bungee.
+Figtree keeps the controls consistent. The fonts are served locally.
+The rulebook uses the chosen felt and illustrates the rules with real cards.
 
 The guide now starts with the objective and month families, proceeds through
 the turn sequence and scoring, explains Go/Stop, and then offers the existing

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="#ef9c4e" stroke="#2b1d20" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <title>October fawn</title>
+  <path d="M85 105q19-31 27-21 3 14-17 25"/>
+  <path d="M43 76Q22 91 32 112q9 15 51 4 25-9-2-42"/>
+  <path stroke="none" fill="#ffefc5" d="M40 116q-2-31 14-31 25 0 21 31-17 4-35 0"/>
+  <path d="M32 101c-13 16 6 30 14 12m27-4c-8 16 16 20 17 0m-10-18q4 17-6 17-10 0-10-12m-25-7q-7 12 1 16 7 4 12-8"/>
+  <path stroke-width="5" d="m36 98 10 5m21 1 12-3m-49 8 11 8m33-2 12 4"/>
+  <path fill="none" stroke-width="10" d="M50 36Q27 20 36 9m-1 12q-9 0-10-8m51 22q20-14 16-27m-2 14q10-2 13-9"/>
+  <path fill="none" stroke-width="4" stroke="#b86539" d="M50 36Q27 20 36 9m-1 12q-9 0-10-8m51 22q20-14 16-27m-2 14q10-2 13-9"/>
+  <path d="M36 41Q21 24 5 30q1 26 26 26m59-13q16-17 32-12-2 24-27 26"/>
+  <path stroke="#e46849" stroke-width="7" d="m17 40 10 6m72 1 10-6"/>
+  <path d="M23 55C27 30 45 26 63 26c22 0 37 10 39 33 14 20-8 34-44 32-35-2-49-16-35-36Z"/>
+  <path fill="#fff0c9" stroke="none" d="M22 64Q37 53 55 72q20-21 48-7 8 24-43 24-43-1-38-25Z"/>
+  <style>
+    #cheer:not(:target), #cheer:target ~ .eyes { display: none; }
+  </style>
+  <path id="cheer" fill="none" stroke-width="4.5" d="M31 61q6-12 14-1m24 0q7-11 14 2"/>
+  <g class="eyes" fill="#2b1d20" stroke="none">
+    <ellipse cx="38" cy="59" rx="4.5" ry="5.4"/><ellipse cx="77" cy="60" rx="4.5" ry="5.4"/>
+  </g>
+  <g fill="#2b1d20" stroke="none">
+    <path d="M50 67q1-6 13-3 4 3-7 7-6 0-6-4Z"/>
+  </g>
+  <path fill="none" stroke-width="2.7" d="M56 69v5m-7 1q4 4 7-1 4 5 8 1"/>
+  <path stroke="#fa8b75" stroke-width="7" d="M30 70h6m43 1h6"/>
+  <path stroke="#fff0c9" stroke-width="6" d="m49 43 1-1m10-5v-1m8 9 1-1"/>
+  <path fill="#ec4024" stroke-width="2.8" transform="translate(94 39) rotate(41) scale(.88)" d="M-10 15 0 5q-11 3-17-3l10-2-10-11L-5-6-2-21 3-8l9-8-3 13 9-3Q12 6 2 6l-8 12Z"/>
+</svg>

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { TurnFeedback } from "../../lib/turn-feedback.ts";
-import { capturedMatch, planCardFlights } from "../../lib/table-motion.ts";
+import { capturedMatch, planCardFlights, tableTiming } from "../../lib/table-motion.ts";
 
 type Spot = { element: HTMLElement; rect: DOMRect };
 type BoardPositions = {
@@ -124,7 +124,11 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   } else ghost.append(front);
   document.body.append(ghost);
 
-  const duration = via ? 435 : kind === "deal" ? 245 : 250;
+  const duration = via
+    ? tableTiming.capture
+    : kind === "deal"
+      ? tableTiming.deal
+      : tableTiming.move;
   // Keep the authoritative destination in the DOM. Cancelled animations never
   // hold up the next legal action, turn clock or network message.
   const hide = target.element.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -151,8 +155,8 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   if (flipper) {
     animations.push(
       flipper.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], {
-        delay: delay + 55,
-        duration: 165,
+        delay: delay + 65,
+        duration: 200,
         fill: "both",
         easing: "ease-in-out",
       }),
@@ -244,7 +248,7 @@ export function useTableMotion(
             source: current.stock,
             target,
             back: current.stock,
-            delay: index * 10,
+            delay: index * tableTiming.dealStep,
             kind: "deal",
           }),
         );

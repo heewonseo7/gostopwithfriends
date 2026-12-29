@@ -216,6 +216,19 @@
 }
 
 /* Keep portrait crops identical in the picker and at the table. */
+[data-motif="warbler"],
+[data-motif="chick"],
+[data-motif="fawn"] {
+  --portrait-position: center 10%;
+  --portrait-size: 94%;
+  --portrait-paper: #ffe1a6;
+}
+[data-motif="warbler"] {
+  --portrait-paper: #ffefd3;
+}
+[data-motif="fawn"] {
+  --portrait-paper: #b7e2d9;
+}
 [data-motif="deer"] {
   --portrait-position: 38% 48%;
   --portrait-size: 141%;

@@ -23,14 +23,14 @@ describe("confirmed card flight planning", () => {
   it("routes played and drawn cards through the field, with matched field cards moving to capture", () => {
     expect(planCardFlights(event)).toEqual([
       { card: "hwatu-01-1", actor: "a", origin: "hand", kind: "play", viaField: true, delay: 0 },
-      { card: "hwatu-02-1", actor: "a", origin: "stock", kind: "draw", viaField: true, delay: 130 },
+      { card: "hwatu-02-1", actor: "a", origin: "stock", kind: "draw", viaField: true, delay: 165 },
       {
         card: "hwatu-01-2",
         actor: "a",
         origin: "previous",
         kind: "capture",
         viaField: false,
-        delay: 250,
+        delay: 305,
       },
     ]);
   });
@@ -53,7 +53,7 @@ describe("confirmed card flight planning", () => {
       transfers: [{ from: "b", to: "a", cards: [card], units: 1, reason: "jjok" }],
     });
     expect(flights).toEqual([
-      { card, actor: "a", origin: "previous", kind: "transfer", viaField: false, delay: 250 },
+      { card, actor: "a", origin: "previous", kind: "transfer", viaField: false, delay: 305 },
     ]);
   });
   it("does not replay the card play or stock draw for a decision alone", () => {

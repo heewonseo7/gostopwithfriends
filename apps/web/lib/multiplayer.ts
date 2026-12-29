@@ -423,7 +423,7 @@ export function createGuestClient(options: Options) {
         proof: null,
         retainedManifest: saved.fairness?.manifest ?? null,
         handshakeError: null,
-        notice: message.resumed ? "Session recovered." : null,
+        notice: message.resumed && expectedRoom ? "Session recovered." : null,
       });
       if (expectedRoom) armTimeout();
       return;

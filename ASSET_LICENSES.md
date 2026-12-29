@@ -22,3 +22,13 @@ of the extracted deck.
 - The original red crane emblem in `apps/web/public/assets/crane.webp` was generated for this project with OpenAI image generation and exported for web use.
 - The red lattice back in `apps/web/public/assets/cards/card-back.svg` is an original SVG pattern. It is shared by every hidden card.
 - The local `apps/web/public/assets/audio/hwatu.wav` strip contains four card impacts and one sliding sound. Original generated foley from OpenAI Sound was trimmed, high-pass filtered, faded and normalized for the game. It contains no music or speech.
+
+## Lobby characters and fonts
+
+The crane, warbler and fawn in `apps/web/public/assets/characters` are original SVG illustrations inspired by January, February and October. The files contain no copied paths from the deck.
+
+Figtree, Shrikhand, Bagel Fat One and Bungee are served locally through Fontsource under the SIL Open Font License 1.1. See the [font credits and license](apps/web/public/assets/font-licenses.txt).
+
+## Seasonal mats
+
+The project owner supplied the three-panel illustration in `apps/web/public/assets/environments/seasons.png`. The lobby, season picker and local seat portraits display regions of that sheet. The Hwatu deck license above applies only to the deck.

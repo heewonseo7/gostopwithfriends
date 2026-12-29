@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LocalSeat, TableStylePicker, useTableStyle } from "../table-style.tsx";
+import { Scenery, seasonColors, SeasonalMat } from "../seasonal-mat.tsx";
 import { SoundButton } from "../sound-button.tsx";
 import Link from "next/link";
 import styles from "./app-shell.module.css";
@@ -12,9 +13,13 @@ export function AppShell({ session, children }: { session: GameSession; children
   const { state, configurationError, reconnect, newGuest } = session;
   const room = state.room;
   const tableStyle = useTableStyle();
+  const { season, motion, choose } = tableStyle;
+  const scene = !room && season !== "classic" ? { season, motion, choose } : null;
   return (
     <main
       data-cloth={tableStyle.cloth}
+      data-season={scene?.season}
+      style={scene ? seasonColors(scene.season) : undefined}
       className={room ? "game-shell" : "lobby-shell"}
       data-connection={state.connection}
     >
@@ -33,6 +38,18 @@ export function AppShell({ session, children }: { session: GameSession; children
           )}
           {!room && (
             <Link className={styles["learn-link"]} href="/learn">
+              <svg
+                viewBox="0 0 24 24"
+                width="21"
+                height="21"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 6C9 4 6 3.6 2 4.5V19c4-1 7-.6 10 1.2 3-1.8 6-2.2 10-1.2V4.5C18 3.6 15 4 12 6Zm0 0v14" />
+              </svg>
               How to play
             </Link>
           )}
@@ -76,7 +93,12 @@ export function AppShell({ session, children }: { session: GameSession; children
           Shuffle verification: {state.handshakeError}
         </p>
       )}
-      <LocalSeat.Provider value={tableStyle}>{children}</LocalSeat.Provider>
+      <LocalSeat.Provider value={{ portrait: tableStyle.activePortrait, open: tableStyle.open }}>
+        <Scenery.Provider value={scene}>
+          {scene && <SeasonalMat />}
+          {children}
+        </Scenery.Provider>
+      </LocalSeat.Provider>
       <footer>
         {state.connection !== "connected" && (
           <Button variant="quiet" disabled={!!configurationError} onClick={() => reconnect()}>

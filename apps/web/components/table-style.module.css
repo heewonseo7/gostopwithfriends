@@ -4,15 +4,24 @@
   color: white;
   font-weight: 650;
   font-size: 14px;
-  text-decoration: underline;
+  text-decoration: none;
   text-underline-offset: 4px;
   background: none;
   border: 0;
+}
+.open:hover {
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .open {
+    font-size: 13px;
+  }
 }
 .open:focus-visible {
   outline-color: white;
 }
 .dialog {
+  text-shadow: none;
   background: #fffaf0;
   color: var(--ink);
   padding: clamp(16px, 4vw, 28px);
@@ -27,8 +36,9 @@
   background: #041e3bb0;
 }
 .dialog h2 {
-  font: 700 32px/1.15 var(--font-editorial);
-  letter-spacing: -0.04em;
+  font-size: 29px;
+  font-weight: 840;
+  letter-spacing: -0.035em;
 }
 .dialog p {
   color: var(--muted);
@@ -53,13 +63,24 @@
   align-items: center;
   gap: clamp(8px, 2.6vw, 13px);
 }
+.portraits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.portraits label {
+  width: min(51px, calc((100% - 40px) / 5));
+  position: relative;
+  cursor: pointer;
+}
 .row label {
   cursor: pointer;
   position: relative;
   flex: 1;
   min-width: 0;
 }
-.row input {
+:is(.row, .portraits) input {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -87,8 +108,8 @@
   box-shadow: 0 2px 3px #452f2030;
   border: 2px solid #fffaf0;
   border-radius: 50%;
-  background: var(--red) var(--portrait-position, center 27%) / var(--portrait-size, 125%) auto
-    no-repeat;
+  background: var(--portrait-paper, var(--red)) var(--portrait-position, center 27%) /
+    var(--portrait-size, 125%) auto no-repeat;
   color: white;
 }
 .auto {
@@ -180,18 +201,31 @@
   font-weight: 650;
   min-height: 44px;
   border-radius: 11px;
-  background: var(--felt-weave), #2378b3;
+  background: var(--felt-weave), #263e94;
   color: white;
   font-size: 13px;
-  padding: 4px;
+  padding: 5px 2px;
+}
+@media (max-width: 385px) {
+  .swatch {
+    font-size: 11px;
+  }
 }
 .level {
   background: #e4edf4;
   color: var(--ink);
 }
-.row input:checked + .level {
+:is(.row, .portraits) input:checked + .level {
   background: #f6e3dd;
   color: var(--red-hover);
+}
+.swatch b {
+  color: var(--title-color);
+  font: 400 24px/1.2 var(--font-logo);
+  margin-top: 2px;
+}
+.swatch[data-swatch="plum"] {
+  background-color: #6a3351;
 }
 .swatch[data-swatch="pine"] {
   background-color: #196554;
@@ -199,11 +233,11 @@
 .swatch[data-swatch="night"] {
   background-color: #253655;
 }
-.row input:checked + span {
+:is(.row, .portraits) input:checked + span {
   outline: 3px solid var(--red);
   outline-offset: 1px;
 }
-.row input:focus-visible + span {
+:is(.row, .portraits) input:focus-visible + span {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
   box-shadow: inset 0 0 0 2px white;
@@ -249,4 +283,16 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.settings {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.settings input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--red);
 }

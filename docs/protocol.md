@@ -18,7 +18,7 @@ Lobby members can leave; if the host leaves, the next member becomes host. Empty
 
 The server issues separate bot seat IDs in the optional `botPlayers` array of `room_state`. They appear in the committed seat order. The server supplies their nonce, acknowledgement and readiness. These contributions are under the same operator as the server. Human contributions and manifest checks work as usual. Clients cannot submit bot identities or act for a bot.
 
-A bot receives only its current player view, acts once per decision after 850 ms and uses the same engine, revision and replay checks. Its clock pauses during reconnects. There is no dummy network session. The last human leaving or expiring removes the room. Public matchmaking never inserts bots. Practice games never write match results.
+A bot receives only its current player view, acts once per decision after 1,100 ms and uses the same engine, revision and replay checks. Its clock pauses during reconnects. There is no dummy network session. The last human leaving or expiring removes the room. Public matchmaking never inserts bots. Practice games never write match results.
 
 Private invite links contain only a six-letter room code in the URL fragment, for example `/#join=ABCDEF`. The browser validates and prefills the code. A player must still choose Join room.
 

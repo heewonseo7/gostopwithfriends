@@ -1,6 +1,18 @@
 import { getCard } from "../../../packages/engine/src/cards.ts";
 import type { TurnFeedback } from "./turn-feedback.ts";
 
+// Shared timing in milliseconds for the card motion and its matching sounds.
+export const tableTiming = {
+  deal: 295,
+  dealStep: 12,
+  move: 300,
+  capture: 525,
+  stagger: 42,
+  drawAt: 165,
+  collectAt: 305,
+  landing: 210,
+} as const;
+
 export type CardFlight = {
   card: string;
   actor: string;
@@ -22,7 +34,7 @@ export function planCardFlights(feedback: TurnFeedback): CardFlight[] {
       origin: "hand",
       kind: "play",
       viaField: captured.has(card) && !feedback.claimed.includes(card),
-      delay: index * 35,
+      delay: index * tableTiming.stagger,
     });
   }
   for (const [index, card] of [
@@ -35,7 +47,7 @@ export function planCardFlights(feedback: TurnFeedback): CardFlight[] {
       origin: "stock",
       kind: "draw",
       viaField: captured.has(card) && card === feedback.drawn,
-      delay: 130 + index * 35,
+      delay: tableTiming.drawAt + index * tableTiming.stagger,
     });
   }
   const transferCards = new Set(feedback.transfers.flatMap((transfer) => transfer.cards));
@@ -48,7 +60,7 @@ export function planCardFlights(feedback: TurnFeedback): CardFlight[] {
         origin: "previous",
         kind: transferCards.has(card) ? "transfer" : "capture",
         viaField: false,
-        delay: 250,
+        delay: tableTiming.collectAt,
       });
     }
   }

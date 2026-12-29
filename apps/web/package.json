@@ -10,6 +10,10 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "6.0.0",
+    "@fontsource/bagel-fat-one": "6.0.0",
+    "@fontsource/bungee": "6.0.1",
+    "@fontsource/shrikhand": "6.0.0",
     "@supabase/supabase-js": "2.121.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

@@ -5,6 +5,7 @@ import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import { playerName } from "../../lib/score-display.ts";
+import { characters } from "../../components/artwork.tsx";
 import { SoundButton } from "../../components/sound-button.tsx";
 import { GameScreen } from "../game/game-screen.tsx";
 import { MatchOutcome } from "./match-outcome.tsx";
@@ -182,6 +183,13 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
         </details>
         {room.phase === "lobby" && (
           <p role="status" className="lobby-status">
+            <img
+              key={room.players.length}
+              src={characters.chick + (room.players.length > 1 ? "#cheer" : "")}
+              width="60"
+              height="60"
+              alt=""
+            />
             {room.players.length < roomSize
               ? "Share the link or code with a friend to fill the table."
               : room.host === room.self

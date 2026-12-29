@@ -80,6 +80,27 @@ function roomMarkup(room: RoomSnapshot, busy = false) {
 }
 
 describe("frontend screens", () => {
+  it("deals a decorative hand only in the idle lobby and keeps the game options visible", () => {
+    const html = lobby(false);
+    expect(html).toContain('data-opening="true"');
+    expect(html).toContain('data-cloth="blue"');
+    expect(html).toContain('data-season="spring"');
+    expect(html).toContain('aria-label="Tiger cub · Cherry blossom courtyard"');
+    expect(html).not.toContain("data-character=");
+    expect(html).toContain("Seasonal art");
+    expect(html).toContain('aria-label="Replay opening deal"');
+    expect(html).toContain('aria-describedby="quick-rules"');
+    expect(html).toContain("3 rounds with bonuses");
+    expect(lobby(false, "matgo")).not.toContain("data-opening");
+  });
+
+  it("greets players as a private room fills", () => {
+    expect(roomMarkup(idleRoom)).toContain('src="/assets/characters/crane.svg"');
+    expect(roomMarkup({ ...idleRoom, players: ["host", "guest"] })).toContain(
+      'src="/assets/characters/crane.svg#cheer"',
+    );
+  });
+
   it("renders guest room controls without requiring an account", () => {
     const html = lobby(false);
     expect(html).toContain("No account required");
@@ -161,6 +182,8 @@ describe("frontend screens", () => {
 describe("personal table settings", () => {
   it("restores only known preset names", () => {
     expect(readLook("pine", "crane")).toEqual({ cloth: "pine", portrait: "crane" });
+    expect(readLook("plum", "chick")).toEqual({ cloth: "plum", portrait: "chick" });
+    expect(readLook("blue", "fawn")).toEqual({ cloth: "blue", portrait: "fawn" });
     for (const invalid of ["constructor", "__proto__", "toString", "url(example)", null]) {
       expect(readLook(invalid, invalid)).toEqual({ cloth: "blue", portrait: null });
     }
@@ -169,8 +192,8 @@ describe("personal table settings", () => {
   it("offers one keyboard-selectable default for each guest preference", () => {
     const picker = lobby(false).split("<dialog")[1]!.split("</dialog>")[0]!;
     for (const [name, count] of [
-      ["portrait", 6],
-      ["cloth", 3],
+      ["portrait", 9],
+      ["cloth", 4],
       ["volume", 3],
     ] as const) {
       const choices = (picker.match(/<input[^>]*>/g) ?? []).filter((tag) =>

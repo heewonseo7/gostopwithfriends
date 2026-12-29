@@ -233,6 +233,7 @@ describe("opt-in bot tables", () => {
           );
         } else {
           expect(legalActions).toEqual([]);
+          expect(c.nextDeadline()).toBe(time + 1_100);
           expect(
             send(a, "play_action", { roomId, revision, action: { type: "stop" } })[0]?.message,
           ).toMatchObject({ code: "ILLEGAL_ACTION" });

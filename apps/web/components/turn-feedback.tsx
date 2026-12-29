@@ -98,8 +98,8 @@ export function TurnFeedback({
             ))}
             {feedback.transfers.map((transfer, index) => (
               <p className="transfer-feedback" key={index}>
-                {playerName(room, transfer.from)} → {playerName(room, transfer.to)}:{" "}
-                {transfer.units} pi units · {specialLabels[transfer.reason]}
+                {playerName(room, transfer.to)} received {transfer.units} pi from{" "}
+                {playerName(room, transfer.from)} · {specialLabels[transfer.reason]}
               </p>
             ))}
           </div>

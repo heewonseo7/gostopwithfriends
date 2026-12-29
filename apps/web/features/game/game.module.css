@@ -124,8 +124,8 @@
   flex: none;
   width: clamp(40px, min(4vw, 6svh), 60px);
   aspect-ratio: 1;
-  background: var(--red) var(--portrait-position, center 27%) / var(--portrait-size, 125%) auto
-    no-repeat;
+  background: var(--portrait-paper, var(--red)) var(--portrait-position, center 27%) /
+    var(--portrait-size, 125%) auto no-repeat;
   border-radius: 50%;
   border: 2px solid #ffefd8;
   box-shadow:
@@ -633,14 +633,6 @@
     0 14px 14px #08355894;
   transform: translateY(-16px);
 }
-.game-table :global(.hand-area .card-selected .card-meta)::before {
-  content: "";
-  position: absolute;
-  bottom: 21px;
-  border-bottom: 7px solid #fff;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-}
 .game-table :global(.hand-area .muted) {
   color: var(--frost);
 }
@@ -1040,10 +1032,6 @@
   .game-table :global(.hand-area .card-selected .artwork-frame) {
     transform: translateY(-10px);
   }
-  .game-table :global(.hand-area .card-selected .card-meta)::before {
-    bottom: 17px;
-    border-width: 0 4px 5px;
-  }
   .game-table :global(.hand-area > .cards:has(.card-tile:nth-child(8))) {
     width: min(100%, calc(var(--hand) * 5 + 4 * 6px));
     flex-wrap: wrap;
@@ -1055,10 +1043,6 @@
   .game-table
     :global(.hand-area > .cards:has(.card-tile:nth-child(8)) .card-selected .artwork-frame) {
     transform: translateY(-4px);
-  }
-  .game-table
-    :global(.hand-area > .cards:has(.card-tile:nth-child(8)) .card-selected .card-meta)::before {
-    display: none;
   }
   .game-table :global(.turn-controls) {
     min-height: 50px;

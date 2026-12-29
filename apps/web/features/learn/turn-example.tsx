@@ -18,7 +18,7 @@ export function TurnExample() {
     const timeout = window.setTimeout(() => {
       setStage(stage + 1);
       if (stage + 1 === last) setPlaying(false);
-    }, 2200);
+    }, 2800);
     return () => window.clearTimeout(timeout);
   }, [stage, playing, finished, last]);
 
@@ -31,8 +31,8 @@ export function TurnExample() {
     <div className={styles.example} data-testid="turn-example" data-stage={stage}>
       <div className={styles.board} aria-hidden="true">
         <div className={styles.zoneLabels}>
-          <span>Your hand / stock</span>
-          <span>Shared field</span>
+          <span>Hand and deck</span>
+          <span>Table</span>
           <span>Your captures</span>
         </div>
         <div className={styles.cards}>
@@ -81,7 +81,7 @@ export function TurnExample() {
           {finished ? "Start over" : "Next step"}
         </Button>
       </div>
-      <p className={styles.note}>Only the four cards involved in this example are shown.</p>
+      <p className={styles.note}>The other cards on the table are out of view.</p>
     </div>
   );
 }

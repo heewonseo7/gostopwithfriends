@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { CardArtwork } from "../../components/artwork.tsx";
@@ -63,98 +62,48 @@ function ScoreExample({
   );
 }
 
-export function GuideHero() {
-  return (
-    <section className={styles.hero} aria-labelledby="guide-title">
-      <div className={styles.heroCopy}>
-        <h1 id="guide-title">
-          How to play <br />
-          Go-Stop<span>.</span>
-        </h1>
-        <p>Match the months. Collect scoring sets. Call Stop before someone else does.</p>
-        <div className={styles.heroActions}>
-          <a href="#practice" className={styles.primaryLink}>
-            Try a practice turn
-          </a>
-          <Link href="/" className={styles.secondaryLink}>
-            Play online
-          </Link>
-        </div>
-      </div>
-      <div className={styles.heroArt} aria-hidden="true">
-        <div className={styles.heroCircle} />
-        <div className={styles.heroCardLeft}>
-          <CardArtwork id="hwatu-01-1" label="Pine and crane" />
-        </div>
-        <div className={styles.heroCardRight}>
-          <CardArtwork id="hwatu-10-1" label="Maple and deer" />
-        </div>
-        <div className={styles.heroCardCenter}>
-          <CardArtwork id="hwatu-08-1" label="Grass and moon" />
-        </div>
-        <span lang="ko" className={styles.heroSeal}>
-          화투
-        </span>
-      </div>
-    </section>
-  );
-}
-
 export function QuickRules() {
   return (
-    <section id="basics" className={styles.guideSection} aria-label="The basics">
+    <section id="basics" className={styles.guideSection} aria-label="The deal">
       <SectionHeading
-        title="Start with the month"
-        description="Each month has four cards with a shared plant or scene. Look at the month labels under the cards to spot a pair."
+        title="The deal"
+        description="A Hwatu deck has 48 cards, four for each month. Look at the cherry blossoms on these four March cards. You can pair any two of them, even if one has a ribbon and the other doesn’t."
       />
-      <ol className={styles.quickSteps} aria-label="Your first round">
-        <li>
-          <strong>Match</strong>Play a card that shares a month with a face-up card on the table. If
-          nothing matches, play any card.
-        </li>
-        <li>
-          <strong>Collect</strong>The game flips a second card. It can make another pair. Keep the
-          captured cards and group them by type to score.
-        </li>
-        <li>
-          <strong>Win</strong>Reach {modes.gostop.stopThreshold} points with three players or{" "}
-          {modes.matgo.stopThreshold} with two. Stop wins the round. Go gives the next player a
-          turn.
-        </li>
-      </ol>
-      <div className={styles.basicsGrid}>
-        <div className={styles.family}>
-          <div className={styles.familyTitle}>
-            <strong>March</strong>
-            <span>Cherry blossoms · 4 cards</span>
-          </div>
-          <CardRow ids={monthFamilies[2]!.cards} labels={["Bright", "Ribbon", "Plain", "Plain"]} />
-          <p>A March ribbon can pair with any other March card. The pictures can be different.</p>
-        </div>
-        <div className={styles.modeFacts}>
+      <figure className={styles.family}>
+        <CardRow ids={monthFamilies[2]!.cards} labels={["Bright", "Ribbon", "Plain", "Plain"]} />
+        <figcaption>
+          March <span lang="ko">벚꽃</span> · Cherry blossoms
+        </figcaption>
+      </figure>
+      <p>
+        Everyone gets a hand. The dealer turns a few cards face up on the table and puts the rest
+        face down in the middle.
+      </p>
+      <table className={styles.deal}>
+        <thead>
+          <tr>
+            <th scope="col">Game</th>
+            <th scope="col">Players</th>
+            <th scope="col">Each hand</th>
+            <th scope="col">Face up</th>
+          </tr>
+        </thead>
+        <tbody>
           {(["matgo", "gostop"] as const).map((mode) => (
-            <article className={styles.modeFact} key={mode}>
-              <div>
-                <h3>
-                  {mode === "matgo" ? "Matgo" : "Go-Stop"}{" "}
-                  <span lang="ko">{mode === "matgo" ? "맞고" : "고스톱"}</span>
-                </h3>
-                <p>
-                  {modes[mode].playerCount} players ·{" "}
-                  {modes[mode].handPackets.reduce((a, b) => a + b)} cards each ·{" "}
-                  {modes[mode].tablePacket * 2} on field
-                </p>
-              </div>
-              <div className={styles.threshold}>
-                <strong>{modes[mode].stopThreshold}</strong>
-                <small>pts to call</small>
-              </div>
-            </article>
+            <tr key={mode}>
+              <th scope="row">
+                {mode === "matgo" ? "Matgo" : "Go-Stop"}{" "}
+                <span lang="ko">{mode === "matgo" ? "맞고" : "고스톱"}</span>
+              </th>
+              <td>{modes[mode].playerCount}</td>
+              <td>{modes[mode].handPackets.reduce((a, b) => a + b)}</td>
+              <td>{modes[mode].tablePacket * 2}</td>
+            </tr>
           ))}
-        </div>
-      </div>
+        </tbody>
+      </table>
       <details className={styles.fold}>
-        <summary>Meet all 12 months</summary>
+        <summary>All 12 months</summary>
         <div className={styles.monthGrid}>
           {monthFamilies.map((month) => (
             <div key={month.month}>
@@ -174,8 +123,8 @@ export function TurnRules() {
   return (
     <section id="turn" className={styles.guideSection} aria-label="How a turn works">
       <SectionHeading
-        title="Play one, draw one, collect"
-        description="Play a card from your hand. The game then flips the top card from the draw pile. Each card gets its own chance to match."
+        title="Your turn"
+        description="Play a card from your hand. If it matches a month on the table, leave the pair there for a moment. The top card of the deck turns over, and you get a second chance to make a pair."
       />
       <TurnExample />
       <div>
@@ -184,7 +133,7 @@ export function TurnRules() {
         </a>
       </div>
       <div className={styles.matchCases}>
-        <h3>How many cards on the table match your month?</h3>
+        <h3>How many cards match on the table?</h3>
         <div className={styles.caseGrid}>
           <div>
             <strong>No match</strong>
@@ -204,8 +153,8 @@ export function TurnRules() {
           </div>
         </div>
         <p>
-          Special outcomes can change the capture if the draw is from the same month as the played
-          card. See <a href="#special">special moves</a> below.
+          If you play March and draw March, the number of March cards already on the table matters.
+          See <a href="#special">special moves</a>.
         </p>
       </div>
     </section>
@@ -216,8 +165,8 @@ export function ScoringRules() {
   return (
     <section id="scoring" className={styles.guideSection} aria-label="Scoring">
       <SectionHeading
-        title="Four ways to score"
-        description="A pair earns you cards. Enough cards of the same kind earn you points, even when they come from different months."
+        title="Scoring"
+        description="Those March cards matched by month. Once you take them, sort them by kind. A March bright goes with your other brights, and a March ribbon goes with your other ribbons. The game keeps count for you."
       />
       <div className={styles.scoreGrid}>
         <ScoreExample
@@ -271,8 +220,8 @@ export function ScoringRules() {
         </div>
         <p>
           The December rain bright lowers a three-bright set to 2 points. The September cup can
-          count as an animal or 2 pi units. Our engine chooses the category that yields the higher
-          base score (animal on a tie).
+          count as an animal or 2 pi units. The game picks whichever scores more for you. If the
+          scores tie, the cup counts as an animal.
         </p>
       </details>
     </section>
@@ -284,7 +233,7 @@ export function DecisionRules() {
     <section id="go-stop" className={styles.guideSection} aria-label="Go or Stop">
       <SectionHeading
         title="Go or Stop?"
-        description={`Your first target is ${modes.matgo.stopThreshold} in Matgo or ${modes.gostop.stopThreshold} in Go-Stop. If you see 2 / 3 beside your portrait, you’re one point away from choosing.`}
+        description={`In a three-player game, a score of 2 / 3 beside your portrait means you need one more point. Once you reach ${modes.gostop.stopThreshold} points (${modes.matgo.stopThreshold} in Matgo), you have a choice.`}
       />
       <div className={styles.decisionGrid}>
         <div className={styles.goChoice}>
@@ -301,14 +250,14 @@ export function DecisionRules() {
           <span lang="ko">스톱</span>
           <h3>Stop</h3>
           <p>
-            End the round and settle the score. Other players pay points based on your combinations,
-            Go calls and applicable multipliers.
+            You win the round. The other players pay you points for your sets, plus any bonuses from
+            earlier Go calls or penalties.
           </p>
           <small>On the final turn, only Stop is offered if eligible.</small>
         </div>
       </div>
       <p className={styles.decisionExample}>
-        <strong>Try a decision.</strong> Three brights without rain and the Godori birds give you{" "}
+        Suppose you have three brights without rain and all three Godori birds. That’s{" "}
         <strong>{exampleScore.total} points</strong>. Stop now to win. If you call Go, you need at
         least {exampleScore.total + 1} base points to get another choice. The Go bonus only counts
         when the round ends.
@@ -330,9 +279,9 @@ export function DecisionRules() {
           game, if only one loser called Go, that player pays both shares.
         </p>
         <p>
-          <strong>Try the math.</strong> Seven animals without Godori and 11 pi give you 5 points.
-          After three Goes, add 2 and double to 14. Seven animals double that to 28. An opponent
-          with 4 pi pays double again, bringing their share to 56.
+          <strong>Example.</strong> Seven animals without Godori and 11 pi give you 5 points. After
+          three Goes, add 2 and double to 14. Seven animals double that to 28. An opponent with 4 pi
+          pays double again, bringing their share to 56.
         </p>
       </details>
     </section>
@@ -340,21 +289,25 @@ export function DecisionRules() {
 }
 
 const specials = [
-  ["Jjok", "쪽", "Your hand card has no match, but the drawn card matches it. Capture the pair."],
+  [
+    "Jjok",
+    "쪽",
+    "There’s no March on the table. You play March, then draw March. You get the pair.",
+  ],
   [
     "Ppeok",
     "뻑",
-    "Your hand card matches one field card and the stock draw matches the same month. All three stay on the field as a stack.",
+    "There’s one March on the table. You play March, then draw another. Leave all three in a stack. Whoever plays the fourth takes them.",
   ],
   [
     "Ttadak",
     "따닥",
-    "Your hand and draw capture both matching field cards of that month. Take all four.",
+    "There are two March cards on the table. You play and draw the other two. Take all four.",
   ],
   [
     "Sweep",
     "싹쓸이",
-    "Capture the two different-month cards that were on the field and clear it in one ordinary turn.",
+    "Two cards from different months are left on the table. You pair one with your play and the other with your draw, clearing the table.",
   ],
   [
     "Stack capture",
@@ -383,7 +336,7 @@ export function AdvancedRules() {
     <section id="special" className={styles.guideSection} aria-label="Special moves and variants">
       <SectionHeading
         title="Special moves & house rules"
-        description="You do not need to memorize these before your first match. The game will offer eligible actions automatically."
+        description="When you play and draw the same month, you might pick up an extra card from each opponent or leave a stack for someone else. Here’s how to tell which happened."
       />
       <div className={styles.specialGrid}>
         {specials.map(([name, korean, description]) => (

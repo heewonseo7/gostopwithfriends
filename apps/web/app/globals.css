@@ -740,9 +740,9 @@ footer .muted {
 }
 
 /* Keep the table's clock and room menu on the same rail as the wordmark. */
-body:has(.room-summary-playing) {
-  background: linear-gradient(110deg, #0c3964, #134e7e 52%, #0a365f);
+.game-shell {
   min-height: 100svh;
+  isolation: isolate;
 }
 .game-shell:has(.room-summary-playing) {
   max-width: 1580px;
@@ -762,8 +762,9 @@ body:has(.room-summary-playing) {
 .table-brand {
   display: flex;
   align-items: center;
-  font: 700 27px/1 var(--font-editorial);
-  letter-spacing: -0.04em;
+  font: 400 26px/1 var(--font-logo);
+  color: var(--title-color);
+  letter-spacing: -0.02em;
   gap: 10px;
 }
 .table-brand span {
@@ -912,11 +913,18 @@ body:has(.room-summary-playing) {
 .room[data-phase="lobby"] .room-summary > button {
   width: 100%;
   border-radius: 10px;
+  min-height: 48px;
+  font-weight: 760;
+}
+.room[data-phase="lobby"] .room-summary > button:not(.secondary) {
+  color: var(--button-ink);
+  background: var(--button-face);
+  box-shadow: 0 3px var(--button-edge);
 }
 .room[data-phase="lobby"] .room-summary .players {
   padding: 12px 16px;
-  background: #e9f3fb;
-  color: #17466f;
+  background: color-mix(in srgb, var(--rail) 8%, white);
+  color: var(--rail);
   border-radius: 12px;
   list-style: none;
   margin: 0;
@@ -925,8 +933,32 @@ body:has(.room-summary-playing) {
   font-size: 14px;
 }
 .lobby-status {
-  color: #395167;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--label);
+  font-size: 15px;
+  font-weight: 600;
+}
+.lobby-status img {
+  flex: none;
+  transform-origin: bottom center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-status img {
+    animation: hello 0.62s ease-out;
+  }
+}
+@keyframes hello {
+  28% {
+    transform: translateY(-6px) rotate(-10deg);
+  }
+  62% {
+    transform: rotate(7deg);
+  }
+  85% {
+    transform: rotate(-3deg);
+  }
 }
 .room-summary .invite-code-row input {
   color: #193d5c;
@@ -1023,48 +1055,147 @@ button.sound-button:focus-visible {
     grid-area: 1/4;
   }
 }
-body:has(.lobby-shell),
-body:has(.room[data-phase="finished"]) {
-  background:
-    var(--felt-weave), radial-gradient(ellipse at 50% 32%, #378ccc 0, #2375b4 50%, #0e4c80 100%);
-  min-height: 100svh;
+.lobby-shell {
+  max-width: none;
+  padding: 16px clamp(16px, 4vw, 56px) 12px;
+  color: white;
+  background: var(--playing-surface);
+  position: relative;
+  isolation: isolate;
+  font-weight: 550;
 }
 .lobby-shell::before {
   content: "";
-  pointer-events: none;
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
-  mask-image: linear-gradient(90deg, black, transparent 26%, transparent 74%, black);
-  opacity: 0.12;
+  pointer-events: none;
+  z-index: -1;
   background:
-    radial-gradient(circle at center, transparent 32px, #b3e6ff 32.6px 33.5px, transparent 34px) 0
-      0/68px 68px,
-    radial-gradient(circle at center, transparent 32px, #b3e6ff 32.6px 33.5px, transparent 34px)
-      34px 34px/68px 68px;
+    repeating-linear-gradient(45deg, #ffe8b30f 0 1px, transparent 1.5px 20px),
+    repeating-linear-gradient(-45deg, #ffe8b30f 0 1px, transparent 1.5px 20px);
+  mask-image: linear-gradient(90deg, #000, transparent 35% 65%, #000);
 }
-
-.lobby-shell > :not(dialog) {
-  position: relative;
+.lobby-shell > header,
+.lobby-shell > footer {
+  width: min(100%, 1320px);
+  margin: 0 auto;
+  min-height: 48px;
 }
-@media (max-width: 650px) {
-  .lobby-shell::before {
-    opacity: 0.06;
+.lobby-shell > footer {
+  gap: 20px;
+  font-size: 12px;
+}
+.lobby-shell > footer button,
+.lobby-shell > footer .muted {
+  font-size: inherit;
+  font-weight: 500;
+  padding-inline: 0;
+}
+.lobby-shell > footer .muted {
+  opacity: 0.78;
+}
+.lobby-shell > footer button:focus-visible {
+  outline-color: white;
+}
+.lobby-shell .notice {
+  color: var(--ink);
+  margin: 10px auto;
+  max-width: 550px;
+}
+.lobby-shell:has([data-opening]) > header,
+.lobby-shell:has([data-opening]) > footer {
+  animation: menuFade 400ms 1.1s backwards;
+}
+@keyframes menuFade {
+  from {
+    opacity: 0;
   }
 }
-
+@media (prefers-reduced-motion: reduce) {
+  .lobby-shell:has([data-opening]) > header,
+  .lobby-shell:has([data-opening]) > footer {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .lobby-shell {
+    padding: 6px 16px;
+  }
+  .lobby-shell > header {
+    gap: 12px;
+  }
+  .lobby-shell > footer {
+    gap: 14px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 375px) {
+  .lobby-shell > footer .muted {
+    display: none;
+  }
+}
 main[data-cloth] {
-  --cloth-colors: #3c96d0 0, #2578b9 48%, #0c4a87 89%, #083c73 100%;
   --playing-surface:
-    repeating-linear-gradient(124deg, #d3f4ff08 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(56deg, #03224908 0 1px, transparent 1px 3px),
-    radial-gradient(ellipse at 50% 42%, var(--cloth-colors));
+    repeating-linear-gradient(124deg, #fff6df07 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(56deg, #081a340d 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 34%, var(--cloth-colors));
+  --button-ink: #fff9e6;
+  --button-face: linear-gradient(#e23e29, #bb281c);
+  --button-edge: #a52418;
 }
-main[data-cloth="pine"] {
-  --cloth-colors: #277d6b 0%, #16665b 50%, #073e40 100%;
+[data-cloth="pine"],
+[data-swatch="pine"],
+[data-cloth="night"],
+[data-swatch="night"] {
+  --font-logo: "Shrikhand", Georgia, serif;
+  --title-color: #ffedb8;
+  --title-shadow: #b7371d;
+  --outline: #311c21;
+  --label: #14392d;
+  --cloth-colors: #1d7258, #115546 68%, #093a34;
+  --rail: #0c4238;
 }
-main[data-cloth="night"] {
+[data-cloth="plum"],
+[data-swatch="plum"] {
+  --font-logo: "Bagel Fat One", ui-rounded, sans-serif;
+  --title-color: #ffc3ae;
+  --title-shadow: #bd3c4f;
+  --outline: #26142a;
+  --label: #421b32;
+  --cloth-colors: #7d405b, #512842 67%, #331b34;
+  --rail: #542341;
+}
+main[data-cloth="plum"] {
+  --button-ink: #521f37;
+  --button-face: linear-gradient(#ffbd9d, #f88e82);
+  --button-edge: #bd3c4f;
+}
+[data-cloth="blue"],
+[data-swatch="blue"] {
+  --font-logo: "Bungee", ui-rounded, sans-serif;
+  --title-color: #ffe370;
+  --title-shadow: #e34932;
+  --outline: #151e41;
+  --label: #182654;
+  --cloth-colors: #3459bd, #253e94 67%, #132153;
+  --rail: #1b3178;
+}
+main[data-cloth="blue"] {
+  --button-ink: #312239;
+  --button-face: linear-gradient(#ffda55, #ffb12e);
+  --button-edge: #ce461e;
+}
+[data-cloth="night"] {
+  --label: #17334e;
   --cloth-colors: #3c547b 0%, #233f64 54%, #101e3c 100%;
+  --rail: #142642;
+}
+.game-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--felt-weave), var(--rail);
 }
 @media (max-width: 420px) {
   .lobby-shell header {
@@ -1084,4 +1215,88 @@ main[data-cloth="night"] {
 }
 .table-help small {
   color: #60665e;
+}
+
+.game-shell details > summary {
+  list-style: none;
+}
+.game-shell summary::-webkit-details-marker {
+  display: none;
+}
+.game-shell details:not(.room-summary-playing .room-details) > summary::before {
+  content: "+" / "";
+  display: inline-block;
+  font-size: 1.15em;
+  width: 1.25em;
+}
+.game-shell details[open]:not(.room-summary-playing .room-details) > summary::before {
+  content: "−" / "";
+}
+
+/* Seasonal lobby. Keep all play controls on plain cloth. */
+main.lobby-shell[data-season] {
+  --scene-width: min(48vw, max(72svh, 430px));
+  --label: #173152;
+  --font-logo: "Shrikhand", Georgia, serif;
+  --title-color: #fff5da;
+  --title-shadow: #c43e22;
+  --outline: #16213e;
+  --button-ink: #fffaf0;
+  --button-face: linear-gradient(#e5412c, #c62e1f);
+  --button-edge: #8b2519;
+  --cloth-colors: #195899, var(--rail) 76%;
+  background: var(--playing-surface);
+  padding: 14px clamp(20px, 4vw, 60px) 12px calc(var(--scene-width) + clamp(20px, 4vw, 60px));
+  min-height: max(100svh, 648px);
+}
+.lobby-shell[data-season] > header {
+  max-width: 650px;
+}
+.lobby-shell[data-season]::before {
+  left: var(--scene-width);
+}
+@media (max-width: 839px) {
+  main.lobby-shell[data-season] {
+    --scene-width: min(100vw, 572px);
+    background: var(--rail);
+    min-height: 100svh;
+    padding: calc(var(--scene-width) * 0.704) 18px 8px;
+  }
+  .lobby-shell[data-season] > header {
+    order: 2;
+    z-index: 1;
+    justify-content: center;
+    gap: 22px;
+    margin: 0 auto;
+    max-width: 100%;
+    text-shadow: 0 1px 2px #041c3e66;
+  }
+  .lobby-shell[data-season] > header a {
+    margin: 0;
+  }
+  .lobby-shell[data-season] > header button.sound-button {
+    position: absolute;
+    top: 12px;
+    right: calc((100% - var(--scene-width)) / 2 + 12px);
+    background: #0a2647e8;
+    border: 0;
+    height: 41px;
+    width: 41px;
+    z-index: 2;
+  }
+  .lobby-shell[data-season] > footer {
+    position: relative;
+    order: 3;
+    min-height: 36px;
+    gap: 13px;
+    text-shadow: 0 1px 3px #071c45;
+    font-size: 11px;
+  }
+  .lobby-shell[data-season] .notice {
+    position: relative;
+    z-index: 1;
+  }
+  .lobby-shell[data-season]::before {
+    display: none;
+  }
 }

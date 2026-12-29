@@ -4,6 +4,7 @@ import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { getCard, isBonusCard } from "../../../packages/engine/src/cards.ts";
 import { artworkUrl, CARD_ARTWORK_ASPECT, CARD_BACK_ID } from "../lib/artwork.ts";
+import { seasonPortrait, type Season } from "../lib/seasons.ts";
 import type { ArtworkManifest } from "../lib/artwork.ts";
 
 const ArtworkContext = createContext<ArtworkManifest>({});
@@ -18,7 +19,7 @@ export function ArtworkProvider({
   return <ArtworkContext.Provider value={manifest}>{children}</ArtworkContext.Provider>;
 }
 
-// Public table portraits are fixed crops of the deck, independent of a deal.
+// Portraits always use fixed public assets, independent of the actual hand.
 const portraits = {
   crane: "hwatu-01-1",
   deer: "hwatu-10-1",
@@ -26,8 +27,29 @@ const portraits = {
   bird: "hwatu-02-1",
   maple: "hwatu-10-3",
 };
-export function SeatPortrait({ motif }: { motif: keyof typeof portraits }) {
-  const src = artworkUrl(portraits[motif], useContext(ArtworkContext));
+export const characters = {
+  warbler: "/assets/characters/warbler.svg",
+  chick: "/assets/characters/crane.svg",
+  fawn: "/assets/characters/fawn.svg",
+};
+
+type Portrait = keyof typeof portraits | keyof typeof characters;
+export function SeatPortrait({ motif, cheer }: { motif: Portrait | Season; cheer?: boolean }) {
+  const manifest = useContext(ArtworkContext);
+  if (motif === "spring" || motif === "summer" || motif === "autumn") {
+    return (
+      <span
+        className="seat-portrait"
+        data-motif={motif}
+        style={seasonPortrait(motif)}
+        aria-hidden="true"
+      />
+    );
+  }
+  const src =
+    motif === "warbler" || motif === "chick" || motif === "fawn"
+      ? characters[motif] + (cheer ? "#cheer" : "")
+      : artworkUrl(portraits[motif], manifest);
   return (
     <span
       className="seat-portrait"

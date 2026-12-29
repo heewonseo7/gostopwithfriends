@@ -1,4 +1,4 @@
-/* Billiard-blue felt tabletop with vermilion and cool-white interaction highlights. */
+/* Shared table surfaces and controls. */
 :root {
   --page-bg: #2b76b6;
   --table-bg: #2c77b7;
@@ -16,7 +16,7 @@
   --red-hover: #983326;
   --line: #deddd3;
   --surface: #fffefa;
-  --crane-seal: #ca110a url("/assets/crane.webp") center / cover no-repeat;
+  --crane-seal: #ca110a url("/assets/cards/hwatu-01-1.svg") center 22% / 116% auto no-repeat;
   --seal-edge: inset 0 1px 0 #fff5dc99, 0 2px 0 #801c15, 0 4px 5px #052a5144;
   --card-face: #fffdfa;
   --highlight: #e4f1fc;
@@ -27,7 +27,8 @@
   --focus: #255b88;
   --font-editorial: Georgia, "Times New Roman", serif;
   --font-display: ui-rounded, "Avenir Next", system-ui, sans-serif;
-  --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-ui:
+    "Figtree Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-korean: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
   --radius-sm: 8px;

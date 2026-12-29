@@ -39,9 +39,11 @@ export function PlayerSeat({
   const motif =
     bot >= 0
       ? bot === 0
-        ? "crane"
-        : "deer"
-      : ((["blossom", "bird", "maple"] as const)[view.config.players.indexOf(id)] ?? "blossom");
+        ? "chick"
+        : "fawn"
+      : self
+        ? "warbler"
+        : ((["blossom", "bird", "maple"] as const)[view.config.players.indexOf(id)] ?? "blossom");
   const reaction = seatReaction(feedback, id, bot >= 0);
   const disconnected = room.disconnected.includes(id);
   return (
@@ -63,7 +65,10 @@ export function PlayerSeat({
             data-reaction={reaction?.kind}
             aria-hidden="true"
           >
-            <SeatPortrait motif={self && localPortrait ? localPortrait : motif} />
+            <SeatPortrait
+              motif={self && localPortrait ? localPortrait : motif}
+              cheer={reaction?.kind === "cheer"}
+            />
             {reaction?.label && <span className={styles.reaction}>{reaction.label}</span>}
           </span>
           <div className={styles["seat-name"]}>

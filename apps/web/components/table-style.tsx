@@ -5,10 +5,15 @@ import { getCard } from "../../../packages/engine/src/cards.ts";
 import { soundLevels, type SoundLevel } from "../lib/table-sound.ts";
 import type { GameSession } from "../hooks/use-game-session.ts";
 import { SeatPortrait, CardArtwork, HwatuArtwork } from "./artwork.tsx";
+import { environments, readSeason, type Season } from "../lib/seasons.ts";
 import styles from "./table-style.module.css";
 
-const cloths = { blue: "Pool blue", pine: "Pine green", night: "Midnight" };
+const cloths = { pine: "Pine", blue: "Blue", plum: "Plum", night: "Midnight" };
+const defaultCloth = "blue";
 const portraits = {
+  warbler: "February warbler",
+  chick: "January crane",
+  fawn: "October fawn",
   blossom: "Cherry blossom",
   bird: "Warbler",
   maple: "Maple",
@@ -17,26 +22,31 @@ const portraits = {
 };
 type Cloth = keyof typeof cloths;
 type Portrait = keyof typeof portraits;
-export const LocalSeat = createContext<{ portrait: Portrait | null; open: () => void } | null>(
-  null,
-);
+export const LocalSeat = createContext<{
+  portrait: Portrait | Season | null;
+  open: () => void;
+} | null>(null);
 
 export function readLook(
   color: string | null,
   face: string | null,
 ): { cloth: Cloth; portrait: Portrait | null } {
   return {
-    cloth: color && Object.hasOwn(cloths, color) ? (color as Cloth) : "blue",
+    cloth: color && Object.hasOwn(cloths, color) ? (color as Cloth) : defaultCloth,
     portrait: face && Object.hasOwn(portraits, face) ? (face as Portrait) : null,
   };
 }
 
 export function useTableStyle() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [cloth, setCloth] = useState<Cloth>("blue");
+  const [cloth, setCloth] = useState<Cloth>(defaultCloth);
+  const [season, setSeason] = useState<Season | "classic">("spring");
+  const [motion, setMotion] = useState(true);
   const [portrait, setPortrait] = useState<Portrait | null>(null);
   useEffect(() => {
     try {
+      setSeason(readSeason(localStorage.getItem("gostop.season")));
+      setMotion(localStorage.getItem("gostop.sceneryMotion") !== "off");
       const color = localStorage.getItem("gostop.cloth");
       const face = localStorage.getItem("gostop.portrait");
       const saved = readLook(color, face);
@@ -46,6 +56,16 @@ export function useTableStyle() {
       /* Storage is optional. */
     }
   }, []);
+  function choose(next: Season | "classic", animate = motion) {
+    setSeason(next);
+    setMotion(animate);
+    try {
+      localStorage.setItem("gostop.season", next);
+      localStorage.setItem("gostop.sceneryMotion", animate ? "on" : "off");
+    } catch {
+      // Preferences can still be previewed in this tab.
+    }
+  }
   function change(color: Cloth, face: Portrait | null) {
     setCloth(color);
     setPortrait(face);
@@ -57,7 +77,17 @@ export function useTableStyle() {
       /* This tab still remembers the choice. */
     }
   }
-  return { cloth, portrait, change, dialog, open: () => dialog.current?.showModal() };
+  return {
+    cloth,
+    portrait,
+    activePortrait: portrait ?? (season === "classic" ? null : season),
+    change,
+    season,
+    motion,
+    choose,
+    dialog,
+    open: () => dialog.current?.showModal(),
+  };
 }
 
 export function AccountLook() {
@@ -109,7 +139,7 @@ export function TableStylePicker({
           aria-describedby="card-example"
         >
           <span aria-hidden="true" className={styles.seat}>
-            <SeatPortrait motif={style.portrait ?? "blossom"} />
+            <SeatPortrait motif={style.activePortrait ?? "warbler"} />
             <span>You</span>
           </span>
           <span aria-hidden="true" className={styles.hand}>
@@ -127,9 +157,16 @@ export function TableStylePicker({
         {unavailable && <p role="status">Sound isn’t ready. Try again in a moment.</p>}
         <fieldset>
           <legend>
-            Your portrait <span>{style.portrait ? portraits[style.portrait] : "Seat default"}</span>
+            Your portrait{" "}
+            <span>
+              {style.portrait
+                ? portraits[style.portrait]
+                : style.season === "classic"
+                  ? "Seat default"
+                  : environments[style.season].companion}
+            </span>
           </legend>
-          <div className={styles.row}>
+          <div className={styles.portraits}>
             <label>
               <input
                 type="radio"
@@ -155,7 +192,29 @@ export function TableStylePicker({
           </div>
         </fieldset>
         <fieldset>
-          <legend>Table cloth</legend>
+          <legend>Lobby scenery</legend>
+          <div className={styles.settings}>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={style.season !== "classic"}
+                onChange={(e) => style.choose(e.target.checked ? "spring" : "classic")}
+              />
+              Seasonal art
+            </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={style.motion}
+                disabled={style.season === "classic"}
+                onChange={(e) => style.choose(style.season, e.target.checked)}
+              />
+              Motion
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{style.season === "classic" ? "Lobby & table" : "Card table"}</legend>
           <div className={styles.row}>
             {(Object.keys(cloths) as Cloth[]).map((color) => (
               <label key={color}>
@@ -166,6 +225,7 @@ export function TableStylePicker({
                   onChange={() => style.change(color, style.portrait)}
                 />
                 <span data-swatch={color} className={styles.swatch}>
+                  <b aria-hidden="true">Go</b>
                   {cloths[color]}
                 </span>
               </label>
@@ -192,7 +252,14 @@ export function TableStylePicker({
           </div>
         </fieldset>
         <div className={styles.controls}>
-          <button type="button" className="secondary" onClick={() => style.change("blue", null)}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              style.change(defaultCloth, null);
+              style.choose("spring", true);
+            }}
+          >
             Reset look
           </button>
           <button

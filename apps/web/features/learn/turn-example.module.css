@@ -48,7 +48,7 @@
   width: var(--piece-width);
   inset: 0 auto auto 0;
   transform: translate(calc(var(--x) - 50%), calc(var(--y) - 50%));
-  transition: transform 360ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  transition: transform 430ms cubic-bezier(0.2, 0.75, 0.25, 1);
   filter: drop-shadow(0 3px 3px #102e5145);
 }
 .piece[data-position="hand"],

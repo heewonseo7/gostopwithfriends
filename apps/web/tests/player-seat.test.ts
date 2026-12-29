@@ -129,6 +129,19 @@ it.each(["matgo", "gostop"] as const)(
   },
 );
 
+it("uses the three public characters for practice seats even without a deck manifest", () => {
+  const { room } = fixture("gostop");
+  const practice = { ...room, botPlayers: ["a", "c"] };
+  for (const [id, asset] of [
+    ["a", "crane"],
+    ["b", "warbler"],
+    ["c", "fawn"],
+  ] as const) {
+    const html = renderToStaticMarkup(createElement(PlayerSeat, { room: practice, id }));
+    expect(html).toContain("/assets/characters/" + asset + ".svg");
+  }
+});
+
 it("applies a preset only to this player's seat and keeps the same anonymous backs", () => {
   const { room } = fixture("gostop");
   for (const id of room.players) {
@@ -139,5 +152,20 @@ it("applies a preset only to this player's seat and keeps the same anonymous bac
     );
     if (id === room.self) expect(customized).toContain('data-motif="deer"');
     else expect(customized).toBe(original);
+  }
+});
+
+it("uses the seasonal illustration only on the local seat", () => {
+  const { room } = fixture("gostop");
+  for (const id of room.players) {
+    const html = renderToStaticMarkup(
+      createElement(
+        LocalSeat.Provider,
+        { value: { portrait: "autumn", open: () => {} } },
+        createElement(PlayerSeat, { id, room }),
+      ),
+    );
+    expect(html.includes("seasons.png")).toBe(id === room.self);
+    expect(html.includes('data-motif="autumn"')).toBe(id === room.self);
   }
 });

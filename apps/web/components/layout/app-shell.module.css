@@ -26,7 +26,31 @@
   color: var(--on-dark);
   font-size: 14px;
   font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
   text-underline-offset: 4px;
+}
+.learn-link:hover,
+.account-link:hover {
+  text-decoration: underline;
+}
+.learn-link:focus-visible,
+.account-link:focus-visible,
+.credits:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .learn-link,
+  .account-link {
+    font-size: 13px;
+  }
+  .learn-link svg {
+    display: none;
+  }
 }
 .account-link {
   margin-left: auto;
@@ -56,8 +80,9 @@
 .credits {
   color: var(--on-dark-muted);
   font-size: 12px;
-  text-underline-offset: 3px;
+  text-decoration: none;
 }
 .credits:hover {
   color: var(--on-dark);
+  text-decoration: underline;
 }

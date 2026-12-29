@@ -6,7 +6,7 @@ import type { RoomSettings } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { AccountPanel } from "../../components/account-panel.tsx";
 import { Button } from "../../components/ui/button.tsx";
-import { CardArtwork } from "../../components/artwork.tsx";
+import { OpeningDeal, useOpeningDeal } from "./opening-deal.tsx";
 import styles from "./lobby.module.css";
 
 export function useLobbyForm() {
@@ -39,28 +39,12 @@ export function LobbyScreen({
 }) {
   const { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode } = form;
   const inviteCode = normalizeRoomCode(code);
+  const { opening, replay } = useOpeningDeal(!!queue);
   return (
-    <div className={styles.lobby}>
-      <section className={styles.intro} aria-labelledby="game-title">
-        <div className={styles["hero-art"]} aria-hidden="true">
-          <div className={styles["hero-sun"]} />
-          <div className={[styles["hero-card"], styles["hero-card-left"]].join(" ")}>
-            <CardArtwork id="hwatu-03-1" label="Cherry and curtain" />
-          </div>
-          <div className={[styles["hero-card"], styles["hero-card-right"]].join(" ")}>
-            <CardArtwork id="hwatu-10-1" label="Maple and deer" />
-          </div>
-          <div className={styles.emblem} />
-        </div>
-        <span className={styles.korean} lang="ko">
-          고스톱
-        </span>
-        <h1 id="game-title">Go-Stop</h1>
-        <p>The Korean flower-card game.</p>
-      </section>
+    <div className={styles.lobby} data-opening={opening || undefined}>
+      <OpeningDeal replay={replay} />
       {queue ? (
         <section className={styles.search} aria-label="Matchmaking">
-          <span className={styles.searchDot} aria-hidden="true" />
           <h2 role="status">
             Finding {queue === "matgo" ? "a Matgo opponent" : "Go-Stop players"}…
           </h2>
@@ -117,6 +101,7 @@ export function LobbyScreen({
             </fieldset>
             <Button
               type="button"
+              aria-describedby="quick-rules"
               className={styles.quick}
               fullWidth
               disabled={busy}
@@ -124,9 +109,11 @@ export function LobbyScreen({
             >
               Quick play
             </Button>
-            <p className={styles.quickHint}>Play online · One round · No bonus cards</p>
+            <p id="quick-rules" className={styles.quickHint}>
+              One round online, no bonus cards
+            </p>
             <div className={styles.choices}>
-              <Button type="submit" className={styles.create} fullWidth disabled={busy}>
+              <Button type="submit" variant="secondary" fullWidth disabled={busy}>
                 Create room
               </Button>
               <Button type="submit" value="practice" variant="secondary" fullWidth disabled={busy}>
@@ -134,7 +121,19 @@ export function LobbyScreen({
               </Button>
             </div>
             <details className={styles.settings}>
-              <summary>Room &amp; practice settings</summary>
+              <summary>
+                <span>Room &amp; practice</span>
+                <span>
+                  {rounds === 1
+                    ? "1 round"
+                    : rounds >= 2 && rounds <= 100
+                      ? rounds + " rounds"
+                      : "Set rounds"}
+                  {bonuses ? " with bonuses" : ""}
+                </span>
+                <span className={styles.edit}>Edit</span>
+                <span className={styles.close}>Done</span>
+              </summary>
               <div className={styles["game-options"]}>
                 <label>
                   Rounds
@@ -143,7 +142,7 @@ export function LobbyScreen({
                     min={1}
                     max={100}
                     required
-                    value={rounds}
+                    value={rounds || ""}
                     onChange={(e) => setRounds(e.target.valueAsNumber || 0)}
                     onInvalid={(e) => {
                       const details = e.currentTarget.closest("details");
@@ -162,9 +161,7 @@ export function LobbyScreen({
               </div>
             </details>
           </form>
-          <div className={styles.divider}>
-            <span>or</span>
-          </div>
+
           <form
             className={styles.join}
             onSubmit={(event) => {
@@ -173,7 +170,7 @@ export function LobbyScreen({
             }}
           >
             <label>
-              Room code
+              <span>Room code</span>
               <input
                 value={code}
                 onChange={(e) =>
@@ -185,7 +182,7 @@ export function LobbyScreen({
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder="ABCDEF"
+                placeholder="Room code"
                 className={styles.code}
               />
             </label>
@@ -193,13 +190,11 @@ export function LobbyScreen({
               Join room
             </Button>
           </form>
-          <p className={styles.privacy}>
-            After a match, players can verify the shuffle and review all hands.
-          </p>
+          <p className={styles.privacy}>Players can review every hand after the match.</p>
         </section>
       )}
       <details className={styles["account-drawer"]} id="account">
-        <summary>Sign in / create account</summary>
+        <summary>Close account</summary>
         <AccountPanel />
       </details>
     </div>

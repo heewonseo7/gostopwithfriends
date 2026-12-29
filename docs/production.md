@@ -1,8 +1,8 @@
 # Production readiness
 
-This branch is a points-only multiplayer candidate. It is not a production
-deployment. Keep client and server on the same release; the protocol includes
-public matchmaking and optional account entry envelopes.
+The points-only game runs on [Netlify](../NETLIFY.md). Pushes to `main` release
+the client and multiplayer server together. Review the checks below before
+merging changes that affect gameplay, authentication or persistence.
 
 ## Local release checks
 

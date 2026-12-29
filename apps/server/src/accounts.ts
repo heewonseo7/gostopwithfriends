@@ -60,10 +60,11 @@ export function createAccountServices(
     "Content-Type": "application/json",
     Prefer: "resolution=ignore-duplicates,return=minimal",
   };
-  const pending: MatchResultRow[] = [];
+  const pending: MatchResultRow[][] = [];
+  let queuedRows = 0;
   let worker: Promise<void> | null = null;
 
-  async function write(row: MatchResultRow) {
+  async function write(rows: MatchResultRow[]) {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const response = await fetcher(
@@ -71,7 +72,7 @@ export function createAccountServices(
           {
             method: "POST",
             headers: serviceHeaders,
-            body: JSON.stringify(row),
+            body: JSON.stringify(rows),
             redirect: "error",
             signal: AbortSignal.timeout(4000),
           },
@@ -87,7 +88,9 @@ export function createAccountServices(
   }
   async function drain() {
     while (pending.length) {
-      await write(pending.shift()!);
+      const batch = pending.shift()!;
+      queuedRows -= batch.length;
+      await write(batch);
     }
   }
   function start() {
@@ -116,15 +119,13 @@ export function createAccountServices(
       }
     },
     record(rows) {
-      // No network I/O or waiting on the room's synchronous game transitions.
-      for (const row of rows) {
-        if (pending.length >= 1000) {
-          report();
-          break;
-        }
-        pending.push({ ...row });
-      }
-      if (pending.length) start();
+      // Admit a complete match or none of it. Retry that match as a single
+      // idempotent PostgREST insert without blocking any gameplay commands.
+      if (!rows.length) return;
+      if (queuedRows + rows.length > 1000) return report();
+      pending.push(rows.map((row) => ({ ...row })));
+      queuedRows += rows.length;
+      start();
     },
     async flush() {
       while (worker) await worker;

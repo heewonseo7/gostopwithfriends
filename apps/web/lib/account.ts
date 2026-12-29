@@ -131,15 +131,13 @@ export function createAccountClient(config: AccountConfig, fetcher?: typeof fetc
     if (!Number.isSafeInteger(offset) || offset < 0) throw new Error("Invalid history offset.");
     const result = await profileClient(session.access_token)
       .from("match_results")
-      .select("match_id,mode,outcome,points,rounds_completed,termination,ended_at", {
-        count: "exact",
-      })
+      .select("match_id,mode,outcome,points,rounds_completed,termination,ended_at")
       .eq("player_id", session.user.id)
       .order("ended_at", { ascending: false })
-      .order("match_id", { ascending: false })
+      .order("match_id", { ascending: true })
       .range(offset, offset + 9);
     if (result.error) throw result.error;
-    return { rows: result.data as MatchResult[], count: result.count ?? 0 };
+    return result.data as MatchResult[];
   }
 
   async function statistics(session: SessionIdentity): Promise<MatchStatistics> {

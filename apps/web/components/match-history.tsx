@@ -20,8 +20,8 @@ export function MatchHistory({ client, session }: { client: AccountClient; sessi
     let active = true;
     setState({ kind: "loading" });
     Promise.all([client.statistics(session), client.history(session, offset)]).then(
-      ([stats, result]) => {
-        if (active) setState({ kind: "ready", stats, ...result });
+      ([stats, rows]) => {
+        if (active) setState({ kind: "ready", stats, rows, count: stats.matches });
       },
       () => {
         if (active) setState({ kind: "error" });

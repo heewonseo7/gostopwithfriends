@@ -142,7 +142,7 @@ account cannot occupy two seats in one room or multiple public queue entries. To
 before entering a new room. A failed account verification leaves the room
 unchanged; sign out to use the anonymous flow if the provider is unavailable.
 
-When the game finishes or is forfeited, the server emits one immutable result
+When an all-human game finishes or is forfeited, the server emits one immutable result
 per registered participant, derived only from the engine standings and terminal
 outcome. Forfeits record the points of completed rounds only; shared highest
 scores in a completed match count as ties. Failed shuffle/engine/disconnect
@@ -150,6 +150,10 @@ sessions are not match results. Guest participants are never inserted. History
 is private; only the owner has SELECT privileges under RLS. No authenticated
 browser can insert, update, or delete results. Statistics aggregate all of the
 owner's rows on the database, not just the currently visible history page.
+
+Practice games are excluded even when a signed-in host invites a bot to a private room. Each completed human match queues all registered seats together and sends one [bulk insert](https://docs.postgrest.org/en/stable/references/api/tables_views.html#bulk-insert). The in-memory queue admits all seats or drops the batch and reports an error if the 1,000-row backlog would be exceeded. The match and player key makes retries idempotent. A server restart can lose pending writes.
+
+History pages request ten items in the same order as the existing player/time index. The statistics aggregate already provides a total, so paging does not request a second exact count. The page and totals can differ briefly if another match completes during the two reads. Refresh reconciles them.
 
 ### Server configuration (local)
 

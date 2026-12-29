@@ -51,6 +51,19 @@ describe("server account service", () => {
       ).resolves.toBeNull();
     }
   });
+  it("batches all seats of each match in one request and isolates unrelated matches", async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    const service = createAccountServices(config, fetcher);
+    const second = { ...row, player_id: "33333333-3333-4333-8333-333333333333" };
+    const next = { ...row, match_id: "44444444-4444-4444-8444-444444444444" };
+    service.record([row, second]);
+    service.record([next]);
+    await service.flush();
+    expect(fetcher.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
+      [row, second],
+      [next],
+    ]);
+  });
   it("writes immutable server rows with server-only key and retries transient failures", async () => {
     let attempts = 0;
     const fetcher = vi.fn<typeof fetch>(async (input, init) => {
@@ -59,7 +72,7 @@ describe("server account service", () => {
       expect(url.searchParams.get("on_conflict")).toBe("match_id,player_id");
       expect(new Headers(init?.headers).get("apikey")).toBe(config.serviceKey);
       expect(new Headers(init?.headers).get("prefer")).toContain("ignore-duplicates");
-      expect(JSON.parse(String(init?.body))).toEqual(row);
+      expect(JSON.parse(String(init?.body))).toEqual([row]);
       return new Response(null, { status: ++attempts === 1 ? 503 : 201 });
     });
     const error = vi.fn();

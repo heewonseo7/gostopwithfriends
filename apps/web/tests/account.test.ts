@@ -143,13 +143,15 @@ it("loads only the initiating account's paginated history and full statistics", 
     expect(url.pathname).toBe("/rest/v1/match_results");
     expect(url.searchParams.get("player_id")).toBe("eq." + user.id);
     expect(url.searchParams.get("offset")).toBe("10");
+    expect(url.searchParams.get("order")).toBe("ended_at.desc,match_id.asc");
+    expect(new Headers(init?.headers).get("prefer") ?? "").not.toContain("count=exact");
     expect(url.searchParams.get("limit")).toBe("10");
     return new Response(JSON.stringify([]), {
       headers: { "Content-Type": "application/json", "Content-Range": "10-11/12" },
     });
   });
   const account = createAccountClient(config, fetcher);
-  await expect(account.history(session, 10)).resolves.toEqual({ rows: [], count: 12 });
+  await expect(account.history(session, 10)).resolves.toEqual([]);
   await expect(account.statistics(session)).resolves.toEqual({
     matches: 12,
     wins: 4,

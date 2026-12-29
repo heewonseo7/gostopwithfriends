@@ -214,3 +214,19 @@
     transform: none;
   }
 }
+
+/* Keep portrait crops identical in the picker and at the table. */
+[data-motif="deer"] {
+  --portrait-position: 38% 48%;
+  --portrait-size: 141%;
+}
+[data-motif="crane"] {
+  --portrait-position: 26% 18%;
+  --portrait-size: 135%;
+}
+[data-motif="bird"] {
+  --portrait-position: 40% 34%;
+}
+[data-motif="maple"] {
+  --portrait-position: 58% 45%;
+}

@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TableMoment } from "../features/game/table-moment.tsx";
-import { tableCues, samples } from "../lib/table-sound.ts";
+import { tableCues, samples, previewSlap, cueGain } from "../lib/table-sound.ts";
 import { seatReaction, tableMoment } from "../lib/table-moments.ts";
 import { specialLabels, type TurnFeedback } from "../lib/turn-feedback.ts";
 
@@ -31,6 +31,18 @@ const pending = {
   captures: [{ player: "a", cards: ["hwatu-02-1", "hwatu-02-3"] }],
 };
 describe("card sounds", () => {
+  it("attenuates the same preview, deal and capture samples without changing timing", () => {
+    const captured = { ...play, captures: pending.captures };
+    const hit = tableCues(captured, null)[0]!;
+    expect({ ...hit, delay: 0 }).toEqual(previewSlap);
+    for (const cue of [previewSlap, ...tableCues(captured, null), ...tableCues(null, "deal")]) {
+      const before = { ...cue };
+      expect(cueGain("off", cue)).toBe(0);
+      expect(cueGain("soft", cue)).toBeCloseTo(cue.level * 0.35);
+      expect(cueGain("full", cue)).toBe(cue.level);
+      expect(cue).toEqual(before);
+    }
+  });
   it("keeps the five samples within the local mono WAV", () => {
     const data = readFileSync(new URL("../public/assets/audio/hwatu.wav", import.meta.url));
     expect(data.toString("ascii", 8, 12)).toBe("WAVE");

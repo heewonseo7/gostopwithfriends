@@ -1053,6 +1053,13 @@ body:has(.room[data-phase="finished"]) {
   }
 }
 
+main[data-cloth] {
+  --cloth-colors: #3c96d0 0, #2578b9 48%, #0c4a87 89%, #083c73 100%;
+  --playing-surface:
+    repeating-linear-gradient(124deg, #d3f4ff08 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(56deg, #03224908 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 42%, var(--cloth-colors));
+}
 main[data-cloth="pine"] {
   --cloth-colors: #277d6b 0%, #16665b 50%, #073e40 100%;
 }

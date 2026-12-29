@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
+import { readLook, AccountLook, LocalSeat } from "../components/table-style.tsx";
 import { AppShell } from "../components/layout/app-shell.tsx";
 import { LobbyScreen } from "../features/lobby/lobby-screen.tsx";
 import { RoomScreen } from "../features/room/room-screen.tsx";
@@ -35,7 +36,13 @@ function session(room: RoomSnapshot | null, busy = false): GameSession {
     state: { ...initialClientState, connection: busy ? "recovering" : "connected", room },
     feedback: null,
     dealId: null,
-    sound: { enabled: true, toggle: () => {} },
+    sound: {
+      enabled: true,
+      level: "full",
+      toggle: () => {},
+      select: () => {},
+      preview: () => true,
+    },
     busy,
     send: () => false,
     configurationError: "",
@@ -148,5 +155,42 @@ describe("frontend screens", () => {
       /<button[^>]*disabled=""[^>]*>Start match/,
     );
     expect(roomMarkup({ ...fullRoom, self: "guest" })).not.toContain("Start match");
+  });
+});
+
+describe("personal table settings", () => {
+  it("restores only known preset names", () => {
+    expect(readLook("pine", "crane")).toEqual({ cloth: "pine", portrait: "crane" });
+    for (const invalid of ["constructor", "__proto__", "toString", "url(example)", null]) {
+      expect(readLook(invalid, invalid)).toEqual({ cloth: "blue", portrait: null });
+    }
+    expect(readLook("night", "invalid")).toEqual({ cloth: "night", portrait: null });
+  });
+  it("offers one keyboard-selectable default for each guest preference", () => {
+    const picker = lobby(false).split("<dialog")[1]!.split("</dialog>")[0]!;
+    for (const [name, count] of [
+      ["portrait", 6],
+      ["cloth", 3],
+      ["volume", 3],
+    ] as const) {
+      const choices = (picker.match(/<input[^>]*>/g) ?? []).filter((tag) =>
+        tag.includes('name="' + name + '"'),
+      );
+      expect(choices).toHaveLength(count);
+      expect(choices.filter((tag) => tag.includes("checked"))).toHaveLength(1);
+    }
+    expect(picker).toContain("Try a card");
+    expect(picker).not.toContain("data-card-id");
+  });
+  it("shows the same local preset in the signed-in shortcut without requiring profile data", () => {
+    const shortcut = renderToStaticMarkup(
+      createElement(
+        LocalSeat.Provider,
+        { value: { portrait: "bird", open: () => {} } },
+        createElement(AccountLook),
+      ),
+    );
+    expect(shortcut).toContain('data-motif="bird"');
+    expect(shortcut).toContain('aria-haspopup="dialog"');
   });
 });

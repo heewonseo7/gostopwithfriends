@@ -16,7 +16,9 @@
   background: #fffaf0;
   color: var(--ink);
   padding: clamp(16px, 4vw, 28px);
-  width: min(94vw, 426px);
+  width: min(94vw, 430px);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
   border-radius: 20px;
   border: 0;
   box-shadow: 0 20px 68px #001c3999;
@@ -35,7 +37,8 @@
 }
 .dialog fieldset {
   border: none;
-  margin: 24px 0;
+  margin: 18px 0;
+  min-width: 0;
   padding: 0;
 }
 .dialog legend {
@@ -48,7 +51,7 @@
 .controls {
   display: flex;
   align-items: center;
-  gap: clamp(7px, 2.5vw, 15px);
+  gap: clamp(8px, 2.6vw, 13px);
 }
 .row label {
   cursor: pointer;
@@ -64,38 +67,131 @@
   cursor: pointer;
   width: 100%;
   height: 100%;
+  min-height: 0;
+  padding: 0;
+  z-index: 1;
 }
-.row :global(.seat-portrait) {
-  display: block;
+
+.dialog legend span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.dialog :global(.seat-portrait),
+.accountLook :global(.seat-portrait),
+.auto {
+  display: grid;
+  place-items: center;
   width: 100%;
   aspect-ratio: 1;
   box-shadow: 0 2px 3px #452f2030;
-  border: 2px solid #f7d6a5;
+  border: 2px solid #fffaf0;
   border-radius: 50%;
-  background: #c02a21 center 27%/130% auto no-repeat;
+  background: var(--red) var(--portrait-position, center 27%) / var(--portrait-size, 125%) auto
+    no-repeat;
   color: white;
-  text-align: center;
 }
-.row :global([data-motif="deer"]) {
-  background-position: 38% 48%;
+.auto {
+  color: var(--ink);
+  font-size: 12px;
+  background: #e4edf4;
 }
-.row :global([data-motif="crane"]) {
-  background-position: 26% 18%;
+.accountLook {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--focus);
+  background: transparent;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.row :global([data-motif="maple"]) {
-  background-position: 58% 45%;
+.accountLook :global(.seat-portrait) {
+  width: 42px;
 }
+.preview {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  margin: 16px 0 0;
+  background: var(--playing-surface);
+  box-shadow: inset 0 2px 12px #00234478;
+  outline: 1px solid #ecfcff70;
+  outline-offset: -6px;
+  font-size: 13px;
+}
+.preview:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.seat {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  text-shadow: 0 1px 3px #052441;
+}
+.seat :global(.seat-portrait) {
+  width: 44px;
+}
+.hand {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+}
+.hand > span {
+  width: 38px;
+  box-shadow:
+    0 2px 0 #9e231c,
+    0 5px 6px #05204477;
+  border-radius: 4px;
+  transform: rotate(-14deg);
+}
+.hand > span:nth-child(2) {
+  margin: 0 -16px;
+  transform: translateY(-4px);
+}
+.hand .played {
+  display: block;
+  transform: rotate(13deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hand .played {
+    animation: land 170ms ease-out;
+  }
+}
+@keyframes land {
+  from {
+    transform: translate(12px, -10px) rotate(20deg) scale(1.12);
+  }
+}
+.try {
+  border-radius: 10px;
+  padding: 9px 10px;
+  color: #fff;
+  background: #05254499;
+}
+.level,
 .swatch {
   display: grid;
   place-items: center;
   text-align: center;
   font-weight: 650;
-  min-height: 64px;
+  min-height: 44px;
   border-radius: 11px;
   background: var(--felt-weave), #2378b3;
   color: white;
   font-size: 13px;
   padding: 4px;
+}
+.level {
+  background: #e4edf4;
+  color: var(--ink);
+}
+.row input:checked + .level {
+  background: #f6e3dd;
+  color: var(--red-hover);
 }
 .swatch[data-swatch="pine"] {
   background-color: #196554;
@@ -105,11 +201,12 @@
 }
 .row input:checked + span {
   outline: 3px solid var(--red);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 .row input:focus-visible + span {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 2px white;
 }
 .controls button {
   min-height: 44px;
@@ -118,4 +215,38 @@
 .done {
   flex: 1;
   background: var(--red);
+}
+
+@media (max-height: 640px), (max-width: 360px) {
+  .dialog {
+    padding: 15px;
+  }
+  .dialog h2 {
+    font-size: 26px;
+  }
+  .dialog fieldset {
+    margin: 14px 0;
+  }
+  .dialog legend {
+    margin-bottom: 8px;
+  }
+  .preview {
+    padding: 12px 15px;
+    margin-top: 10px;
+  }
+  .hand > span {
+    width: 32px;
+  }
+  .try {
+    padding: 8px;
+  }
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

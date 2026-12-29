@@ -9,6 +9,7 @@ import {
 } from "../../../packages/engine/src/match.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import { GameScreen } from "../features/game/game-screen.tsx";
+import { LocalSeat } from "../components/table-style.tsx";
 import { PlayerSeat } from "../features/game/player-seat.tsx";
 
 function fixture(mode: "matgo" | "gostop") {
@@ -127,3 +128,16 @@ it.each(["matgo", "gostop"] as const)(
     }
   },
 );
+
+it("applies a preset only to this player's seat and keeps the same anonymous backs", () => {
+  const { room } = fixture("gostop");
+  for (const id of room.players) {
+    const seat = createElement(PlayerSeat, { room, id });
+    const original = renderToStaticMarkup(seat);
+    const customized = renderToStaticMarkup(
+      createElement(LocalSeat.Provider, { value: { portrait: "deer", open: () => {} } }, seat),
+    );
+    if (id === room.self) expect(customized).toContain('data-motif="deer"');
+    else expect(customized).toBe(original);
+  }
+});

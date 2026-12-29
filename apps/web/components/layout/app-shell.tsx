@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { LocalPortrait, TableStylePicker, useTableStyle } from "../table-style.tsx";
+import { LocalSeat, TableStylePicker, useTableStyle } from "../table-style.tsx";
 import { SoundButton } from "../sound-button.tsx";
 import Link from "next/link";
 import styles from "./app-shell.module.css";
@@ -48,7 +48,7 @@ export function AppShell({ session, children }: { session: GameSession; children
               Account
             </a>
           )}
-          {!room && <TableStylePicker style={tableStyle} />}
+          {!room && <TableStylePicker style={tableStyle} sound={session.sound} />}
           {!room?.view && <SoundButton sound={session.sound} />}
           {state.connection !== "connected" && !configurationError && (
             <div className={styles.connection} role="status">
@@ -76,7 +76,7 @@ export function AppShell({ session, children }: { session: GameSession; children
           Shuffle verification: {state.handshakeError}
         </p>
       )}
-      <LocalPortrait.Provider value={tableStyle.portrait}>{children}</LocalPortrait.Provider>
+      <LocalSeat.Provider value={tableStyle}>{children}</LocalSeat.Provider>
       <footer>
         {state.connection !== "connected" && (
           <Button variant="quiet" disabled={!!configurationError} onClick={() => reconnect()}>

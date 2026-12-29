@@ -27,7 +27,9 @@ The local sound file contains five short samples. The browser unlocks Web Audio 
 
 A public special triggers one bilingual stamp. Last play lists all overlapping moves. Portraits respond to captures and lost pi, and expressive dialogue belongs to bots. The final scorecard separates the base score, the payments after multipliers, and the cumulative standings.
 
-The Customize dialog saves a local portrait and cloth choice in this browser. These and mute are available to guests. No account identifier, cosmetic selection or audio state is sent to a room.
+The lobby and the signed-in profile open the same Customize dialog. Guests and accounts on this browser share the settings. The preview uses the table’s cloth, portrait crops and a fixed sequence of public sample cards. Auto leaves the portrait up to seat order. Reset look restores Auto and pool blue while keeping audio preferences. No cosmetic choice or sound setting is sent to a room or saved to an account.
+
+Full keeps the original mix. Soft scales each cue to 35% gain. The speaker button remembers that level across muting, unmuting and reload. Try a card plays one short capture sound when enabled. The visual example still works with sound off. The preview respects reduced motion. See the [Game Accessibility Guidelines on audio controls](https://gameaccessibilityguidelines.com/provide-separate-volume-controls-or-mutes-for-effects-speech-and-background-music/) and the W3C patterns for [native radio navigation](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and [modal focus](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
 The English guide begins with matching, collecting and deciding when to stop. New players can follow an illustrated turn and try it immediately. The live room menu keeps the basic rules at hand. Design references include Apple’s [onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding) and [feedback](https://developer.apple.com/design/human-interface-guidelines/feedback) guidance.
 

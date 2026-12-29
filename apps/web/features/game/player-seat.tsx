@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { LocalPortrait } from "../../components/table-style.tsx";
+import { LocalSeat } from "../../components/table-style.tsx";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import type { CSSProperties } from "react";
@@ -22,7 +22,7 @@ export function PlayerSeat({
   feedback?: TurnFeedback | null;
   arrivals?: ReadonlySet<string>;
 }) {
-  const localPortrait = useContext(LocalPortrait);
+  const localPortrait = useContext(LocalSeat)?.portrait;
   const view = room.view;
   const player = view?.round.players.find((entry) => entry.id === id);
   const score = view?.round.scores.find((entry) => entry.id === id);

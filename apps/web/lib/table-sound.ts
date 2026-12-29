@@ -72,3 +72,13 @@ export function tableCues(feedback: TurnFeedback | null, dealId: string | null):
     });
   return cues;
 }
+
+export const soundLevels = { off: "Off", soft: "Soft", full: "Full" } as const;
+export type SoundLevel = keyof typeof soundLevels;
+
+export function cueGain(level: SoundLevel, cue: Cue) {
+  return level === "off" ? 0 : level === "soft" ? cue.level * 0.35 : cue.level;
+}
+
+// A single public example from the same sound strip as a capture.
+export const previewSlap: Cue = { sample: "slap", delay: 0, level: 0.58, rate: 0.9 };

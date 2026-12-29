@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "./ui/button.tsx";
+import { AccountLook } from "./table-style.tsx";
 import { MatchHistory } from "./match-history.tsx";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -257,6 +258,7 @@ export function AccountPanel() {
               <p role="status">
                 Signed in as <strong>{account.profile.username}</strong>.
               </p>
+              <AccountLook />
               <MatchHistory key={account.id} client={client} session={session} />
             </>
           ) : (

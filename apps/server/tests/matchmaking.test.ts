@@ -199,7 +199,12 @@ describe("opt-in bot tables", () => {
       send(a, "ack_start", { roomId, manifestHash: sealed.manifestHash }),
       a,
     );
-    expect(started.phase).toBe("playing");
+    if (started.phase === "round_over") {
+      expect(started.view?.round.result?.reason).toBe("opening_quads");
+    } else {
+      expect(started.phase).toBe("playing");
+    }
+    expect(c.nextDeadline()).not.toBeNull();
     expect(send(a, "leave_room", { roomId })[0]?.message.type).toBe("ack");
     expect(c.diagnostics().rooms).toBe(0);
     expect(c.nextDeadline()).toBeNull();

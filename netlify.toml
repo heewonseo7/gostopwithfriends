@@ -1,5 +1,6 @@
 [build]
-  command = "pnpm build"
+  # Keep the production service key out of child processes that compile the client.
+  command = "unset SUPABASE_SERVICE_KEY && pnpm check && pnpm build"
   publish = "apps/web/out"
 
 [build.environment]

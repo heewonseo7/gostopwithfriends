@@ -5,13 +5,13 @@ import { calculateScore } from "../../../../packages/engine/src/scoring.ts";
 export const lessons = [
   {
     title: "Match the month",
-    text: "Each of the 12 months has four cards with the same plant or scene. Play a card from your hand and capture one of the same month from the field.",
+    text: "Each of the 12 months has four cards with the same plant or scene. Pair a card from your hand with a field card from the same month. Wait for the draw before collecting them.",
     source: "hwatu-03-2",
     options: ["hwatu-01-1", "hwatu-03-3", "hwatu-06-1"],
   },
   {
     title: "Draw and match again",
-    text: "After playing, the game flips the top stock card. Match it to the field as well. If two field cards match, choose one; if a stack of three matches, take the whole stack.",
+    text: "After playing, the game flips the top stock card. Match it to the field too. Choose one of two matches or take all three if you find a stack.",
     source: "hwatu-08-1",
     options: ["hwatu-04-2", "hwatu-08-2", "hwatu-10-1"],
   },

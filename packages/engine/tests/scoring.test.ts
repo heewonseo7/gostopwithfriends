@@ -66,6 +66,19 @@ describe("base scoring", () => {
 });
 
 describe("settlement", () => {
+  test("Pagat worked example retains two points on the third Go and charges 56 to the four-pi seat", () => {
+    const animals = yeol.filter((id) => id !== cup && id !== "hwatu-02-1");
+    const winner = player("A", [...animals, ...pi.slice(0, 11)], 3);
+    expect(winner.score).toMatchObject({ yeol: 3, godori: 0, pi: 2, total: 5 });
+    const result = settleStop(
+      "gostop",
+      winner,
+      [player("B", pi.slice(11, 15)), player("C", pi.slice(15, 20))],
+      false,
+    );
+    expect(result.liabilities.map((l) => l.points)).toEqual([56, 28]);
+    expect(result.points.map((p) => p.delta)).toEqual([84, -56, -28]);
+  });
   test("Go requires strictly higher score after previous Go", () => {
     expect(canDeclare(6, 7, { goCount: 0, lastGoScore: null })).toBe(false);
     expect(canDeclare(7, 7, { goCount: 0, lastGoScore: null })).toBe(true);

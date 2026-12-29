@@ -196,3 +196,37 @@ describe("normal turn resolution", () => {
     ]);
   }, 15000);
 });
+
+describe("Pagat last-turn rewards", () => {
+  function last(table: CardId[], drawn: CardId, owner?: string) {
+    const left = new Set([...table, drawn, A]);
+    const state: TurnState = {
+      ...fixture([], A, id(2, 1)),
+      currentPlayer: "B",
+      turn: 19,
+      revision: 39,
+      table,
+      deck: [drawn],
+      stacks: owner ? [{ month: 1, owner }] : [],
+      players: [
+        { id: "A", hand: [], captured: CARD_IDS.filter((card) => !left.has(card)) },
+        { id: "B", hand: [A], captured: [] },
+      ],
+    };
+    const action = getLegalActions(state, "B").find((a) => a.type === "play_card")!;
+    const next = applyTurnAction(state, "B", action);
+    expect(next.table).toEqual([]);
+    expect(next.deck).toEqual([]);
+    return next.lastTurn!.specials;
+  }
+  test("automatic pairs do not steal pi on the final draw", () => {
+    expect(last([], B)).toEqual([{ kind: "jjok", month: 1, piReward: 0 }]);
+    expect(last([B, C], D)).toEqual([{ kind: "ttadak", month: 1, piReward: 0 }]);
+    expect(last([B, id(2, 1)], id(2, 2))).toEqual([{ kind: "sweep", month: null, piReward: 0 }]);
+  });
+  test("a last-turn stack still pays, twice for the creator", () => {
+    const table = [B, C, D, id(2, 1)];
+    expect(last(table, id(2, 2), "A")).toEqual([{ kind: "stack_capture", month: 1, piReward: 1 }]);
+    expect(last(table, id(2, 2), "B")).toEqual([{ kind: "ja_ppeok", month: 1, piReward: 2 }]);
+  });
+});

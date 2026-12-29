@@ -50,12 +50,12 @@ export const turnStages = [
   {
     title: "Play and match",
     description:
-      "Play the March ribbon next to the March plain card. Both belong to the same month, so they form a captured pair.",
+      "Pair the two March cards. Leave them on the field for the moment. Drawing a third March card would turn this pair into a stack called ppeok.",
   },
   {
     title: "Draw and match again",
     description:
-      "The stock reveals an August moon. It matches the August geese, forming a second pair.",
+      "You draw the August moon. Your March pair is safe, and the moon matches the August geese. That gives you a second pair.",
   },
   {
     title: "Collect the captured cards",

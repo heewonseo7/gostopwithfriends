@@ -105,7 +105,7 @@ export function QuickRules() {
     <section id="basics" className={styles.guideSection} aria-label="The basics">
       <SectionHeading
         title="The deck and the objective"
-        description="Hwatu is a deck of 48 cards: four cards for each month of the year. You match by month, not by the type of illustration."
+        description="The 48 Hwatu cards come in 12 groups of four. Match the month to take cards. Collect brights, animals, ribbons and plain cards to score."
       />
       <div className={styles.basicsGrid}>
         <div className={styles.family}>
@@ -172,7 +172,7 @@ export function TurnRules() {
           </div>
           <div>
             <strong>One match</strong>
-            <span>Capture both cards.</span>
+            <span>Make a pair. Wait for the draw before collecting it.</span>
           </div>
           <div>
             <strong>Two matches</strong>
@@ -271,8 +271,9 @@ export function DecisionRules() {
           <span lang="ko">고</span>
           <h3>Go</h3>
           <p>
-            Keep playing. Your base score must increase before you can call again. The first two
-            calls add one point each; the third and each later call double the settlement.
+            Keep playing. Your base score must increase before you can call again. Your first two
+            calls each add a point at settlement. From your third call onward, each Go doubles the
+            result, including those two points.
           </p>
           <small>More upside, but another player may win first.</small>
         </div>
@@ -293,11 +294,23 @@ export function DecisionRules() {
       <details className={styles.fold}>
         <summary>Draws, penalties and multipliers</summary>
         <p>
-          If the stock runs out without a winner, the result is Nagari (a draw). The next decisive
-          round has doubled settlement. Other doubles can apply for seven or more animals,
-          plain-card or bright penalties, shakes and bombs. Go-bak can increase the losing Go
-          player's liability; in three-player play a sole losing Go caller pays both liabilities.
-          The result screen explains each applied multiplier.
+          If the stock runs out without a winner, the round is a draw (Nagari). The same dealer
+          starts again. The next decisive round in the match pays double, even after several draws.
+        </p>
+        <p>
+          <strong>Pi-bak.</strong> If you score with plain cards, each opponent with fewer than 5 pi
+          units pays double. In Matgo the cutoff is 8. <strong>Gwang-bak.</strong> If you score with
+          brights, opponents without a bright pay double. Seven or more animals double every
+          opponent’s payment.
+        </p>
+        <p>
+          <strong>Go-bak.</strong> In Matgo, call Go and lose and you pay double. In a three-player
+          game, if only one loser called Go, that player pays both shares.
+        </p>
+        <p>
+          <strong>Try the math.</strong> Seven animals without Godori and 11 pi give you 5 points.
+          After three Goes, add 2 and double to 14. Seven animals double that to 28. An opponent
+          with 4 pi pays double again, bringing their share to 56.
         </p>
       </details>
     </section>
@@ -353,18 +366,34 @@ export function AdvancedRules() {
       <details className={styles.fold}>
         <summary>Rewards, bonuses and exceptional endings</summary>
         <p>
-          Special captures can transfer plain cards from opponents. Some final-turn rewards are
-          suppressed. Each shake or bomb doubles the settlement if its caller wins.
+          Jjok, ttadak, sweeping the field and taking a stack each earn one pi from every opponent
+          who has one. Take your own stack and you earn two. On the last turn only the stack rewards
+          still apply. The game picks whole cards automatically, so a double pi can change hands
+          when no single is available.
         </p>
         <p>
-          Optional 50-card private matches include two- and three-pi bonus cards. Matgo and
-          three-player Go-Stop use different exceptional ppeok awards; Matgo supports the five-turn
-          captureless Heodang rule. A four-card month in a hand can win immediately; four cards of a
-          month on the field require a redeal.
+          A bomb also earns one pi per opponent when available. Each shake or bomb doubles the
+          settlement if you win. In rooms with bonus cards, claim one from your hand for a private
+          replacement, then take your normal turn. The two bonus cards are worth 2 and 3 pi.
         </p>
         <p>
-          These are the variants implemented here, not a universal rulebook. All matches are
-          points-only.
+          In Go-Stop, ppeok on your first turn earns 3 points from each opponent. Your third ppeok
+          ends the round for 5 each. Matgo awards 7, 14 and 21 for ppeok on consecutive turns
+          starting with your first. Five turns in a row without a capture win 7 points in Matgo
+          (Heodang).
+        </p>
+        <p>
+          Four cards of a month on the opening field mean a redeal. All four in your opening hand
+          win 5 points per losing opponent in Go-Stop or 10 in Matgo.
+        </p>
+        <p>
+          We play for points. Our table uses{" "}
+          <a href="https://www.pagat.com/fishing/gostop.html">Pagat’s worked scoring example</a> and{" "}
+          <a href="https://mgostop.hangame.com/guide/combine/02_01_rule.html">
+            Hangame’s Matgo conventions
+          </a>
+          . Other tables may score differently. We skip negotiated draws and the oe-myeon penalty
+          for leaving a winning card on the field.
         </p>
       </details>
     </section>

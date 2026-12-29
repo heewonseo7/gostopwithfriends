@@ -316,17 +316,19 @@ export function assertMatchState(state: MatchState): void {
 }
 
 export function getMatchView(state: MatchState, player: PlayerId) {
+  const round = getRoundView(state.round, player);
   return {
     config: structuredClone(state.config),
     phase: state.phase,
     revision: state.revision,
     roundNumber: state.roundNumber,
     dealAttempts: state.dealAttempts,
-    round: structuredClone(getRoundView(state.round, player)),
+    round,
     history: structuredClone(state.history),
     standings: matchStandings(state),
     nagariStreak: nagariStreak(state),
     winners: getMatchWinners(state),
-    legalActions: getMatchActions(state, player),
+    legalActions:
+      state.phase === "playing" ? round.legalActions.map((action) => ({ ...action })) : [],
   };
 }

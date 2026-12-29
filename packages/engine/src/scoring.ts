@@ -1,5 +1,5 @@
 import { getCard } from "./cards.ts";
-import type { CardId, CardTag } from "./cards.ts";
+import type { CardId } from "./cards.ts";
 import type { GameMode } from "./rules.ts";
 import type { PlayerId } from "./state.ts";
 import type { ExceptionReason, SideAward } from "./exceptions.ts";
@@ -23,41 +23,48 @@ export interface ScoreBreakdown {
   readonly cupAs: "yeol" | "pi" | null;
 }
 
-function scoreWithCup(ids: readonly CardId[], cupAs: ScoreBreakdown["cupAs"]): ScoreBreakdown {
-  const cards = ids.map(getCard);
-  const gwangCards = cards.filter((c) => c.category === "gwang");
-  const yeolCards = cards.filter(
-    (c) => c.category === "yeol" && !(cupAs === "pi" && c.tags.includes("cup")),
-  );
-  const ttiCards = cards.filter((c) => c.category === "tti");
-  const piCount = cards.reduce(
-    (sum, c) => sum + c.piValue + (cupAs === "pi" ? c.alternatePiValue : 0),
-    0,
-  );
-  const counts = {
-    gwang: gwangCards.length,
-    yeol: yeolCards.length,
-    tti: ttiCards.length,
-    pi: piCount,
-  };
-  const tagged = (tag: CardTag) => cards.filter((c) => c.tags.includes(tag)).length;
+export function calculateScore(ids: readonly CardId[]): ScoreBreakdown {
+  if (new Set(ids).size !== ids.length) throw new Error("Duplicate captured card");
+  const counts = { gwang: 0, yeol: 0, tti: 0, pi: 0 };
+  const tags = { godori: 0, hongdan: 0, chodan: 0, cheongdan: 0, cup: 0, rain: 0 };
+  let rainBright = false;
+  for (const id of ids) {
+    const card = getCard(id);
+    if (card.category === "pi") counts.pi += card.piValue;
+    else counts[card.category]++;
+    for (const tag of card.tags) tags[tag]++;
+    if (card.category === "gwang" && card.tags.includes("rain")) rainBright = true;
+  }
+
+  // Only the animal count and weighted pi count change with the September cup.
+  // Compare those contributions and keep the animal on a tie.
+  let cupAs: ScoreBreakdown["cupAs"] = null;
+  if (tags.cup) {
+    const animalGain = counts.yeol >= 5 ? 1 : 0;
+    const plainGain = Math.max(0, counts.pi + 2 - 9) - Math.max(0, counts.pi - 9);
+    cupAs = plainGain > animalGain ? "pi" : "yeol";
+    if (cupAs === "pi") {
+      counts.yeol--;
+      counts.pi += 2;
+    }
+  }
   const gwang =
     counts.gwang === 5
       ? 15
       : counts.gwang === 4
         ? 4
         : counts.gwang === 3
-          ? gwangCards.some((c) => c.tags.includes("rain"))
+          ? rainBright
             ? 2
             : 3
           : 0;
   const yeol = Math.max(0, counts.yeol - 4);
   const tti = Math.max(0, counts.tti - 4);
   const pi = Math.max(0, counts.pi - 9);
-  const godori = tagged("godori") === 3 ? 5 : 0;
-  const hongdan = tagged("hongdan") === 3 ? 3 : 0;
-  const chodan = tagged("chodan") === 3 ? 3 : 0;
-  const cheongdan = tagged("cheongdan") === 3 ? 3 : 0;
+  const godori = tags.godori === 3 ? 5 : 0;
+  const hongdan = tags.hongdan === 3 ? 3 : 0;
+  const chodan = tags.chodan === 3 ? 3 : 0;
+  const cheongdan = tags.cheongdan === 3 ? 3 : 0;
   return {
     gwang,
     yeol,
@@ -71,15 +78,6 @@ function scoreWithCup(ids: readonly CardId[], cupAs: ScoreBreakdown["cupAs"]): S
     counts,
     cupAs,
   };
-}
-
-export function calculateScore(ids: readonly CardId[]): ScoreBreakdown {
-  if (new Set(ids).size !== ids.length) throw new Error("Duplicate captured card");
-  const hasCup = ids.some((id) => getCard(id).tags.includes("cup"));
-  if (!hasCup) return scoreWithCup(ids, null);
-  const animal = scoreWithCup(ids, "yeol");
-  const plain = scoreWithCup(ids, "pi");
-  return plain.total > animal.total ? plain : animal;
 }
 
 export interface Declaration {

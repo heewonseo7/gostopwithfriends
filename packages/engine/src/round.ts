@@ -87,7 +87,7 @@ export function roundScores(state: RoundState): {
   return state.board.players.map((p) => ({
     id: p.id,
     score: calculateScore(p.captured),
-    declaration: state.declarations.find((d) => d.id === p.id)!,
+    declaration: { ...state.declarations.find((d) => d.id === p.id)! },
     shakeCount: state.board.abilities.find((a) => a.id === p.id)!.shakenMonths.length,
     bombCount: state.board.abilities.find((a) => a.id === p.id)!.bombedMonths.length,
   }));
@@ -370,8 +370,9 @@ export function assertRoundState(state: RoundState): void {
 }
 
 export function getRoundView(state: RoundState, player: PlayerId) {
+  const turn = getTurnView(state.board, player);
   return {
-    ...getTurnView(state.board, player),
+    ...turn,
     phase: state.phase,
     boardPhase: state.board.phase,
     revision: state.revision,
@@ -381,6 +382,6 @@ export function getRoundView(state: RoundState, player: PlayerId) {
     exceptions: exceptionStatus(state),
     result: state.result ? structuredClone(state.result) : null,
     lastTransfers: structuredClone(state.lastTransfers),
-    legalActions: getRoundActions(state, player),
+    legalActions: state.phase === "playing" ? turn.legalActions : getRoundActions(state, player),
   };
 }

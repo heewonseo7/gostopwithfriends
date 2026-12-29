@@ -66,7 +66,9 @@ function Practice() {
           <p className={styles.feedback} aria-live="polite">
             {selected
               ? correct
-                ? "Correct! Both cards are captured."
+                ? step === 0
+                  ? "A March pair! Leave it on the field until you draw."
+                  : "The August cards match. Collect both pairs."
                 : "Not quite. Look for the same month and plant."
               : "Select one card to try a match."}
           </p>

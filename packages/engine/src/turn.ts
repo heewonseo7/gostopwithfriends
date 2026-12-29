@@ -74,7 +74,9 @@ export type TurnAction =
 const monthOf = (id: CardId) => getCard(id).month;
 
 export function matchingCards(table: readonly CardId[], card: CardId): CardId[] {
-  return isBonusCard(card) ? [] : table.filter((id) => monthOf(id) === monthOf(card));
+  if (isBonusCard(card)) return [];
+  const month = monthOf(card);
+  return table.filter((id) => monthOf(id) === month);
 }
 
 export function startRound(opening: OpeningState): TurnState {
@@ -112,25 +114,30 @@ export function getLegalActions(state: TurnState, playerId: PlayerId): TurnActio
   const player = state.players.find((p) => p.id === playerId);
   const hand = player?.hand ?? [];
   const abilities = state.abilities.find((a) => a.id === playerId)!;
+  const groups: CardId[][] = [];
+  const floor: CardId[][] = [];
+  for (const card of state.table) (floor[monthOf(card)] ??= []).push(card);
   const actions = hand.flatMap<TurnAction>((card) => {
     if (isBonusCard(card)) return [{ type: "claim_bonus", card }];
-    const matches = matchingCards(state.table, card);
+    const month = monthOf(card);
+    (groups[month] ??= []).push(card);
+    const matches = floor[month] ?? [];
     return matches.length === 2
       ? matches.map((target) => ({ type: "play_card", card, target }))
       : [{ type: "play_card", card }];
   });
   for (let month = 1; month <= 12; month++) {
-    const triple = hand.filter((id) => monthOf(id) === month);
+    const triple = groups[month];
     if (
-      triple.length !== 3 ||
+      triple?.length !== 3 ||
       abilities.shakenMonths.includes(month) ||
       abilities.bombedMonths.includes(month)
     )
       continue;
-    const floor = state.table.filter((id) => monthOf(id) === month);
-    if (floor.length === 0)
+    const matchCount = floor[month]?.length ?? 0;
+    if (matchCount === 0)
       actions.push(...triple.map<TurnAction>((card) => ({ type: "shake", card })));
-    if (floor.length === 1) actions.push({ type: "bomb", month });
+    if (matchCount === 1) actions.push({ type: "bomb", month });
   }
   if (drawOnlyCredits(abilities) > 0) actions.push({ type: "draw_only" });
   return actions;
@@ -472,15 +479,13 @@ export function assertTurnState(state: TurnState): void {
     )
       throw new Error("Invalid special move history");
   }
-  if (
-    hands.length + state.abilities.reduce((sum, a) => sum + drawOnlyCredits(a), 0) !==
-    effectiveStock(state)
-  )
+  const remaining = effectiveStock(state);
+  if (hands.length + state.abilities.reduce((sum, a) => sum + drawOnlyCredits(a), 0) !== remaining)
     throw new Error("Stock and hand count mismatch");
   const handSize = rules.handPackets[0] + rules.handPackets[1];
   const initialStock = handSize * rules.playerCount;
   const inProgress = state.phase === "choose_match" || state.phase === "turn_complete";
-  if (initialStock - effectiveStock(state) !== state.turn + Number(inProgress))
+  if (initialStock - remaining !== state.turn + Number(inProgress))
     throw new Error("Turn count mismatch");
   const dealerIndex = seats.indexOf(state.dealer);
   const expectedTurn = state.phase === "exhausted" ? state.turn - 1 : state.turn;
@@ -536,8 +541,10 @@ export function assertTurnState(state: TurnState): void {
   }
   if (new Set(state.stacks.map((s) => s.month)).size !== state.stacks.length)
     throw new Error("Duplicate stack");
+  const tableCounts = new Uint8Array(13);
+  for (const id of state.table) tableCounts[monthOf(id)]!++;
   for (let month = 1; month <= 12; month++) {
-    const count = state.table.filter((id) => monthOf(id) === month).length;
+    const count = tableCounts[month];
     const stack = state.stacks.find((s) => s.month === month);
     if (count === 4 && state.phase !== "redeal_required") throw new Error("Unexpected table quad");
     if (

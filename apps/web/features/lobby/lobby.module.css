@@ -317,3 +317,72 @@
     animation: none;
   }
 }
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 8px;
+}
+.choices button {
+  padding-inline: 6px;
+  font-size: 15px;
+  min-height: 46px;
+}
+@media (max-height: 880px) {
+  .lobby {
+    gap: 14px;
+    padding-block: 8px;
+  }
+  .intro h1 {
+    font-size: 50px;
+  }
+  .intro p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .hero-art {
+    height: 120px;
+  }
+  .hero-card {
+    width: 56px;
+  }
+  .hero-sun {
+    width: 96px;
+    height: 96px;
+    left: 72px;
+  }
+  .host,
+  .play {
+    gap: 9px;
+  }
+  .mode-tile {
+    padding-block: 8px;
+  }
+}
+
+.privacy {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--on-dark-muted);
+  text-align: center;
+}
+@media (max-height: 790px) {
+  .lobby {
+    gap: 10px;
+    padding-block: 4px;
+  }
+  .hero-art {
+    height: 102px;
+  }
+  .hero-card {
+    width: 48px;
+  }
+  .hero-sun {
+    width: 82px;
+    height: 82px;
+    left: 79px;
+  }
+  .intro h1 {
+    font-size: 46px;
+  }
+}

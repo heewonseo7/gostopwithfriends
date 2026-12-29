@@ -6,6 +6,9 @@ export function cardName(id: string) {
   return isCardId(id) ? getCard(id).name : id;
 }
 
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const categoryNames = { gwang: "Bright", yeol: "Animal", tti: "Ribbon", pi: "Plain" };
+
 function CardFace({
   id,
   cupAsPi = false,
@@ -22,9 +25,13 @@ function CardFace({
     <>
       <CardArtwork id={id} label={cardName(id)} />
       <span className="card-meta" id={descriptionId}>
-        <small>{card?.month ? `Month ${card.month}` : card ? "Bonus" : "Unknown"}</small>
+        <small>{card?.month ? months[card.month - 1] : card ? "Bonus" : "Unknown"}</small>
         <small>
-          {piUnits > 0 ? `pi · ${piUnits}${allocatedCup ? " (cup)" : ""}` : (card?.category ?? id)}
+          {piUnits > 0
+            ? `pi · ${piUnits}${allocatedCup ? " (cup)" : ""}`
+            : card
+              ? categoryNames[card.category]
+              : id}
         </small>
       </span>
     </>
@@ -38,6 +45,7 @@ export function CardTile({
   selected = false,
   target = false,
   cupAsPi = false,
+  suggested = false,
   arrived = false,
   arrivalAnimation = false,
 }: {
@@ -47,6 +55,7 @@ export function CardTile({
   selected?: boolean;
   target?: boolean;
   cupAsPi?: boolean;
+  suggested?: boolean;
   arrived?: boolean;
   arrivalAnimation?: boolean;
 }) {
@@ -56,6 +65,7 @@ export function CardTile({
     onSelect && "card-interactive",
     onSelect && selected && "card-selected",
     onSelect && target && "card-target",
+    suggested && "card-match",
     arrived && "card-arrival",
     arrived && arrivalAnimation && "card-arrival-animate",
   ]
@@ -97,6 +107,7 @@ export function Cards({
   target = false,
   cupAsPi = false,
   arrivals,
+  suggested,
   arrivalAnimation = false,
 }: {
   ids: readonly string[];
@@ -107,6 +118,7 @@ export function Cards({
   target?: boolean;
   cupAsPi?: boolean;
   arrivals?: ReadonlySet<string>;
+  suggested?: ReadonlySet<string>;
   arrivalAnimation?: boolean;
 }) {
   return (
@@ -123,6 +135,7 @@ export function Cards({
             selected={selected === id}
             target={target}
             cupAsPi={cupAsPi}
+            suggested={suggested?.has(id) ?? false}
             arrived={arrivals?.has(id) ?? false}
             arrivalAnimation={arrivalAnimation}
           />

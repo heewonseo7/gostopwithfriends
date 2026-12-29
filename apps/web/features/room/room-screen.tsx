@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
+import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import { playerName } from "../../lib/score-display.ts";
 import { GameScreen } from "../game/game-screen.tsx";
 import { MatchOutcome } from "./match-outcome.tsx";
@@ -45,11 +46,29 @@ function downloadJson(name: string, body: unknown) {
 
 export function RoomScreen({ room, session }: { room: RoomSnapshot; session: GameSession }) {
   const { state, busy, send, feedback, dealId } = session;
-  const roomSize = room.settings.mode === "matgo" ? 2 : 3;
+  const { playerCount: roomSize, stopThreshold } = DEAL_RULES[room.settings.mode];
   const view = room.view;
+  const practice = !!room.botPlayers?.length;
+  const inviteAvailable = !practice && !room.matchmade && room.phase === "lobby";
+  const botTurn =
+    view && room.phase === "playing" && room.botPlayers?.includes(view.round.currentPlayer);
   const ended = terminal.includes(room.phase);
   const roundEnded = room.phase === "round_over";
   const [copyResult, setCopyResult] = useState<{ code: string; message: string } | null>(null);
+  async function copyInvite(link: boolean) {
+    const value = link
+      ? new URL("/#join=" + room.roomCode, window.location.origin).href
+      : room.roomCode;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopyResult({
+        code: room.roomCode,
+        message: link ? "Invite link copied." : "Room code copied.",
+      });
+    } catch {
+      setCopyResult({ code: room.roomCode, message: "Select the room code to copy it manually." });
+    }
+  }
   return (
     <section className="room" data-phase={room.phase} data-revision={view?.revision}>
       <div className={view ? "room-summary room-summary-playing" : "panel room-summary"}>
@@ -58,16 +77,32 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             {room.settings.mode === "matgo" ? "Matgo" : "Go-Stop"} ·{" "}
             {view
               ? `Round ${view.roundNumber}/${room.settings.roundLimit}`
-              : room.phase.replaceAll("_", " ")}
+              : room.phase === "lobby"
+                ? "Private room"
+                : room.phase === "awaiting_start_ack" || room.phase === "contributing"
+                  ? "Shuffling…"
+                  : room.phase === "forfeited"
+                    ? "Match ended"
+                    : "Match interrupted"}
           </h1>
-          <RoomClock clock={room.clock} />
+          {botTurn && room.clock?.running ? (
+            <span className="clock">Thinking…</span>
+          ) : (
+            <RoomClock clock={room.clock} />
+          )}
         </div>
         <details className="room-details" open={!view}>
           <summary>
-            {room.matchmade ? "Public match details" : "Room details & invite code"}
+            {practice
+              ? "Practice details"
+              : room.matchmade
+                ? "Public match details"
+                : inviteAvailable
+                  ? "Room details & invite code"
+                  : "Room details"}
           </summary>
           <div className="room-detail-body">
-            {!room.matchmade && (
+            {inviteAvailable && (
               <div className="invite-code-row">
                 <label>
                   Invite code
@@ -78,39 +113,36 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
                     onFocus={(e) => e.target.select()}
                   />
                 </label>
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(room.roomCode);
-                      setCopyResult({ code: room.roomCode, message: "Copied!" });
-                    } catch {
-                      setCopyResult({
-                        code: room.roomCode,
-                        message: "Select the code to copy it manually.",
-                      });
-                    }
-                  }}
-                >
+                <button type="button" className="secondary" onClick={() => copyInvite(false)}>
                   Copy code
+                </button>
+                <button type="button" onClick={() => copyInvite(true)}>
+                  Copy link
                 </button>
               </div>
             )}
-            {!room.matchmade && copyResult?.code === room.roomCode && (
+            {inviteAvailable && copyResult?.code === room.roomCode && (
               <p role="status">{copyResult.message}</p>
             )}
             <p>
-              {room.players.length}/{roomSize} players · {room.settings.roundLimit} round(s) · Bonus
-              cards {room.settings.bonusCards ? "on" : "off"}
+              {room.players.length}/{roomSize} players · {room.settings.roundLimit}{" "}
+              {room.settings.roundLimit === 1 ? "round" : "rounds"} · Bonus cards{" "}
+              {room.settings.bonusCards ? "on" : "off"} · Go or Stop at {stopThreshold} points
             </p>
-            {view && state.retainedManifest && <p className="verified">Shuffle verified.</p>}
+            {view && state.retainedManifest && (
+              <p className="verified">Shuffle commitment checked.</p>
+            )}
+            {practice && <p>Practice games stay out of your match history.</p>}
             <ul className="players">
               {room.players.map((id) => (
                 <li key={id}>
                   {playerName(room, id)}
-                  {!room.matchmade && id === room.host ? " · Host" : ""}
-                  {room.disconnected.includes(id) ? " · Disconnected" : " · Connected"}
+                  {!practice && !room.matchmade && id === room.host ? " · Host" : ""}
+                  {room.botPlayers?.includes(id)
+                    ? ""
+                    : room.disconnected.includes(id)
+                      ? " · Disconnected"
+                      : " · Connected"}
                   {room.phase === "contributing" && room.contributed.includes(id)
                     ? " · Contributed"
                     : ""}
@@ -122,6 +154,15 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             </ul>
           </div>
         </details>
+        {room.phase === "lobby" && (
+          <p role="status" className="lobby-status">
+            {room.players.length < roomSize
+              ? "Share the link or code with a friend to fill the table."
+              : room.host === room.self
+                ? "Everyone’s here. Start when you’re ready."
+                : "Waiting for the host to start."}
+          </p>
+        )}
         {room.phase === "lobby" && room.host === room.self && (
           <button
             disabled={busy || room.players.length !== roomSize || !!room.disconnected.length}
@@ -130,6 +171,18 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
             Start match
           </button>
         )}
+        {room.phase === "lobby" &&
+          room.host === room.self &&
+          roomSize === 3 &&
+          room.players.length === 2 && (
+            <button
+              className="secondary"
+              disabled={busy || !!room.disconnected.length}
+              onClick={() => send({ type: "start_with_bot", roomId: room.roomId })}
+            >
+              Practice with a bot
+            </button>
+          )}
         {["contributing", "awaiting_start_ack"].includes(room.phase) && (
           <p role="status">Checking shuffle commitments automatically…</p>
         )}

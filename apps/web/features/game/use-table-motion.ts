@@ -126,7 +126,7 @@ function fly({ source, target, back, via, delay, kind }: FlightOptions): () => v
   } else ghost.append(front);
   document.body.append(ghost);
 
-  const duration = via ? 480 : kind === "deal" ? 270 : 320;
+  const duration = via ? 365 : kind === "deal" ? 220 : 250;
   // Keep the authoritative destination in the DOM. Cancelled animations never
   // hold up the next legal action, turn clock or network message.
   const hide = target.element.animate([{ opacity: 0 }, { opacity: 0 }], {
@@ -181,24 +181,43 @@ export function useTableMotion(
   };
 
   useEffect(() => {
-    const interrupt = () => {
-      cancel();
-      if (root.current) previous.current = positions(root.current);
-    };
+    let frame: number | undefined;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    for (const name of ["pointerdown", "keydown", "resize", "scroll"] as const)
-      window.addEventListener(name, interrupt, { passive: true, capture: true });
-    preference.addEventListener("change", interrupt);
+    const reposition = () => {
+      cancel();
+      if (frame !== undefined) return;
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        previous.current = root.current && !preference.matches ? positions(root.current) : null;
+      });
+    };
+    for (const name of ["pointerdown", "keydown"] as const)
+      window.addEventListener(name, cancel, { passive: true, capture: true });
+    for (const name of ["scroll", "resize"] as const)
+      window.addEventListener(name, reposition, { passive: true, capture: true });
+    preference.addEventListener("change", reposition);
     return () => {
       cancel();
-      for (const name of ["pointerdown", "keydown", "resize", "scroll"] as const)
-        window.removeEventListener(name, interrupt, true);
-      preference.removeEventListener("change", interrupt);
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      for (const name of ["pointerdown", "keydown"] as const)
+        window.removeEventListener(name, cancel, true);
+      for (const name of ["scroll", "resize"] as const)
+        window.removeEventListener(name, reposition, true);
+      preference.removeEventListener("change", reposition);
     };
   }, []);
 
   useLayoutEffect(() => {
     if (!root.current) return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof Element.prototype.animate !== "function"
+    ) {
+      cancel();
+      previous.current = null;
+      lastEvent.current = dealId ?? feedback?.id ?? null;
+      return;
+    }
     const before = previous.current;
     const current = positions(root.current);
     previous.current = current;
@@ -206,13 +225,7 @@ export function useTableMotion(
     if (event === lastEvent.current) return;
     cancel();
     lastEvent.current = event;
-    if (
-      !event ||
-      room.disconnected.length ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      typeof Element.prototype.animate !== "function"
-    )
-      return;
+    if (!event || room.disconnected.length) return;
 
     if (dealId && current.stock) {
       // Deal only visible destinations. The opponent's actual card IDs are
@@ -228,7 +241,7 @@ export function useTableMotion(
             source: current.stock,
             target,
             back: current.stock,
-            delay: index * 14,
+            delay: index * 10,
             kind: "deal",
           }),
         );
@@ -256,7 +269,7 @@ export function useTableMotion(
         }),
       );
     }
-  });
+  }, [room, feedback, dealId]);
 
   return root;
 }

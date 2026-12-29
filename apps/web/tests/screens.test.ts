@@ -77,6 +77,7 @@ describe("frontend screens", () => {
     expect(html).toContain("No account required");
     expect(html).toContain('id="account"');
     expect(html).toMatch(/<button[^>]*>Quick play/);
+    expect(html).toMatch(/<button[^>]*value="practice"[^>]*>Practice with bots/);
     expect(html).toMatch(/<button[^>]*>Create room/);
     expect(html).toMatch(/<button[^>]*>Join room/);
     expect(html).toMatch(/<input[^>]*name="mode"[^>]*checked[^>]*value="gostop"/);
@@ -112,6 +113,25 @@ describe("frontend screens", () => {
     expect(html).not.toContain('value="INVITE"');
   });
 
+  it("limits bot invitations to private three-player hosts and hides invite controls once seated", () => {
+    const room = {
+      ...idleRoom,
+      settings: { ...idleRoom.settings, mode: "gostop" as const },
+      players: ["host", "second"],
+    };
+    expect(roomMarkup(room)).toContain("Practice with a bot");
+    expect(roomMarkup({ ...room, self: "second" })).not.toContain("Practice with a bot");
+    const practice = roomMarkup({
+      ...room,
+      phase: "contributing",
+      players: [...room.players, "bot"],
+      botPlayers: ["bot"],
+    });
+    expect(practice).toContain("Crane · Bot");
+    expect(practice).not.toContain("Copy link");
+    expect(practice).not.toContain('data-testid="room-id"');
+    expect(roomMarkup(idleRoom)).toContain("Copy link");
+  });
   it("shows the invite code rather than the internal match ID", () => {
     const html = roomMarkup(idleRoom);
     expect(html).toContain('value="INVITE"');

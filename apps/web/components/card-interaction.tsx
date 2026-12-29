@@ -6,6 +6,8 @@ import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
 import { boardControls, boardInteractionKey, boardLocked } from "../lib/board-controls.ts";
 import { Cards, cardName } from "./cards.tsx";
+import { getCard } from "../../../packages/engine/src/cards.ts";
+import { playerName } from "../lib/score-display.ts";
 import { CardBack } from "./artwork.tsx";
 
 function actionLabel(action: RoundAction): string {
@@ -121,6 +123,12 @@ function BoardControls({
   const locked = boardLocked(room, busy);
   const pendingCard = view.round.pending?.card;
   const isChoosing = tableActions.size > 0;
+  // These are visual hints only. All clickable targets still come from legalActions.
+  const highlighted = new Set<string>();
+  if (selected && selectedActions.some((a) => a.type === "play_card"))
+    for (const card of view.round.table)
+      if (getCard(card).month === getCard(selected).month) highlighted.add(card);
+  const byMonth = (a: string, b: string) => getCard(a).month - getCard(b).month;
   const submit = (action: RoundAction) => {
     if (!locked && onAction(action)) {
       focusBoard();
@@ -129,16 +137,28 @@ function BoardControls({
   };
   let prompt: string;
   if (room.phase !== "playing") prompt = "Round complete.";
-  else if (locked) prompt = "Actions paused. Waiting for the connection or server response.";
-  else if (pendingCard && isChoosing)
-    prompt = `Choose a table card to match ${cardName(pendingCard)}.`;
-  else if (selected && isChoosing) prompt = `Choose a table card to match ${cardName(selected)}.`;
-  else if (selected) prompt = `${cardName(selected)} selected. Choose an action below.`;
+  else if (locked) prompt = "Actions paused. Waiting for the server.";
+  else if (pendingCard && isChoosing) prompt = `Choose a match for ${cardName(pendingCard)}.`;
+  else if (selected && isChoosing) prompt = `Choose a match for ${cardName(selected)}.`;
+  else if (selected && highlighted.size)
+    prompt =
+      highlighted.size === 3
+        ? "This card takes the whole stack."
+        : `Match with ${cardName([...highlighted][0]!)}.`;
+  else if (selected)
+    prompt = selectedActions.some((a) => a.type === "claim_bonus")
+      ? "Claim the bonus and draw a replacement."
+      : "No match yet. The draw could pair it.";
   else if (selectable.size) prompt = "Select a card from your hand.";
   else if (globalActions.some((action) => action.type === "go" || action.type === "stop"))
     prompt = "Choose Go or Stop.";
   else if (globalActions.length) prompt = "Choose an available action.";
-  else prompt = "Waiting for another player.";
+  else
+    prompt = room.botPlayers?.includes(view.round.currentPlayer)
+      ? `${playerName(room, view.round.currentPlayer).split(" · ")[0]} is thinking…`
+      : view.round.currentPlayer
+        ? `Waiting for ${playerName(room, view.round.currentPlayer)}.`
+        : "Waiting for another player.";
 
   const cancel = () => {
     if (!selected || locked) return;
@@ -184,12 +204,13 @@ function BoardControls({
         </div>
         {pendingCard && (
           <div className="pending-card">
-            <h5>Drawn card · awaiting match</h5>
+            <h5>Drawn</h5>
             <Cards ids={[pendingCard]} testId="pending-card" />
           </div>
         )}
         <Cards
-          ids={view.round.table}
+          ids={[...view.round.table].sort(byMonth)}
+          suggested={highlighted}
           testId="table-card"
           arrivals={tableArrivals ?? new Set()}
           interactive={new Set(tableActions.keys())}
@@ -204,7 +225,7 @@ function BoardControls({
         {handHeader}
         <h4>Your hand</h4>
         <Cards
-          ids={view.round.hand}
+          ids={[...view.round.hand].sort(byMonth)}
           testId="own-card"
           interactive={selectable}
           selected={selected}
@@ -221,7 +242,7 @@ function BoardControls({
             {globalActions.map(actionButton)}
             {selected && !locked && (
               <button type="button" className="secondary" onClick={cancel}>
-                Cancel selection (Esc)
+                Cancel
               </button>
             )}
           </div>

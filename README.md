@@ -2,7 +2,7 @@
 
 An English-first platform for traditional Korean Hwatu games.
 
-Play two-player Matgo or three-player Go-Stop as a guest, with public quick play or private invite-code rooms. The server validates every play and uses a verifiable shuffle commitment. Optional accounts save authoritative match summaries and personal statistics. The client includes an English interactive tutorial, responsive tabletop, card motion, and round/match results.
+Play two-player Matgo or three-player Go-Stop as a guest, with public quick play or private invite-code rooms. Choose **Practice with bots** to play alone, or invite one friend and fill the third Go-Stop seat with a bot. Practice games stay out of saved history. The server validates every play and uses a verifiable shuffle commitment. Optional accounts save authoritative match summaries and personal statistics. The client includes an English interactive tutorial, responsive tabletop, card motion, and round/match results.
 
 This is a development release, not a deployed production service. See [production readiness](docs/production.md) for the remaining launch requirements and [rules](docs/rules.md) for the implemented Korean variants.
 

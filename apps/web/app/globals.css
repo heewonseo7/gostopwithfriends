@@ -718,11 +718,12 @@ footer .muted {
   display: flex;
   align-items: end;
   gap: 8px;
-  max-width: 330px;
+  max-width: 460px;
+  flex-wrap: wrap;
 }
 .invite-code-row label {
   flex: 1;
-  min-width: 0;
+  min-width: 136px;
 }
 .invite-code-row input {
   font-family: ui-monospace, SFMono-Regular, monospace;
@@ -766,7 +767,107 @@ footer .muted {
 }
 .game-shell:has(.room-summary-playing) {
   max-width: 1150px;
+  padding-top: 12px;
 }
 .game-shell:has(.room-summary-playing) > header {
-  margin-bottom: 12px;
+  margin-bottom: 6px;
+}
+.room:has(.room-summary-playing) {
+  gap: 12px;
+}
+.room-summary-playing:not(:has(details[open])) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.room-summary-playing .clock {
+  color: white;
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .room-summary-playing h1 {
+    font-size: 15px;
+  }
+  .room-summary-playing .room-details > summary {
+    font-size: 11px;
+  }
+  .room:has(.room-summary-playing) {
+    gap: 6px;
+  }
+  .game-shell:has(.room-summary-playing) {
+    padding-inline: 8px;
+  }
+}
+
+.room[data-phase="lobby"] .room-summary {
+  width: min(100%, 540px);
+  align-self: center;
+  padding: clamp(18px, 4vw, 32px);
+  border-radius: 20px;
+  gap: 14px;
+  border: none;
+  box-shadow: 0 10px 40px #133d6245;
+}
+.room[data-phase="lobby"] .room-summary h1 {
+  font-family: var(--font-editorial);
+  font-size: clamp(23px, 4vw, 32px);
+}
+.room[data-phase="lobby"] .room-summary > button {
+  width: 100%;
+  border-radius: 10px;
+}
+.room[data-phase="lobby"] .room-summary .players {
+  padding: 12px 16px;
+  background: #e9f3fb;
+  color: #17466f;
+  border-radius: 12px;
+  list-style: none;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.lobby-status {
+  color: #395167;
+  font-size: 14px;
+}
+.room-summary .invite-code-row input {
+  color: #193d5c;
+  font-weight: 750;
+}
+@media (max-width: 485px) {
+  .room-summary .invite-code-row label {
+    flex: 1 0 100%;
+  }
+  .room-summary .invite-code-row button {
+    flex: 1;
+  }
+  .room-summary-playing h1 {
+    font-size: 14px;
+  }
+}
+.game-shell .turn-feedback {
+  background: #164976a8;
+  color: #fff;
+  border: 1px solid var(--dark-line);
+  border-radius: 14px;
+}
+.game-shell .turn-feedback :is(.feedback-heading span, h4, .card-meta, .transfer-feedback, .muted) {
+  color: #e1effe;
+}
+.game-shell .room > button.secondary {
+  color: #fff;
+  border-color: var(--dark-line);
+  background: #14456e66;
+}
+
+/* Keep room controls and connection alerts in view on short phones. */
+@media (max-width: 700px) and (max-height: 815px) {
+  .game-shell:has(.room[data-phase="playing"]) {
+    padding-top: 4px;
+  }
+  .game-shell[data-connection="connected"]:has(.room[data-phase="playing"]) > header {
+    display: none;
+  }
 }

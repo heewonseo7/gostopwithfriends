@@ -4,6 +4,8 @@ import { cardName } from "../../components/cards.tsx";
 import { captureDisplay } from "../../lib/score-display.ts";
 import styles from "./game.module.css";
 
+const pileNames = { gwang: "Bright", yeol: "Animal", tti: "Ribbon", pi: "Pi" };
+
 export function SeatCaptures({
   room,
   id,
@@ -27,11 +29,12 @@ export function SeatCaptures({
         <section
           key={category.key}
           className={styles["capture-pile"]}
-          aria-label={category.label}
+          aria-label={category.description + " · " + category.label}
           data-category={category.key}
         >
           <div className={styles["pile-label"]}>
-            <span>{category.label.split(" · ")[1]}</span>
+            <span className={styles["pile-english"]}>{pileNames[category.key]}</span>
+            <span lang="ko">{category.label.split(" · ")[1]}</span>
             <span>{category.count}</span>
           </div>
           <div className={styles["pile-cards"]}>

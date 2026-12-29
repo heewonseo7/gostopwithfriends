@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
+import { getCard, isBonusCard } from "../../../packages/engine/src/cards.ts";
 import { artworkUrl, CARD_ARTWORK_ASPECT, CARD_BACK_ID } from "../lib/artwork.ts";
 import type { ArtworkManifest } from "../lib/artwork.ts";
 
@@ -24,7 +25,16 @@ export function HwatuArtwork(props: ArtworkSide) {
   const id = props.side === "front" ? props.id : CARD_BACK_ID;
   const label = props.side === "front" ? props.label : "";
   const fallback =
-    props.side === "front" ? <strong>{label || "Hwatu"}</strong> : <strong>HWATU</strong>;
+    side === "back" ? (
+      <strong>HWATU</strong>
+    ) : isBonusCard(id) ? (
+      <strong className="bonus-value" role="img" aria-label={label || getCard(id).name}>
+        {getCard(id).piValue}
+        <small>Pi</small>
+      </strong>
+    ) : (
+      <strong>{label || "Hwatu"}</strong>
+    );
   const available = useContext(ArtworkContext);
   const src = artworkUrl(id, available);
   const [failed, setFailed] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { normalizeRoomCode, ROOM_CODE_LENGTH } from "../../../../packages/protocol/src/index.ts";
 import type { RoomSettings } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
@@ -14,6 +14,17 @@ export function useLobbyForm() {
   const [rounds, setRounds] = useState(1);
   const [bonuses, setBonuses] = useState(false);
   const [code, setCode] = useState("");
+  useEffect(() => {
+    function readInvite() {
+      const invite = normalizeRoomCode(
+        new URLSearchParams(window.location.hash.slice(1)).get("join"),
+      );
+      if (invite) setCode(invite);
+    }
+    readInvite();
+    window.addEventListener("hashchange", readInvite);
+    return () => window.removeEventListener("hashchange", readInvite);
+  }, []);
   return { mode, setMode, rounds, setRounds, bonuses, setBonuses, code, setCode };
 }
 
@@ -73,7 +84,10 @@ export function LobbyScreen({
             onSubmit={(event) => {
               event.preventDefault();
               send({
-                type: "create_room",
+                type:
+                  (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "practice"
+                    ? "start_practice"
+                    : "create_room",
                 settings: { mode, roundLimit: rounds, bonusCards: bonuses },
               });
             }}
@@ -112,12 +126,17 @@ export function LobbyScreen({
             >
               Quick play
             </Button>
-            <p className={styles.quickHint}>One round · no bonus cards</p>
-            <Button type="submit" className={styles.create} fullWidth disabled={busy}>
-              Create room
-            </Button>
+            <p className={styles.quickHint}>Play online · One round · No bonus cards</p>
+            <div className={styles.choices}>
+              <Button type="submit" className={styles.create} fullWidth disabled={busy}>
+                Create room
+              </Button>
+              <Button type="submit" value="practice" variant="secondary" fullWidth disabled={busy}>
+                Practice with bots
+              </Button>
+            </div>
             <details className={styles.settings}>
-              <summary>Game settings</summary>
+              <summary>Room &amp; practice settings</summary>
               <div className={styles["game-options"]}>
                 <label>
                   Rounds
@@ -176,6 +195,9 @@ export function LobbyScreen({
               Join room
             </Button>
           </form>
+          <p className={styles.privacy}>
+            After a match, players can verify the shuffle and review all hands.
+          </p>
         </section>
       )}
       <details className={styles["account-drawer"]} id="account">

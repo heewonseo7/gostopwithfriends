@@ -193,3 +193,13 @@ it("renders standalone public cards with a stable front aspect and arrival state
   expect(html).not.toContain("<button");
   expect(html).not.toContain("card-back");
 });
+
+it("keeps bonus values legible and named when artwork is absent", () => {
+  for (const bonus of BONUS_CARDS) {
+    const html = renderToStaticMarkup(
+      createElement(HwatuArtwork, { side: "front", id: bonus.id, label: bonus.name }),
+    );
+    expect(html).toContain(`aria-label="${bonus.name}"`);
+    expect(html).toContain(`>${bonus.piValue}<small>Pi</small>`);
+  }
+});

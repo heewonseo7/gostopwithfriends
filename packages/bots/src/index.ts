@@ -1,5 +1,5 @@
-import { calculateScore, getCard, matchingCards } from "@gostop/engine";
-import type { CardId, RandomInt, RoundAction, getRoundView } from "@gostop/engine";
+import { calculateScore, getCard, matchingCards } from "../../engine/src/index.ts";
+import type { CardId, RandomInt, RoundAction, getRoundView } from "../../engine/src/index.ts";
 
 export type BotStrategy = "random" | "greedy";
 export type BotView = Pick<

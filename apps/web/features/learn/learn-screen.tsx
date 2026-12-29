@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
-import { exampleCapture, exampleScore, isLessonMatch, lessons } from "./lesson.ts";
+import {
+  earlierPairs,
+  exampleScore,
+  isLessonMatch,
+  lessons,
+  lessonSets,
+  modes,
+  practicePayments,
+} from "./lesson.ts";
 import styles from "./learn.module.css";
 import {
   AdvancedRules,
@@ -16,131 +24,170 @@ import {
   TurnRules,
 } from "./rulebook.tsx";
 
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function PracticeScore() {
+  return (
+    <div className={styles.practiceScore}>
+      {lessonSets.map((set) => (
+        <div key={set.name}>
+          <h3>
+            {set.name} <strong>+{set.points}</strong>
+          </h3>
+          <div className={styles.cardRow}>
+            {set.cards.map((id) => (
+              <FlowerCard
+                key={id}
+                id={id}
+                label={earlierPairs.some((earlier) => earlier === id) ? "Earlier" : "New"}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Practice() {
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [decision, setDecision] = useState<"go" | "stop" | null>(null);
+  const section = useRef<HTMLElement>(null);
   const lesson = lessons[step];
   const correct = selected !== null && isLessonMatch(step, selected);
   const done = step === 3;
 
-  function next() {
+  function move(to: number) {
     setSelected(null);
     setDecision(null);
-    setStep((current) => Math.min(3, current + 1));
+    setStep(to);
+    section.current?.focus({ preventScroll: true });
+    section.current?.scrollIntoView({ block: "start" });
   }
 
   return (
-    <section id="practice" className={styles.lesson} aria-labelledby="practice-title">
-      <div className={styles.practiceIntro}>
-        <h2 id="practice-title">Try it yourself</h2>
-        <p>Three short examples. No opponent or account needed.</p>
-      </div>
+    <section
+      id="practice"
+      className={styles.lesson}
+      ref={section}
+      tabIndex={-1}
+      aria-labelledby="practice-title"
+    >
       <div className={styles.progress}>
-        <span>{done ? "Practice complete" : `Step ${step + 1} of 3`}</span>
+        <span>{done ? "Practice complete" : `Practice · Step ${step + 1} of 3`}</span>
         <progress max={3} value={done ? 3 : step} aria-label="Lesson progress" />
+      </div>
+      <div className={styles.practiceIntro} aria-live="polite" aria-atomic="true">
+        <h2 id="practice-title">
+          {lesson?.title ?? (done ? "You’re ready to play!" : "Go or Stop?")}
+        </h2>
+        {lesson ? (
+          <p>{lesson.text}</p>
+        ) : done ? (
+          <p>
+            Match by month. Score by collecting sets. Call Stop when you want to secure the win.
+          </p>
+        ) : (
+          <p>
+            You had two brights and two birds. The August moon and geese complete both sets. Your
+            March pair scores nothing yet.
+          </p>
+        )}
       </div>
       {lesson ? (
         <>
-          <h2 id="lesson-title">{lesson.title}</h2>
-          <p>{lesson.text}</p>
           <div className={styles.practice}>
-            <p>{step === 0 ? "Your hand card" : "Stock card"}</p>
-            <FlowerCard id={lesson.source} label={"Month " + getCard(lesson.source).month} />
-            <p>Choose a matching field card</p>
-            <div className={styles.options}>
-              {lesson.options.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-label={`Match ${getCard(id).name}, month ${getCard(id).month}`}
-                  aria-pressed={selected === id}
-                  className={styles.option}
-                  onClick={() => setSelected(id)}
-                >
-                  <FlowerCard id={id} label={"Month " + getCard(id).month} />
-                </button>
-              ))}
+            <div>
+              <p>{step === 0 ? "Your card" : "Draw pile"}</p>
+              <FlowerCard id={lesson.source} label={months[getCard(lesson.source).month - 1]} />
+            </div>
+            <div>
+              <p>Pick a match on the table</p>
+              <div className={styles.options}>
+                {lesson.options.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label={`Match ${getCard(id).name}, month ${getCard(id).month}`}
+                    aria-pressed={selected === id}
+                    className={styles.option}
+                    onClick={() => setSelected(id)}
+                  >
+                    <FlowerCard id={id} label={months[getCard(id).month - 1]} />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <p className={styles.feedback} aria-live="polite">
+          <p className={styles.feedback} role="status">
             {selected
               ? correct
                 ? step === 0
-                  ? "A March pair! Leave it on the field until you draw."
-                  : "The August cards match. Collect both pairs."
-                : "Not quite. Look for the same month and plant."
-              : "Select one card to try a match."}
+                  ? "A March pair! Leave it on the table until the draw."
+                  : "August matches too. Collect all four cards."
+                : `Try again. ${lesson.hint}`
+              : "In a live game, a single match pairs automatically. You choose when two cards match."}
           </p>
-          <Button disabled={!correct} onClick={next} fullWidth>
+          <Button disabled={!correct} onClick={() => move(step + 1)} fullWidth>
             Continue
           </Button>
         </>
       ) : done ? (
-        <>
-          <h2 id="lesson-title">You're ready to play!</h2>
-          <p>Match months, collect scoring combinations, and choose when to end the round.</p>
-          <div className={styles.actions}>
-            <Link href="/" className={styles.play}>
-              Play Go-Stop
-            </Link>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setStep(0);
-                setSelected(null);
-                setDecision(null);
-              }}
-            >
-              Practice again
-            </Button>
-          </div>
-        </>
+        <div className={styles.actions}>
+          <Link href="/" className={styles.play}>
+            Play Go-Stop
+          </Link>
+          <Button variant="secondary" onClick={() => move(0)}>
+            Practice again
+          </Button>
+        </div>
       ) : (
         <>
-          <h2 id="lesson-title">Go or Stop?</h2>
+          <PracticeScore />
           <p>
-            These captured cards include three brights and Godori. Together they score{" "}
-            {exampleScore.total} points, enough to call Go or Stop in either mode.
+            You have <strong>{exampleScore.total} points</strong>. You can call at{" "}
+            {modes.matgo.stopThreshold} in Matgo. Your opponent has a bright, so there’s no extra
+            penalty.
           </p>
-          <div className={styles.captures}>
-            {exampleCapture.map((id) => (
-              <FlowerCard key={id} id={id} label={"Month " + getCard(id).month} />
-            ))}
-          </div>
           <div className={styles.actions}>
-            <Button aria-pressed={decision === "go"} onClick={() => setDecision("go")}>
-              Go
-            </Button>
             <Button
               variant="secondary"
-              aria-pressed={decision === "stop"}
-              onClick={() => setDecision("stop")}
+              aria-pressed={decision === "go"}
+              onClick={() => setDecision("go")}
             >
+              Go
+            </Button>
+            <Button aria-pressed={decision === "stop"} onClick={() => setDecision("stop")}>
               Stop
             </Button>
           </div>
-          <p className={styles.feedback} aria-live="polite">
-            {decision === "go"
-              ? "Keep playing for a higher score. If an opponent wins before you stop, you risk losing extra points."
-              : decision === "stop"
-                ? "End the round and settle your points now. Both decisions are valid."
-                : "Choose whether to continue or finish the round."}
+          <p className={styles.feedback} role="status">
+            {decision === "go" ? (
+              <>
+                Your opponent plays next. A fourth bright would give you{" "}
+                <strong>{exampleScore.total + 1} base points</strong> and another choice. Stop then
+                for {practicePayments.go.base} + {practicePayments.go.goBonus} Go bonus ={" "}
+                <strong>{practicePayments.go.points} points</strong>. If your opponent wins first,
+                you pay double.
+              </>
+            ) : decision === "stop" ? (
+              <>
+                You win now. Your opponent pays{" "}
+                <strong>{practicePayments.stop.points} points</strong>. Try Go to see what you’d
+                risk for a bigger win.
+              </>
+            ) : (
+              "Try both choices. Go keeps the round going. Stop wins it now."
+            )}
           </p>
-          <Button fullWidth disabled={!decision} onClick={next}>
+          <Button fullWidth disabled={!decision} onClick={() => move(3)}>
             Finish practice
           </Button>
         </>
       )}
       {step > 0 && !done && (
-        <Button
-          variant="quiet"
-          onClick={() => {
-            setStep(step - 1);
-            setSelected(null);
-            setDecision(null);
-          }}
-        >
+        <Button variant="quiet" onClick={() => move(step - 1)}>
           Previous step
         </Button>
       )}

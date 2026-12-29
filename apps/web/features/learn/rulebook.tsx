@@ -109,15 +109,17 @@ export function QuickRules() {
       />
       <ol className={styles.quickSteps} aria-label="Your first round">
         <li>
-          <strong>Match</strong>Pick a card that shares a month with a face-up card on the table.
+          <strong>Match</strong>Play a card that shares a month with a face-up card on the table. If
+          nothing matches, play any card.
         </li>
         <li>
-          <strong>Collect</strong>Wait for the automatic draw. Both cards can make pairs. Watch your
-          captures fill up by type.
+          <strong>Collect</strong>The game flips a second card. It can make another pair. Keep the
+          captured cards and group them by type to score.
         </li>
         <li>
           <strong>Win</strong>Reach {modes.gostop.stopThreshold} points with three players or{" "}
-          {modes.matgo.stopThreshold} with two. Call Stop to win, or Go to risk another turn.
+          {modes.matgo.stopThreshold} with two. Stop wins the round. Go gives the next player a
+          turn.
         </li>
       </ol>
       <div className={styles.basicsGrid}>
@@ -176,12 +178,17 @@ export function TurnRules() {
         description="Play a card from your hand. The game then flips the top card from the draw pile. Each card gets its own chance to match."
       />
       <TurnExample />
+      <div>
+        <a className={styles.primaryLink} href="#practice">
+          Try this turn yourself
+        </a>
+      </div>
       <div className={styles.matchCases}>
         <h3>How many cards on the table match your month?</h3>
         <div className={styles.caseGrid}>
           <div>
             <strong>No match</strong>
-            <span>Leave the card on the field.</span>
+            <span>It stays on the table unless the draw matches it.</span>
           </div>
           <div>
             <strong>One match</strong>
@@ -189,7 +196,7 @@ export function TurnRules() {
           </div>
           <div>
             <strong>Two matches</strong>
-            <span>Choose one field card to capture.</span>
+            <span>Pick one. Keep the other on the table unless the draw matches it.</span>
           </div>
           <div>
             <strong>Three matches</strong>
@@ -277,16 +284,16 @@ export function DecisionRules() {
     <section id="go-stop" className={styles.guideSection} aria-label="Go or Stop">
       <SectionHeading
         title="Go or Stop?"
-        description="You get your first choice at 7 points in Matgo or 3 in Go-Stop. The number beside your portrait shows how close you are."
+        description={`Your first target is ${modes.matgo.stopThreshold} in Matgo or ${modes.gostop.stopThreshold} in Go-Stop. If you see 2 / 3 beside your portrait, you’re one point away from choosing.`}
       />
       <div className={styles.decisionGrid}>
         <div className={styles.goChoice}>
           <span lang="ko">고</span>
           <h3>Go</h3>
           <p>
-            Keep playing. Your base score must increase before you can call again. Your first two
-            calls each add a point at settlement. From your third call onward, each Go doubles the
-            result, including those two points.
+            The next player takes a turn. To call again, beat the score you had when you said Go.
+            Your first two calls each add a point at settlement. From your third call onward, each
+            Go doubles the result, including those two points.
           </p>
           <small>Another player can still win the round.</small>
         </div>

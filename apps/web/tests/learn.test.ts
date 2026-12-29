@@ -1,6 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { getCard } from "../../../packages/engine/src/cards.ts";
-import { exampleScore, isLessonMatch, lessons, modes } from "../features/learn/lesson.ts";
+import { CARD_IDS, getCard } from "../../../packages/engine/src/cards.ts";
+import {
+  applyRoundAction,
+  getRoundActions,
+  roundScores,
+  startScoredRound,
+} from "../../../packages/engine/src/round.ts";
+import {
+  earlierPairs,
+  exampleCapture,
+  lessonSets,
+  practicePayments,
+  exampleScore,
+  isLessonMatch,
+  lessons,
+  modes,
+} from "../features/learn/lesson.ts";
 
 import {
   illustratedScores,
@@ -60,5 +75,73 @@ describe("animated turn example", () => {
       expect(new Set(turnExample.map((card) => card.positions[i])).size).toBe(4);
     }
     expect(turnExample.every((card) => card.positions[3].startsWith("capture"))).toBe(true);
+  });
+});
+
+describe("one continuous Matgo turn", () => {
+  it("uses the cards from the illustrated turn and leaves only the unmatched choices", () => {
+    const [hand, field, stock, other] = turnExample;
+    expect(lessons[0].source).toBe(hand.id);
+    expect(lessons[1].source).toBe(stock.id);
+    expect(lessons[0].options.filter((id) => id !== field.id)).toEqual(lessons[1].options);
+    expect(lessons[1].options).toContain(other.id);
+    expect(
+      lessonSets
+        .flatMap((set) => set.cards)
+        .filter((id) => !earlierPairs.some((earlier) => earlier === id)),
+    ).toEqual([stock.id, other.id]);
+  });
+
+  it("replays the turn and both payment paths through the scored round engine", () => {
+    // The first four plays set up the illustrated hand. Other field cards stay out of the way.
+    const hand = ["01-1", "03-1", "03-2", "11-1"].map((n) => "hwatu-" + n);
+    const rival = ["12-1", "03-3", "11-2"].map((n) => "hwatu-" + n);
+    const table = ["01-3", "02-3", "03-4", "04-3", "12-3", "05-1", "06-1", "07-1"].map(
+      (n) => "hwatu-" + n,
+    );
+    const draws = ["02-1", "10-1", "04-1", "08-2", "08-1", "09-1", "12-4"].map((n) => "hwatu-" + n);
+    const used = new Set([...hand, ...rival, ...table, ...draws]);
+    const rest = CARD_IDS.filter((id) => !used.has(id));
+    let state = startScoredRound({
+      mode: "matgo",
+      phase: "opening",
+      revision: 0,
+      dealer: "you",
+      currentPlayer: "you",
+      players: [
+        { id: "you", hand: [...hand, ...rest.splice(0, 6)], captured: [] },
+        { id: "rival", hand: [...rival, ...rest.splice(0, 7)], captured: [] },
+      ],
+      table,
+      deck: [...draws, ...rest],
+    });
+    function play(card: string) {
+      state = applyRoundAction(state, state.board.currentPlayer, { type: "play_card", card });
+    }
+    play(hand[0]!);
+    play(rival[0]!);
+    play(hand[1]!);
+    play(rival[1]!);
+    expect(state.board.players[0]!.captured).toEqual(expect.arrayContaining([...earlierPairs]));
+    expect(roundScores(state)[0]!.score.total).toBe(0);
+    expect(state.board.table).toEqual(expect.arrayContaining([...lessons[0].options]));
+    expect(state.board.deck[0]).toBe(lessons[1].source);
+    play(lessons[0].source);
+    expect([...state.board.players[0]!.captured].sort()).toEqual([...exampleCapture].sort());
+    expect(roundScores(state)[0]!.score).toEqual(exampleScore);
+    expect(getRoundActions(state, "you")).toEqual([{ type: "go" }, { type: "stop" }]);
+    expect(applyRoundAction(state, "you", { type: "stop" }).result?.liabilities).toEqual([
+      practicePayments.stop,
+    ]);
+    expect(practicePayments.stop.points).toBe(8);
+    state = applyRoundAction(state, "you", { type: "go" });
+    expect(state.board.currentPlayer).toBe("rival");
+    expect(getRoundActions(state, "you")).toEqual([]);
+    play(rival[2]!);
+    play(hand[3]!);
+    expect(applyRoundAction(state, "you", { type: "stop" }).result?.liabilities).toEqual([
+      practicePayments.go,
+    ]);
+    expect(practicePayments.go.points).toBe(10);
   });
 });

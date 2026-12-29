@@ -216,7 +216,6 @@
   text-align: center;
 }
 .cardRow,
-.captures,
 .options,
 .actions {
   display: flex;
@@ -417,9 +416,6 @@
   max-width: none;
   gap: 14px;
 }
-.lesson > h2 {
-  font-size: 22px;
-}
 .progress {
   display: flex;
   gap: 12px;
@@ -435,14 +431,60 @@
   display: grid;
   justify-items: center;
   text-align: center;
-  gap: 10px;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: clamp(24px, 6vw, 64px);
   background: var(--table-bg);
+  background-image: var(--felt-weave);
   color: white;
   padding: 15px 8px;
   border-radius: 12px;
 }
 .practice p {
   font-size: 14px;
+  font-weight: 650;
+}
+.practice > div {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.practice > div:first-child .card {
+  margin: 7px;
+}
+.practice .card {
+  font-size: 13px;
+  font-weight: 700;
+}
+.practiceScore {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px clamp(24px, 6vw, 64px);
+  border-radius: 12px;
+  background: #e9f0f5;
+  padding: 16px 6px;
+}
+.practiceScore h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.practiceScore strong {
+  color: var(--red);
+  font-size: 18px;
+}
+.practiceScore .card:last-child {
+  font-weight: 750;
+  color: var(--red);
+}
+.lesson .actions > button {
+  min-width: 96px;
+}
+.lesson:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
 }
 .option {
   background: transparent;
@@ -528,6 +570,20 @@
     padding: 20px 14px;
     gap: 16px;
   }
+  .lesson {
+    gap: 12px;
+    font-size: 15px;
+  }
+  .practiceScore {
+    gap: 12px;
+    padding-block: 10px;
+  }
+  .practiceScore .cardRow {
+    gap: 4px;
+  }
+  .practiceScore .card {
+    width: clamp(34px, 10vw, 60px);
+  }
   .basicsGrid,
   .scoreGrid,
   .decisionGrid {
@@ -586,5 +642,19 @@
   .quickSteps {
     grid-template-columns: 1fr;
     gap: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .practice {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px 4px;
+  }
+  .practice > div:first-child {
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  .practice .card {
+    width: 47px;
   }
 }

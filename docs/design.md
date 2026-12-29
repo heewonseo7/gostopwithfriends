@@ -77,6 +77,12 @@ capture area. The animation is local to the guide, never changes a live game,
 starts only on request, supports both manual steps and pause, and respects
 reduced-motion preferences. The displayed cards are a teaching subset of the field.
 
+## Teaching one turn
+
+The [Institute of Education Sciences practice guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/1) recommends alternating demonstrations with practice and pairing illustrations with explanations. The replay and the interactive lesson share a March match and an August draw. The replay shows the four cards in isolation. Practice places the turn later in Matgo, where two earlier brights and two birds give those same captures a different value.
+
+The lesson shows a subset of the field and highlights only cards that score. The opponent already has the rain bright, so there is no Gwang-bak. The two choices use the engine’s settlement calculation. The lesson test plays a legal deal through both paths. See the [rules audit](rules.md) for the table’s variant of [Pagat’s rules](https://www.pagat.com/fishing/gostop.html).
+
 ## Playing at a glance
 
 Separate public matchmaking, invitations and practice so a guest knows who will be at the table. [Trickster Cards](https://www.trickstercards.com/home/help/play-practice-join.html) provides a useful comparison for these entry points. The room link prefills the code and leaves joining to the recipient.

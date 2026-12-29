@@ -11,6 +11,9 @@ import styles from "./table-style.module.css";
 const cloths = { pine: "Pine", blue: "Blue", plum: "Plum", night: "Midnight" };
 const defaultCloth = "blue";
 const portraits = {
+  spring: environments.spring.companion,
+  summer: environments.summer.companion,
+  autumn: environments.autumn.companion,
   warbler: "February warbler",
   chick: "January crane",
   fawn: "October fawn",
@@ -23,7 +26,8 @@ const portraits = {
 type Cloth = keyof typeof cloths;
 type Portrait = keyof typeof portraits;
 export const LocalSeat = createContext<{
-  portrait: Portrait | Season | null;
+  portrait: Portrait | null;
+  motion?: boolean;
   open: () => void;
 } | null>(null);
 
@@ -139,7 +143,10 @@ export function TableStylePicker({
           aria-describedby="card-example"
         >
           <span aria-hidden="true" className={styles.seat}>
-            <SeatPortrait motif={style.activePortrait ?? "warbler"} />
+            <SeatPortrait
+              motif={style.activePortrait ?? "warbler"}
+              expression={sample % 2 ? "happy" : "idle"}
+            />
             <span>You</span>
           </span>
           <span aria-hidden="true" className={styles.hand}>

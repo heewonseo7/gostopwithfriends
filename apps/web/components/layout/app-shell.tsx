@@ -93,9 +93,11 @@ export function AppShell({ session, children }: { session: GameSession; children
           Shuffle verification: {state.handshakeError}
         </p>
       )}
-      <LocalSeat.Provider value={{ portrait: tableStyle.activePortrait, open: tableStyle.open }}>
+      <LocalSeat.Provider
+        value={{ portrait: tableStyle.activePortrait, open: tableStyle.open, motion }}
+      >
         <Scenery.Provider value={scene}>
-          {scene && <SeasonalMat />}
+          {scene && <SeasonalMat waiting={!!state.queue} />}
           {children}
         </Scenery.Provider>
       </LocalSeat.Provider>

@@ -4,6 +4,8 @@ import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { getCard, isBonusCard } from "../../../packages/engine/src/cards.ts";
 import { artworkUrl, CARD_ARTWORK_ASPECT, CARD_BACK_ID } from "../lib/artwork.ts";
+import { TigerCub } from "./tiger-cub.tsx";
+import type { Expression } from "../lib/companions.ts";
 import { seasonPortrait, type Season } from "../lib/seasons.ts";
 import type { ArtworkManifest } from "../lib/artwork.ts";
 
@@ -34,9 +36,24 @@ export const characters = {
 };
 
 type Portrait = keyof typeof portraits | keyof typeof characters;
-export function SeatPortrait({ motif, cheer }: { motif: Portrait | Season; cheer?: boolean }) {
+export function SeatPortrait({
+  motif,
+  cheer,
+  expression = "idle",
+}: {
+  motif: Portrait | Season;
+  cheer?: boolean;
+  expression?: Expression;
+}) {
   const manifest = useContext(ArtworkContext);
-  if (motif === "spring" || motif === "summer" || motif === "autumn") {
+  if (motif === "spring") {
+    return (
+      <span className="seat-portrait" data-motif={motif} aria-hidden="true">
+        <TigerCub place="portrait" face={expression} />
+      </span>
+    );
+  }
+  if (motif === "summer" || motif === "autumn") {
     return (
       <span
         className="seat-portrait"

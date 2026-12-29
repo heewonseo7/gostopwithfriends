@@ -215,6 +215,10 @@
   }
 }
 
+[data-motif="spring"] {
+  --portrait-paper: #fff1d7;
+}
+
 /* Keep portrait crops identical in the picker and at the table. */
 [data-motif="warbler"],
 [data-motif="chick"],

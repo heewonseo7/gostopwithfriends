@@ -921,44 +921,35 @@ footer .muted {
   background: var(--button-face);
   box-shadow: 0 3px var(--button-edge);
 }
-.room[data-phase="lobby"] .room-summary .players {
-  padding: 12px 16px;
-  background: color-mix(in srgb, var(--rail) 8%, white);
-  color: var(--rail);
-  border-radius: 12px;
-  list-style: none;
-  margin: 0;
-  display: grid;
-  gap: 8px;
+
+.room[data-phase="lobby"] .room-summary {
+  background: #fff8ea;
+  color: #19344c;
+  --button-face: linear-gradient(#e6432d, #bf301e);
+  --button-edge: #8c2618;
+  --button-ink: #fffaf0;
+}
+.room[data-phase="lobby"] .room-heading {
+  justify-content: center;
+}
+.room[data-phase="lobby"] .room-details summary {
+  cursor: pointer;
+  font-size: 15px;
+}
+.room[data-phase="lobby"] .room-detail-body {
   font-size: 14px;
 }
+.room[data-phase="lobby"] .room-summary > button:disabled {
+  color: #495b70;
+  background: #e3e8ee;
+  box-shadow: 0 2px #b5bdc6;
+  opacity: 1;
+}
 .lobby-status {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   color: var(--label);
   font-size: 15px;
-  font-weight: 600;
-}
-.lobby-status img {
-  flex: none;
-  transform-origin: bottom center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lobby-status img {
-    animation: hello 0.62s ease-out;
-  }
-}
-@keyframes hello {
-  28% {
-    transform: translateY(-6px) rotate(-10deg);
-  }
-  62% {
-    transform: rotate(7deg);
-  }
-  85% {
-    transform: rotate(-3deg);
-  }
+  text-align: center;
+  font-weight: 680;
 }
 .room-summary .invite-code-row input {
   color: #193d5c;

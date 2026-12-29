@@ -24,7 +24,7 @@ export function seatReaction(event: TurnFeedback | null, id: string, bot: boolea
   const count = event.captures.find((entry) => entry.player === id)?.cards.length ?? 0;
   // Only bots get expressive dialogue. A human seat reports the observed play.
   if (event.specials.some((move) => move.kind === "ppeok"))
-    return { kind: "loss", label: bot ? "앗!" : "Ppeok" };
+    return { kind: "loss", ppeok: true, label: bot ? "앗!" : "Ppeok" };
   if (event.action === "go") return { kind: "cheer", label: "Go ×" + (event.goCount ?? 1) };
   if (event.specials.length || count >= 4)
     return {

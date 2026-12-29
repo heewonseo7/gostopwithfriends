@@ -7,6 +7,7 @@ import { fanPosition } from "../../lib/table-layout.ts";
 import { HwatuArtwork, SeatPortrait } from "../../components/artwork.tsx";
 import { playerName, signedPoints } from "../../lib/score-display.ts";
 import styles from "./game.module.css";
+import { seatExpression } from "../../lib/companions.ts";
 import { seatReaction } from "../../lib/table-moments.ts";
 import type { TurnFeedback } from "../../lib/turn-feedback.ts";
 import { SeatCaptures } from "./seat-captures.tsx";
@@ -46,6 +47,13 @@ export function PlayerSeat({
         : ((["blossom", "bird", "maple"] as const)[view.config.players.indexOf(id)] ?? "blossom");
   const reaction = seatReaction(feedback, id, bot >= 0);
   const disconnected = room.disconnected.includes(id);
+  const winners = room.phase === "finished" ? view.winners : view.round.result?.winners;
+  const result =
+    winners?.length && winners.length < view.config.players.length
+      ? winners.includes(id)
+        ? "win"
+        : "loss"
+      : undefined;
   return (
     <article
       className={[styles.seat, active && styles["active-seat"], self && styles["own-seat"]]
@@ -68,6 +76,7 @@ export function PlayerSeat({
             <SeatPortrait
               motif={self && localPortrait ? localPortrait : motif}
               cheer={reaction?.kind === "cheer"}
+              expression={seatExpression(reaction, active, disconnected, result)}
             />
             {reaction?.label && <span className={styles.reaction}>{reaction.label}</span>}
           </span>

@@ -8,6 +8,7 @@ import styles from "./lobby.module.css";
 const faces = ["02", "10", "01", "03", "08"];
 
 export function useOpeningDeal(queued: boolean) {
+  const scene = useContext(Scenery);
   const [opening, setOpening] = useState(!queued);
   const [reduced, setReduced] = useState(false);
   const checked = useRef(false);
@@ -47,8 +48,8 @@ export function useOpeningDeal(queued: boolean) {
     };
   }, [opening]);
   return {
-    opening: opening && !queued,
-    replay: reduced || queued ? undefined : () => setOpening(true),
+    opening: opening && !queued && scene?.motion !== false,
+    replay: reduced || queued || scene?.motion === false ? undefined : () => setOpening(true),
   };
 }
 

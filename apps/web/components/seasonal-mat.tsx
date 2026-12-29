@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import { createContext, useContext } from "react";
 import { environments, mat, paperPosition, seasons, type Season } from "../lib/seasons.ts";
+import { CourtyardCub } from "./tiger-cub.tsx";
 import styles from "./seasonal-mat.module.css";
 
 type Scene = { season: Season; choose: (next: Season) => void; motion: boolean };
@@ -20,14 +21,16 @@ export function seasonColors(season: Season) {
   } as CSSProperties;
 }
 
-export function SeasonalMat() {
+export function SeasonalMat({ waiting }: { waiting: boolean }) {
   const scene = useContext(Scenery);
   if (!scene) return null;
   const { season, choose, motion } = scene;
   const { title, companion } = environments[season];
   return (
     <aside className={styles.mat} aria-label={title}>
-      <div key={season} className={styles.art} role="img" aria-label={companion + " · " + title}>
+      <div key={season} className={styles.art} data-motion={motion || undefined}>
+        <div className={styles.paper} role="img" aria-label={companion + " · " + title} />
+        {season === "spring" && <CourtyardCub motion={motion} waiting={waiting} />}
         {motion && (
           <div className={styles.scatter} aria-hidden="true">
             <i />

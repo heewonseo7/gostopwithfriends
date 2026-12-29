@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { TableMoment } from "../features/game/table-moment.tsx";
 import { tableCues, samples, previewSlap, cueGain } from "../lib/table-sound.ts";
 import { planCardFlights, tableTiming } from "../lib/table-motion.ts";
+import { seatExpression } from "../lib/companions.ts";
 import { seatReaction, tableMoment } from "../lib/table-moments.ts";
 import { specialLabels, type TurnFeedback } from "../lib/turn-feedback.ts";
 
@@ -86,6 +87,28 @@ describe("card sounds", () => {
   });
 });
 describe("public reactions", () => {
+  it("uses public turn, capture, transfer and outcome signals for companion expressions", () => {
+    const face = (event: TurnFeedback | null, active = false) =>
+      seatExpression(seatReaction(event, "a", false), active, false);
+    expect(face(null)).toBe("idle");
+    expect(face(null, true)).toBe("thinking");
+    expect(face(pending)).toBe("happy");
+    expect(face({ ...pending, actor: "b" })).toBe("idle");
+    expect(face({ ...play, action: "go" })).toBe("celebrating");
+    expect(face({ ...play, specials: [{ kind: "ppeok", piReward: 0, month: 1 }] })).toBe(
+      "surprised",
+    );
+    expect(
+      face({
+        ...play,
+        actor: "b",
+        transfers: [{ from: "a", to: "b", cards: ["hwatu-01-3"], units: 1, reason: "jjok" }],
+      }),
+    ).toBe("sad");
+    expect(seatExpression(null, true, true)).toBe("sleeping");
+    expect(seatExpression(null, false, false, "win")).toBe("celebrating");
+    expect(seatExpression(null, false, false, "loss")).toBe("sad");
+  });
   it("avoids inventing dialogue for a human and shows the actual transferred units", () => {
     const event = {
       ...pending,

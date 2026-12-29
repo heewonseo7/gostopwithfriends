@@ -1,0 +1,117 @@
+.table {
+  --size: clamp(53px, 15vw, 78px);
+  --edge: calc(var(--size) - 5px);
+  list-style: none;
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  padding: 0 4px 13px;
+  margin: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #fff8ea;
+  color: #fff9ec;
+  text-align: center;
+}
+.table::before,
+.table::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--edge) -12% -30%;
+  border-radius: 50% 50% 0 0 / 15px 15px 0 0;
+  background: var(--felt-weave), #185997;
+  box-shadow: 0 -3px #3079b5;
+}
+.table::after {
+  top: calc(var(--edge) + 5px);
+  border-top: 2px dashed #ffeecf;
+  background: none;
+  box-shadow: none;
+}
+.table li {
+  display: grid;
+  justify-items: center;
+  width: min(50%, 175px);
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.table li[data-away] .visitor {
+  opacity: 0.68;
+}
+.table small {
+  font-size: 12px;
+  font-weight: 560;
+  margin-top: 2px;
+}
+.table strong {
+  margin-top: 17px;
+}
+.visitor {
+  display: grid;
+  place-items: end center;
+  height: var(--size);
+  width: 100%;
+  transform-origin: bottom center;
+}
+.visitor > svg {
+  width: calc(var(--size) * 1.27);
+  margin-bottom: -5px;
+}
+.visitor img {
+  width: calc(var(--size) * 0.9);
+  height: auto;
+  margin-bottom: -2px;
+}
+.visitor :global(.seat-portrait) {
+  width: calc(var(--size) * 0.88);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--portrait-paper, #fff5de) var(--portrait-position, center 27%) /
+    var(--portrait-size, 125%) auto no-repeat;
+  box-shadow:
+    0 0 0 3px #fff,
+    0 2px 6px #4425114d;
+}
+.empty {
+  color: #e7f4ff;
+}
+.empty strong {
+  font-weight: 550;
+}
+.placeholder {
+  height: var(--size);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.placeholder::before {
+  content: "";
+  width: 54%;
+  height: 57%;
+  border: 2px dashed #b5a085;
+  border-radius: 8px;
+  rotate: 8deg;
+  transform: translateY(10%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .table[data-motion] .visitor {
+    animation: welcome 0.56s ease-out;
+  }
+}
+@keyframes welcome {
+  0% {
+    opacity: 0.2;
+    transform: translateY(14px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(-4px) rotate(-6deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}

@@ -101,3 +101,15 @@ Separate public matchmaking, invitations and practice so a guest knows who will 
 The hand sorts by month. Field piles keep their positions for the deal. A highlight previews a visible pair after selection. Only targets returned by the game server accept clicks. Each seat shows its base score against its next Go or Stop threshold, including the increase after a Go. The capture trays fan horizontally to protect hand space. Full scoring details remain below the table.
 
 The live table and turn lesson animate transforms and opacity following the [web.dev animation guide](https://web.dev/articles/animations-guide). Pointer or keyboard input cancels cosmetic flights. Scroll and resize measurements coalesce within an animation frame. Reduced-motion mode skips flight measurements. Check the smallest phone layout against [WCAG target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) when changing card spacing.
+
+## Seasonal companions
+
+Spring opens with the tiger peeking over the mat. Tap the tiger or focus it and press Enter to play with a petal. The card fan replays the opening. A queued search, invitation link or reduced-motion preference skips the introduction. Turning off scenery motion also skips it while seasonal art is active. A still expression acknowledges a tap even with motion off.
+
+In Customize, Auto follows the lobby season. Picking any animal or card pins that portrait to this browser. Private rooms show the local portrait alongside illustrated visitors and empty seats. A visitor is a local decoration for a remote seat. Names, connection status and host controls come from the room. The game uses confirmed seat reactions, the public turn and the outcome to select the tiger's expression. It never reads the hand or stock for this purpose.
+
+### Artwork handoff
+
+- Keep the original `public/assets/environments/seasons.png` sheet at 1536 × 1024. The three 500-pixel windows and portrait crops are in `apps/web/lib/seasons.ts`. Sprite paths in `components/tiger-cub.tsx` use sheet coordinates. The courtyard begins at x = 4. Each instance owns its clip IDs.
+- For a new illustration, export a 500 × 1024 logical scene at double resolution in WebP. Keep the foreground seam around y = 330, with the center of the felt clear for controls. Export clean scenery behind the character. Separate the edge, head, eyes, paws, torso and tail in registered SVG groups or same-size transparent WebP layers. Keep all expressions aligned to one viewBox. Use lowercase filenames such as `lotus-pond.webp` and `tree-frog.svg`.
+- Add the season name, colors, companion and crop to the catalog. Wire the new portrait into `SeatPortrait` and Customize. Preserve the existing saved keys. Use the expression names from `lib/companions.ts` and neutral art for unsupported poses. Test tab focus, motion disabled, reduced motion, a narrow phone and a private room before shipping.

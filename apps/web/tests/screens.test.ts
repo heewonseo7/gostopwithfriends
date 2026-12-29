@@ -86,6 +86,11 @@ describe("frontend screens", () => {
     expect(html).toContain('data-cloth="blue"');
     expect(html).toContain('data-season="spring"');
     expect(html).toContain('aria-label="Tiger cub · Cherry blossom courtyard"');
+    expect(html).toContain('aria-label="Play with the tiger cub"');
+    expect(html).toContain('data-expression="idle"');
+    const ids = [...html.matchAll(/<clipPath id="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBeGreaterThan(1);
+    expect(new Set(ids).size).toBe(ids.length);
     expect(html).not.toContain("data-character=");
     expect(html).toContain("Seasonal art");
     expect(html).toContain('aria-label="Replay opening deal"');
@@ -101,6 +106,28 @@ describe("frontend screens", () => {
     );
   });
 
+  it("greets friends at the table using only the local portrait and public seat count", () => {
+    const render = (room: RoomSnapshot) =>
+      renderToStaticMarkup(
+        createElement(
+          LocalSeat.Provider,
+          { value: { portrait: "spring", motion: false, open: () => {} } },
+          createElement(RoomScreen, { room, session: session(room) }),
+        ),
+      );
+    const alone = render(idleRoom);
+    expect(alone).toContain("Open seat");
+    expect(alone).toContain('data-expression="idle"');
+    const together = render({ ...idleRoom, players: ["host", "guest"] });
+    expect(together).not.toContain("Open seat");
+    expect(together).toContain('data-expression="celebrating"');
+    expect(together).not.toContain("data-animate");
+    expect(together.match(/data-expression=/g)).toHaveLength(1);
+    expect(together).toContain("Player 2");
+    expect(render({ ...idleRoom, players: ["host", "guest"], disconnected: ["guest"] })).toContain(
+      "Waiting for everyone to reconnect.",
+    );
+  });
   it("renders guest room controls without requiring an account", () => {
     const html = lobby(false);
     expect(html).toContain("No account required");
@@ -181,6 +208,8 @@ describe("frontend screens", () => {
 
 describe("personal table settings", () => {
   it("restores only known preset names", () => {
+    for (const portrait of ["spring", "summer", "autumn"])
+      expect(readLook("blue", portrait)).toEqual({ cloth: "blue", portrait });
     expect(readLook("pine", "crane")).toEqual({ cloth: "pine", portrait: "crane" });
     expect(readLook("plum", "chick")).toEqual({ cloth: "plum", portrait: "chick" });
     expect(readLook("blue", "fawn")).toEqual({ cloth: "blue", portrait: "fawn" });
@@ -192,7 +221,7 @@ describe("personal table settings", () => {
   it("offers one keyboard-selectable default for each guest preference", () => {
     const picker = lobby(false).split("<dialog")[1]!.split("</dialog>")[0]!;
     for (const [name, count] of [
-      ["portrait", 9],
+      ["portrait", 12],
       ["cloth", 4],
       ["volume", 3],
     ] as const) {

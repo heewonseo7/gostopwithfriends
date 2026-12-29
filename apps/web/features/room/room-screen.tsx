@@ -5,7 +5,7 @@ import type { RoomSnapshot } from "../../../../packages/protocol/src/index.ts";
 import type { GameSession } from "../../hooks/use-game-session.ts";
 import { DEAL_RULES } from "../../../../packages/engine/src/rules.ts";
 import { playerName } from "../../lib/score-display.ts";
-import { characters } from "../../components/artwork.tsx";
+import { WaitingSeats } from "./waiting-seats.tsx";
 import { SoundButton } from "../../components/sound-button.tsx";
 import { GameScreen } from "../game/game-screen.tsx";
 import { MatchOutcome } from "./match-outcome.tsx";
@@ -100,6 +100,7 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
           )}
         </div>
         {view && <SoundButton sound={session.sound} />}
+        {room.phase === "lobby" && <WaitingSeats room={room} />}
         <details className="room-details" open={!view}>
           <summary>
             {view && <span className="menu-mark" aria-hidden="true" />}
@@ -160,41 +161,38 @@ export function RoomScreen({ room, session }: { room: RoomSnapshot; session: Gam
               <p className="verified">Shuffle commitment checked.</p>
             )}
             {practice && <p>Practice games stay out of your match history.</p>}
-            <ul className="players">
-              {room.players.map((id) => (
-                <li key={id}>
-                  {playerName(room, id)}
-                  {!practice && !room.matchmade && id === room.host ? " · Host" : ""}
-                  {room.botPlayers?.includes(id)
-                    ? ""
-                    : room.disconnected.includes(id)
-                      ? " · Disconnected"
-                      : " · Connected"}
-                  {room.phase === "contributing" && room.contributed.includes(id)
-                    ? " · Contributed"
-                    : ""}
-                  {room.phase === "awaiting_start_ack" && room.acknowledged.includes(id)
-                    ? " · Verified"
-                    : ""}
-                </li>
-              ))}
-            </ul>
+            {room.phase !== "lobby" && (
+              <ul className="players">
+                {room.players.map((id) => (
+                  <li key={id}>
+                    {playerName(room, id)}
+                    {!practice && !room.matchmade && id === room.host ? " · Host" : ""}
+                    {room.botPlayers?.includes(id)
+                      ? ""
+                      : room.disconnected.includes(id)
+                        ? " · Disconnected"
+                        : " · Connected"}
+                    {room.phase === "contributing" && room.contributed.includes(id)
+                      ? " · Contributed"
+                      : ""}
+                    {room.phase === "awaiting_start_ack" && room.acknowledged.includes(id)
+                      ? " · Verified"
+                      : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </details>
         {room.phase === "lobby" && (
           <p role="status" className="lobby-status">
-            <img
-              key={room.players.length}
-              src={characters.chick + (room.players.length > 1 ? "#cheer" : "")}
-              width="60"
-              height="60"
-              alt=""
-            />
-            {room.players.length < roomSize
-              ? "Share the link or code with a friend to fill the table."
-              : room.host === room.self
-                ? "Everyone’s here. Start when you’re ready."
-                : "Waiting for the host to start."}
+            {room.disconnected.length
+              ? "Waiting for everyone to reconnect."
+              : room.players.length < roomSize
+                ? "Share the link or code with a friend to fill the table."
+                : room.host === room.self
+                  ? "Everyone’s here. Start when you’re ready."
+                  : "Waiting for the host to start."}
           </p>
         )}
         {room.phase === "lobby" && room.host === room.self && (

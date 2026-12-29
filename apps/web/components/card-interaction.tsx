@@ -162,8 +162,10 @@ function BoardControls({
       ? "Claim the bonus and draw a replacement."
       : "No match yet. The draw could pair it.";
   else if (selectable.size) prompt = "Select a card from your hand.";
-  else if (globalActions.some((action) => action.type === "go" || action.type === "stop"))
-    prompt = "Choose Go or Stop.";
+  else if (globalActions.some((action) => action.type === "stop"))
+    prompt = globalActions.some((action) => action.type === "go")
+      ? "Choose Go or Stop."
+      : "The deck is empty. Call Stop to score.";
   else if (globalActions.length) prompt = "Choose an available action.";
   else
     prompt = room.botPlayers?.includes(view.round.currentPlayer)
@@ -243,16 +245,18 @@ function BoardControls({
       <section className="hand-area" aria-label="Your hand" aria-describedby={promptId}>
         {handHeader}
         <h4>Your hand</h4>
-        <Cards
-          ids={[...view.round.hand].sort(byMonth)}
-          testId="own-card"
-          interactive={selectable}
-          selected={selected}
-          onSelect={(id, keyboard) => {
-            focusNext.current = keyboard && selected !== id;
-            setSelected((previous) => (previous === id ? null : id));
-          }}
-        />
+        {view.round.hand.length > 0 && (
+          <Cards
+            ids={[...view.round.hand].sort(byMonth)}
+            testId="own-card"
+            interactive={selectable}
+            selected={selected}
+            onSelect={(id, keyboard) => {
+              focusNext.current = keyboard && selected !== id;
+              setSelected((previous) => (previous === id ? null : id));
+            }}
+          />
+        )}
       </section>
       <div className="turn-controls">
         {(selectedActions.length > 0 || globalActions.length > 0 || (selected && !locked)) && (

@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CardInteraction } from "../components/card-interaction.tsx";
 import { describe, expect, it } from "vitest";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
@@ -71,6 +74,31 @@ describe("server-driven board controls", () => {
     expect(controls.globalActions).toEqual([go, stop]);
     expect(controls.selectable.size).toBe(0);
     expect(boardControls(snapshot([stop]), false, null).globalActions).toEqual([stop]);
+  });
+
+  it("prompts for Stop alone on the final draw and offers both calls when play can continue", () => {
+    function decision(actions: RoundAction[], deckCount: number) {
+      const base = snapshot(actions);
+      const room = {
+        ...base,
+        view: {
+          ...base.view,
+          round: { hand: deckCount ? ["hwatu-01-1"] : [], table: [], deckCount },
+        },
+      } as unknown as RoomSnapshot;
+      return renderToStaticMarkup(
+        createElement(CardInteraction, { room, busy: false, onAction: () => false }),
+      );
+    }
+    const lastDraw = decision([stop], 0);
+    expect(lastDraw).toContain("The deck is empty. Call Stop to score.");
+    expect(lastDraw).toContain('data-move="stop"');
+    expect(lastDraw).not.toContain('data-move="go"');
+    expect(lastDraw).not.toContain(">None<");
+    const earlier = decision([go, stop], 2);
+    expect(earlier).toContain("Choose Go or Stop.");
+    expect(earlier).toContain('data-move="go"');
+    expect(earlier).toContain('data-move="stop"');
   });
 
   it("does not create controls for an unknown hand card or a nonexistent target", () => {

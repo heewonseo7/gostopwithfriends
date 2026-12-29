@@ -5,7 +5,7 @@ import type { GameSession } from "../../hooks/use-game-session.ts";
 import { TurnFeedback } from "../../components/turn-feedback.tsx";
 import { CaptureScores } from "../../components/capture-scores.tsx";
 import { RoundSettlement } from "../../components/round-settlement.tsx";
-import { playerName } from "../../lib/score-display.ts";
+import { isMatchDraw, playerName } from "../../lib/score-display.ts";
 import { TableMoment } from "./table-moment.tsx";
 import { PlayerSeat } from "./player-seat.tsx";
 import styles from "./game.module.css";
@@ -66,7 +66,9 @@ export function GameScreen({
             {room.phase === "round_over"
               ? "Round complete"
               : room.phase === "finished"
-                ? `Winner(s): ${view.winners.map((id) => playerName(room, id)).join(", ")}`
+                ? isMatchDraw(view)
+                  ? "Match drawn"
+                  : `${view.winners.map((id) => playerName(room, id)).join(", ")} won`
                 : "Match ended"}
           </p>
         )}

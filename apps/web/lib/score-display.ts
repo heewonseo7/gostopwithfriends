@@ -51,6 +51,12 @@ export function signedPoints(points: number): string {
   return points > 0 ? `+${points}` : String(points);
 }
 
+// The engine lists everyone sharing the highest match total. A draw in
+// the last round alone doesn't erase an earlier lead or a side award.
+export function isMatchDraw(view: NonNullable<RoomSnapshot["view"]>) {
+  return view.winners.length > 1 && view.winners.length === view.config.players.length;
+}
+
 // Retain the original seat order after a player leaves a completed room.
 export function playerName(room: RoomSnapshot, id: string): string {
   const bot = room.botPlayers?.indexOf(id) ?? -1;

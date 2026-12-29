@@ -7,6 +7,7 @@ import { getCard } from "../../../../packages/engine/src/cards.ts";
 import { Button } from "../../components/ui/button.tsx";
 import {
   captureDisplay,
+  isMatchDraw,
   multiplierLabels,
   playerName,
   resultLabels,
@@ -40,15 +41,24 @@ export function MatchOutcome({
   if (!nextRound && !finished && !forfeited && !failed) return null;
 
   const result = nextRound || finished ? view?.round.result : null;
-  const winners = nextRound ? result?.winners : forfeited ? room.forfeit?.winners : view?.winners;
+  const drawn = finished && view && isMatchDraw(view);
+  const winners = nextRound
+    ? result?.winners
+    : forfeited
+      ? room.forfeit?.winners
+      : drawn
+        ? []
+        : view?.winners;
   const won = winners?.includes(room.self);
   const shared = (winners?.length ?? 0) > 1;
   const soleWinner = winners?.length === 1 ? winners[0] : null;
-  const matchTitle = !soleWinner
-    ? "Match complete"
-    : won
-      ? "You won!"
-      : playerName(room, soleWinner).split(" · ")[0] + " won";
+  const matchTitle = drawn
+    ? "It’s a draw"
+    : !soleWinner
+      ? "Match complete"
+      : won
+        ? "You won!"
+        : playerName(room, soleWinner).split(" · ")[0] + " won";
   const title = failed
     ? "Match interrupted"
     : forfeited
@@ -56,7 +66,9 @@ export function MatchOutcome({
         ? "You won by forfeit"
         : "Match forfeited"
       : nextRound
-        ? "Round complete"
+        ? result?.reason === "nagari"
+          ? "Round drawn"
+          : "Round complete"
         : shared
           ? won
             ? "You tied for first"
@@ -71,9 +83,11 @@ export function MatchOutcome({
       ? room.forfeit
         ? `${forfeitLabels[room.forfeit.reason]} · ${room.forfeit.forfeited.map((id) => playerName(room, id)).join(", ")}`
         : "The match ended by forfeit."
-      : result
-        ? resultLabels[result.reason]
-        : null;
+      : result?.reason === "nagari"
+        ? "Nagari · The deck ran out before anyone called Stop."
+        : result
+          ? resultLabels[result.reason]
+          : null;
 
   // The fan belongs to this round. In a longer match its winner can differ
   // from the overall winner. Never substitute a hand or unrevealed cards.
@@ -147,7 +161,9 @@ export function MatchOutcome({
               {winners.map((id) => playerName(room, id)).join(", ")}
             </p>
           )}
-        {nextRound && !winners?.length && <p>No round winner.</p>}
+        {nextRound && result?.reason === "nagari" && (
+          <p>The same dealer starts again. The next win pays double.</p>
+        )}
         {(forfeited || failed) && !view && <p>No final-round settlement was made.</p>}
       </div>
       {roundWinner && winnerScore && sources.length > 0 && (

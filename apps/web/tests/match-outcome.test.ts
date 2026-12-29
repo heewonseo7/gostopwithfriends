@@ -118,6 +118,36 @@ describe("match outcome", () => {
     );
   });
   it("does not render an outcome during play", () => expect(render({ phase: "playing" })).toBe(""));
+
+  it("distinguishes an all-player draw from a drawn round with a match leader", () => {
+    const round = {
+      ...room.view!.round,
+      result: {
+        ...result,
+        reason: "nagari" as const,
+        winners: [],
+        points: players.map((id) => ({ id, delta: 0 })),
+      },
+    };
+    const tied = {
+      ...room.view!,
+      round,
+      winners: players,
+      standings: players.map((id) => ({ id, points: 0, roundWins: 0 })),
+    };
+    const draw = render({ view: tied });
+    expect(draw).toContain("It’s a draw");
+    expect(draw).toContain("Nagari");
+    expect(draw).not.toContain("Joint winners");
+    expect(draw).not.toContain("· Winner");
+    expect(draw).not.toContain("pays double");
+    const next = render({ phase: "round_over", view: { ...tied, winners: [] } });
+    expect(next).toContain("Round drawn");
+    expect(next).toContain("The next win pays double");
+    const ahead = render({ view: { ...room.view!, round } });
+    expect(ahead).toContain("You won!");
+    expect(ahead).toContain("Nagari");
+  });
 });
 
 it("shows a fan of the winner's public captures only at a decisive finish", () => {

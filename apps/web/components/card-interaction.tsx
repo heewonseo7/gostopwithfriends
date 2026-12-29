@@ -4,7 +4,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
-import { boardControls, boardInteractionKey, boardLocked } from "../lib/board-controls.ts";
+import {
+  boardControls,
+  boardInteractionKey,
+  boardLocked,
+  cardFocusIndex,
+  isHeldActivation,
+} from "../lib/board-controls.ts";
 import { Cards, cardName } from "./cards.tsx";
 import { getCard } from "../../../packages/engine/src/cards.ts";
 import { playerName } from "../lib/score-display.ts";
@@ -204,9 +210,26 @@ function BoardControls({
       className="card-interaction"
       ref={board}
       onKeyDown={(event) => {
+        if (isHeldActivation(event)) {
+          event.preventDefault();
+          return;
+        }
         if (event.key === "Escape" && selected && !locked) {
           event.preventDefault();
           cancel();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const card = event.target;
+        if (!(card instanceof HTMLButtonElement) || !card.matches(".card-interactive")) return;
+        const cards = Array.from(
+          card.closest(".cards")?.querySelectorAll<HTMLButtonElement>("button.card-interactive") ??
+            [],
+        );
+        const next = cardFocusIndex(event.key, cards.indexOf(card), cards.length);
+        if (next !== null) {
+          event.preventDefault();
+          cards[next]?.focus();
         }
       }}
     >

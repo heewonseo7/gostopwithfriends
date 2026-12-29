@@ -4,7 +4,31 @@ import { CardInteraction } from "../components/card-interaction.tsx";
 import { describe, expect, it } from "vitest";
 import type { RoundAction } from "../../../packages/engine/src/round.ts";
 import type { RoomSnapshot } from "../../../packages/protocol/src/index.ts";
-import { boardControls, boardInteractionKey } from "../lib/board-controls.ts";
+import {
+  boardControls,
+  boardInteractionKey,
+  cardFocusIndex,
+  isHeldActivation,
+} from "../lib/board-controls.ts";
+
+describe("keyboard play", () => {
+  it.each(["Enter", " "])("requires a fresh %j press to confirm a selection", (key) => {
+    expect(isHeldActivation({ key, repeat: false })).toBe(false);
+    expect(isHeldActivation({ key, repeat: true })).toBe(true);
+  });
+
+  it("moves within the playable hand or capture pair without blocking normal keys", () => {
+    expect(isHeldActivation({ key: "ArrowRight", repeat: true })).toBe(false);
+    expect(cardFocusIndex("ArrowRight", 2, 10)).toBe(3);
+    expect(cardFocusIndex("ArrowLeft", 0, 10)).toBe(9);
+    expect(cardFocusIndex("ArrowRight", 1, 2)).toBe(0);
+    expect(cardFocusIndex("End", 0, 10)).toBe(9);
+    expect(cardFocusIndex("Home", 9, 10)).toBe(0);
+    expect(cardFocusIndex("Tab", 0, 2)).toBeNull();
+    expect(cardFocusIndex("Enter", 0, 2)).toBeNull();
+    expect(cardFocusIndex("ArrowLeft", -1, 0)).toBeNull();
+  });
+});
 
 const ordinary = { type: "play_card", card: "plain" } as const;
 const left = { type: "play_card", card: "pair", target: "left" } as const;

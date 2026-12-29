@@ -90,6 +90,8 @@ The lesson shows a subset of the field and highlights only cards that score. The
 
 ## Playing at a glance
 
+Tab reaches each playable card. Left and Right cycle within the hand or the available capture choices. Home and End jump to the first and last choices. Enter or Space selects a card and moves focus to the next decision. Release and press again to confirm, or press Escape to return to the selected card. The controls use [native button keyboard behavior](https://www.w3.org/WAI/ARIA/apg/patterns/button/) and ignore repeated activation while a key is held.
+
 Separate public matchmaking, invitations and practice so a guest knows who will be at the table. [Trickster Cards](https://www.trickstercards.com/home/help/play-practice-join.html) provides a useful comparison for these entry points. The room link prefills the code and leaves joining to the recipient.
 
 The hand sorts by month. Field piles keep their positions for the deal. A highlight previews a visible pair after selection. Only targets returned by the game server accept clicks. Each seat shows its base score against its next Go or Stop threshold, including the increase after a Go. The capture trays fan horizontally to protect hand space. Full scoring details remain below the table.

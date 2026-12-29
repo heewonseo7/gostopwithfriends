@@ -10,6 +10,28 @@ type BoardSnapshot = Pick<RoomSnapshot, "phase" | "disconnected"> & {
 
 type TableAction = Extract<RoundAction, { type: "choose_match" | "play_card" }>;
 
+// Selecting a card moves focus to its confirmation or first legal capture.
+// Holding the key through that focus change must never confirm the play.
+export function isHeldActivation({ key, repeat }: Pick<KeyboardEvent, "key" | "repeat">) {
+  return repeat && (key === "Enter" || key === " ");
+}
+
+export function cardFocusIndex(key: string, index: number, count: number): number | null {
+  if (index < 0 || index >= count) return null;
+  switch (key) {
+    case "ArrowLeft":
+      return (index + count - 1) % count;
+    case "ArrowRight":
+      return (index + 1) % count;
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
 export function boardLocked(room: BoardSnapshot, busy: boolean): boolean {
   return busy || room.phase !== "playing" || room.disconnected.length > 0 || !room.view;
 }

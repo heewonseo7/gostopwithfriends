@@ -95,7 +95,7 @@ export function CardInteraction(props: BoardProps) {
         Game board
       </h3>
       <BoardControls
-        key={key}
+        interactionKey={key}
         field={field}
         {...props}
         focusBoard={() => heading.current?.focus({ preventScroll: true })}
@@ -105,6 +105,7 @@ export function CardInteraction(props: BoardProps) {
 }
 
 function BoardControls({
+  interactionKey,
   room,
   busy,
   onAction,
@@ -113,8 +114,12 @@ function BoardControls({
   tableNotice,
   field,
   focusBoard,
-}: BoardProps & { field: MonthPile[]; focusBoard: () => void }) {
-  const [selected, setSelected] = useState<string | null>(null);
+}: BoardProps & { interactionKey: string; field: MonthPile[]; focusBoard: () => void }) {
+  // Invalidate just the selection. Remounting the whole field on a pending
+  // request would restart the previous move's stamp and portrait reaction.
+  const [selection, setSelection] = useState<{ key: string; card: string } | null>(null);
+  const selected = selection?.key === interactionKey ? selection.card : null;
+  if (selection && selection.key !== interactionKey) setSelection(null);
   const { selectable, tableActions, selectedActions, globalActions } = boardControls(
     room,
     busy,
@@ -144,7 +149,7 @@ function BoardControls({
   const submit = (action: RoundAction) => {
     if (!locked && onAction(action)) {
       focusBoard();
-      setSelected(null);
+      setSelection(null);
     }
   };
   let prompt: string;
@@ -179,7 +184,7 @@ function BoardControls({
     const handCard = Array.from(
       board.current?.querySelectorAll<HTMLButtonElement>('button[data-testid="own-card"]') ?? [],
     ).find((button) => button.dataset.cardId === selected);
-    setSelected(null);
+    setSelection(null);
     handCard?.focus();
   };
   const actionButton = (action: RoundAction) => (
@@ -253,7 +258,7 @@ function BoardControls({
             selected={selected}
             onSelect={(id, keyboard) => {
               focusNext.current = keyboard && selected !== id;
-              setSelected((previous) => (previous === id ? null : id));
+              setSelection(selected === id ? null : { key: interactionKey, card: id });
             }}
           />
         )}

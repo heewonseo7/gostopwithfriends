@@ -1196,6 +1196,16 @@
   background: #e1f5ff;
   box-shadow: 0 3px 0 #0a3b61;
 }
+@media (prefers-reduced-motion: reduce) {
+  .reaction {
+    animation: dismiss 0s 1.6s forwards;
+  }
+}
+@keyframes dismiss {
+  to {
+    visibility: hidden;
+  }
+}
 @media (max-width: 700px) {
   .reaction {
     font-size: 11px;

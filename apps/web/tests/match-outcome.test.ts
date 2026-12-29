@@ -77,6 +77,7 @@ describe("match outcome", () => {
       "You tied for first",
     );
     expect(render({ self: "b" })).not.toContain("You won!");
+    expect(render({ self: "b", botPlayers: ["a"] })).toContain("Crane won");
     const failed = render({ phase: "failed", failureReason: "handshake_timeout", view: null });
     expect(failed).toContain("Match interrupted");
     expect(failed).toContain("shuffle verification did not finish");
@@ -158,6 +159,7 @@ it("shows the winning categories, bonuses and individual opponent payments", () 
             multipliers: [{ reason: "pi_bak" as const, factor: 2 }],
             points: 8,
           },
+          { opponent: "c", payer: "c", base: 3, goBonus: 0, multipliers: [], points: 3 },
         ],
       },
     },
@@ -168,5 +170,8 @@ it("shows the winning categories, bonuses and individual opponent payments", () 
   expect(html).toContain("Player 2 paid");
   expect(html).toContain("Pi-bak");
   expect(html).toContain("8 pts");
+  expect(html).toContain("Player 3 paid");
+  expect(html).toContain("<b>3 pts</b>");
+  expect(html).not.toContain("3 = ");
   expect(render({ view: updated, phase: "forfeited" })).not.toContain('data-testid="score-story"');
 });

@@ -96,6 +96,11 @@
     font-size: 10px;
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    animation: clear 1.6s step-end forwards;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .ribbon {
     animation: var(--entrance) 0.39s 0.14s cubic-bezier(0.21, 0.81, 0.24, 1.08) backwards;

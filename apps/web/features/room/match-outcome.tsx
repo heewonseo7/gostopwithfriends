@@ -43,6 +43,12 @@ export function MatchOutcome({
   const winners = nextRound ? result?.winners : forfeited ? room.forfeit?.winners : view?.winners;
   const won = winners?.includes(room.self);
   const shared = (winners?.length ?? 0) > 1;
+  const soleWinner = winners?.length === 1 ? winners[0] : null;
+  const matchTitle = !soleWinner
+    ? "Match complete"
+    : won
+      ? "You won!"
+      : playerName(room, soleWinner).split(" · ")[0] + " won";
   const title = failed
     ? "Match interrupted"
     : forfeited
@@ -55,9 +61,7 @@ export function MatchOutcome({
           ? won
             ? "You tied for first"
             : "Match complete"
-          : won
-            ? "You won!"
-            : "Match complete";
+          : matchTitle;
 
   const description = failed
     ? room.failureReason
@@ -135,6 +139,7 @@ export function MatchOutcome({
         <h2>{title}</h2>
         {description && (!sources.length || result?.reason !== "stop") && <p>{description}</p>}
         {!failed &&
+          !(finished && soleWinner) &&
           !!winners?.length &&
           (!sources.length || shared || !roundWinner || !winners.includes(roundWinner)) && (
             <p className={styles.winner}>
@@ -165,14 +170,18 @@ export function MatchOutcome({
                   : ""}
               </span>
               <span>
-                {share.goBonus ? "(" + share.base + " + " + share.goBonus + " Go)" : share.base}
-                {share.multipliers.map((m) => (
-                  <span key={m.reason}>
-                    {" "}
-                    × {m.factor} {multiplierLabels[m.reason]}
-                  </span>
-                ))}
-                {" = "}
+                {(share.goBonus > 0 || share.multipliers.length > 0) && (
+                  <>
+                    {share.goBonus ? "(" + share.base + " + " + share.goBonus + " Go)" : share.base}
+                    {share.multipliers.map((m) => (
+                      <span key={m.reason}>
+                        {" "}
+                        × {m.factor} {multiplierLabels[m.reason]}
+                      </span>
+                    ))}
+                    {" = "}
+                  </>
+                )}
                 <b>{share.points} pts</b>
               </span>
             </div>
